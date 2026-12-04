@@ -1,0 +1,189 @@
+import { Deque } from "../src/deque.js";
+
+describe("Deque", () => {
+    describe("Basics", () => {
+        test("supports O(1) push and pop at both ends", () => {
+            const deque = new Deque<number>();
+            deque.pushBack(2).pushBack(3).pushFront(1).pushFront(0);
+
+            const expectedOrder = [0, 1, 2, 3];
+            const arrayResult = deque.toArray();
+            const iterResult = [...deque];
+            expect(arrayResult).toEqual(expectedOrder);
+            expect(iterResult).toEqual(expectedOrder);
+
+            const expectedEnds = [0, 3];
+            const poppedEnds = [deque.popFront(), deque.popBack()];
+            expect(poppedEnds).toEqual(expectedEnds);
+            expect(deque.toArray()).toEqual([1, 2]);
+        });
+
+        test("from builds a deque in iteration order", () => {
+            const deque = Deque.from(["a", "b", "c"]);
+
+            const expected = ["a", "c"];
+            const result = [deque.peekFront(), deque.peekBack()];
+            expect(result).toEqual(expected);
+            expect(deque.size).toBe(3);
+        });
+
+        test("at supports positive and negative indices", () => {
+            const deque = Deque.from([10, 20, 30, 40]);
+
+            const expected = [10, 30, 40, 10, undefined, undefined, undefined];
+            const result = [
+                deque.at(0),
+                deque.at(2),
+                deque.at(-1),
+                deque.at(-4),
+                deque.at(4),
+                deque.at(-5),
+                deque.at(1.5),
+            ];
+            expect(result).toEqual(expected);
+        });
+    });
+
+    describe("Edge Cases", () => {
+        test("empty deque returns undefined on reads and pops", () => {
+            const deque = new Deque<number>();
+
+            const expected = [
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+            ];
+            const result = [
+                deque.peekFront(),
+                deque.peekBack(),
+                deque.popFront(),
+                deque.popBack(),
+                deque.at(0),
+            ];
+            expect(result).toEqual(expected);
+            expect(deque.size).toBe(0);
+            expect(deque.isEmpty).toBe(true);
+        });
+
+        test("validates initialCapacity and throws descriptive RangeError", () => {
+            expect(() => new Deque(-1)).toThrow(RangeError);
+            expect(() => new Deque(1.5)).toThrow(RangeError);
+            expect(() => new Deque(Number.NaN)).toThrow(RangeError);
+            expect(() => new Deque(Number.POSITIVE_INFINITY)).toThrow(
+                RangeError
+            );
+            expect(() => new Deque(2 ** 30 + 1)).toThrow(
+                /Deque initialCapacity must be a non-negative integer/
+            );
+            expect(new Deque(0).isEmpty).toBe(true);
+            expect(new Deque(50).isEmpty).toBe(true);
+        });
+
+        test("wraps around ring buffer boundaries and preserves order across resize", () => {
+            const deque = new Deque<number>(16);
+            for (let i = 0; i < 12; i++) {
+                deque.pushBack(i);
+            }
+            for (let i = 0; i < 8; i++) {
+                const expected = i;
+                const result = deque.popFront();
+                expect(result).toBe(expected);
+            }
+            for (let i = 12; i < 42; i++) {
+                deque.pushBack(i);
+            }
+
+            const expected = Array.from({ length: 34 }, (_, idx) => idx + 8);
+            const result = deque.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("handles pushFront wrap-around and hysteresis shrinking cleanly", () => {
+            const deque = new Deque<number>();
+            for (let i = 0; i < 100; i++) {
+                deque.pushFront(i);
+            }
+            for (let i = 99; i >= 5; i--) {
+                const expected = i;
+                const result = deque.popFront();
+                expect(result).toBe(expected);
+            }
+
+            const expected = [4, 3, 2, 1, 0];
+            const result = deque.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("supports undefined as an explicit stored value", () => {
+            const deque = new Deque<number | undefined>();
+            deque.pushBack(undefined).pushFront(1).pushBack(2);
+
+            const expected = [1, undefined, 2];
+            const result = [
+                deque.popFront(),
+                deque.popFront(),
+                deque.popFront(),
+            ];
+            expect(result).toEqual(expected);
+        });
+
+        test("clear resets deque and allows reuse", () => {
+            const deque = Deque.from([1, 2, 3, 4]);
+            deque.clear().pushFront(9);
+
+            const expected = [9, 9];
+            const result = [deque.peekFront(), deque.peekBack()];
+            expect(result).toEqual(expected);
+            expect(deque.size).toBe(1);
+        });
+
+        test("throws Error when modified during iteration", () => {
+            const deque = Deque.from([1, 2, 3]);
+            expect(() => {
+                for (const value of deque) {
+                    if (value === 1) {
+                        deque.popBack();
+                    }
+                }
+            }).toThrow("Deque was modified during iteration");
+        });
+    });
+
+    describe("Stress Tests", () => {
+        test("matches reference array across 10,000 deterministic mixed operations", () => {
+            const deque = new Deque<number>();
+            const reference: number[] = [];
+
+            let seed = 987654321;
+            const nextRand = (): number => {
+                seed = (1664525 * seed + 1013904223) >>> 0;
+                return seed;
+            };
+
+            for (let i = 0; i < 10_000; i++) {
+                const op = nextRand() % 4;
+                if (op === 0) {
+                    deque.pushBack(i);
+                    reference.push(i);
+                } else if (op === 1) {
+                    deque.pushFront(i);
+                    reference.unshift(i);
+                } else if (op === 2) {
+                    const expected = reference.shift();
+                    const result = deque.popFront();
+                    expect(result).toBe(expected);
+                } else {
+                    const expected = reference.pop();
+                    const result = deque.popBack();
+                    expect(result).toBe(expected);
+                }
+            }
+
+            const expected = reference;
+            const result = deque.toArray();
+            expect(result).toEqual(expected);
+        });
+    });
+});
