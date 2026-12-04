@@ -1,0 +1,85 @@
+{
+    "name": "stellar-ds",
+    "version": "0.1.0",
+    "description": "Zero-dependency, pure-ESM, TypeScript-native data structures",
+    "keywords": [
+        "binary-heap",
+        "data-structures",
+        "deque",
+        "esm",
+        "linked-list",
+        "priority-queue",
+        "queue",
+        "stack",
+        "typescript",
+        "zero-dependency"
+    ],
+    "homepage": "https://stellar-ds.hamadeh.dev",
+    "bugs": {
+        "url": "https://github.com/masomh-personal/stellar-ds/issues"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/masomh-personal/stellar-ds.git"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "LICENSE"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./compare": {
+            "types": "./dist/compare.d.ts",
+            "import": "./dist/compare.js"
+        },
+        "./stack": {
+            "types": "./dist/stack.d.ts",
+            "import": "./dist/stack.js"
+        },
+        "./deque": {
+            "types": "./dist/deque.d.ts",
+            "import": "./dist/deque.js"
+        },
+        "./queue": {
+            "types": "./dist/queue.d.ts",
+            "import": "./dist/queue.js"
+        },
+        "./linked-list": {
+            "types": "./dist/linked-list.d.ts",
+            "import": "./dist/linked-list.js"
+        },
+        "./heap": {
+            "types": "./dist/heap.d.ts",
+            "import": "./dist/heap.js"
+        }
+    },
+    "scripts": {
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "test": "bun test",
+        "lint": "oxlint --deny-warnings src test scripts benchmarks",
+        "format": "oxfmt --write .",
+        "format:check": "oxfmt --check .",
+        "smoke:node": "node scripts/smoke-node.mjs",
+        "check:size": "node scripts/check-size.mjs",
+        "bench": "bun run benchmarks/queue-vs-array.mjs && bun run benchmarks/private-fields.mjs",
+        "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size"
+    },
+    "dependencies": {},
+    "devDependencies": {
+        "@types/bun": "^1.4.5",
+        "oxfmt": "^0.81.0",
+        "oxlint": "^1.96.0",
+        "typescript": "^7.0.2"
+    },
+    "engines": {
+        "node": ">=20.0.0"
+    }
+}
