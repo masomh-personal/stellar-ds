@@ -61,6 +61,10 @@ export default defineConfig({
                             slug: "guides/choosing-a-structure",
                         },
                         {
+                            label: "Structures Cookbook",
+                            slug: "guides/structures-cookbook",
+                        },
+                        {
                             label: "Design Contract",
                             slug: "guides/design-contract",
                         },
