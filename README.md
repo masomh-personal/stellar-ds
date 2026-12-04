@@ -17,13 +17,17 @@ npm install stellar-ds
 
 ## Structures (`0.1.0`)
 
-| Structure             | Subpath                  | Backing                     | Key Operations                                                                |
-| --------------------- | ------------------------ | --------------------------- | ----------------------------------------------------------------------------- |
-| `Stack<T>`            | `stellar-ds/stack`       | Native array                | O(1) amortized `push`, O(1) `pop` / `peek`                                    |
-| `Deque<T>`            | `stellar-ds/deque`       | Power-of-2 ring buffer      | O(1) amortized `pushFront` / `pushBack` / `popFront` / `popBack`, O(1) `at`   |
-| `Queue<T>`            | `stellar-ds/queue`       | Wraps `Deque<T>`            | O(1) amortized `enqueue` / `dequeue`, O(1) `peek`                             |
-| `DoublyLinkedList<T>` | `stellar-ds/linked-list` | Owner-tracked `ListNode<T>` | O(1) `insertBefore` / `insertAfter` / `remove` / `moveToFront` / `moveToBack` |
-| `BinaryHeap<T>`       | `stellar-ds/heap`        | Binary heap array           | O(n) Floyd heapify, O(log n) `push` / `pop` / `replace`, O(n log n) `drain`   |
+| Structure             | Subpath                   | Backing                     | Key Operations                                                                  |
+| --------------------- | ------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `Stack<T>`            | `stellar-ds/stack`        | Native array                | O(1) amortized `push`, O(1) `pop` / `peek`                                      |
+| `Deque<T>`            | `stellar-ds/deque`        | Power-of-2 ring buffer      | O(1) amortized `pushFront` / `pushBack` / `popFront` / `popBack`, O(1) `at`     |
+| `Queue<T>`            | `stellar-ds/queue`        | Wraps `Deque<T>`            | O(1) amortized `enqueue` / `dequeue`, O(1) `peek`                               |
+| `DoublyLinkedList<T>` | `stellar-ds/linked-list`  | Owner-tracked `ListNode<T>` | O(1) `insertBefore` / `insertAfter` / `remove` / `moveToFront` / `moveToBack`   |
+| `BinaryHeap<T>`       | `stellar-ds/heap`         | Binary heap array           | O(n) Floyd heapify, O(log n) `push` / `pop` / `replace`, O(n log n) `drain`     |
+| `LRUCache<K, V>`      | `stellar-ds/lru-cache`    | Native `Map<K, V>`          | O(1) `get` / `set` / `peek` / `delete` / `evict` with bounded capacity          |
+| `DisjointSet<T>`      | `stellar-ds/disjoint-set` | Union-Find arrays + `Map`   | O(α(n)) `union` / `find` / `connected` / `componentSize`, O(1) `componentCount` |
+| `RingBuffer<T>`       | `stellar-ds/ring-buffer`  | Fixed circular array        | O(1) overwriting `push`, `popFront` / `popBack` / `at` with zero resizing       |
+| `BitSet`              | `stellar-ds/bit-set`      | `Uint32Array` words         | O(1) `has` / `set` / `unset` / `toggle`, word-level `union` / `intersection`    |
 
 ## Quick Example
 

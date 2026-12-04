@@ -316,9 +316,154 @@ export class BinaryHeap<T> {
 
 ---
 
-### 3.7 `stellar-ds` (Root Barrel)
+### 3.7 `stellar-ds/lru-cache`
 
-Re-exports all public classes, functions, and types from `./compare`, `./stack`, `./deque`, `./queue`, `./linked-list`, and `./heap`. Because `"sideEffects": false` is set, bundlers tree-shake unused exports when importing from the root, while subpath imports (`stellar-ds/deque`, `stellar-ds/heap`, etc.) guarantee minimal load even without a bundler.
+Least-Recently-Used (LRU) cache backed by a single native `Map<K, V>`.
+
+```ts
+export class LRUCache<K, V> {
+    constructor(capacity: number);
+
+    static from<K, V>(
+        entries: Iterable<readonly [K, V]>,
+        capacity: number
+    ): LRUCache<K, V>;
+
+    get size(): number;
+    get capacity(): number;
+    get isEmpty(): boolean;
+    get isFull(): boolean;
+
+    has(key: K): boolean;
+    peek(key: K): V | undefined;
+    get(key: K): V | undefined;
+    set(key: K, value: V): this;
+    delete(key: K): boolean;
+    evict(): [K, V] | undefined;
+    clear(): this;
+
+    keys(): IterableIterator<K>;
+    values(): IterableIterator<V>;
+    entries(): IterableIterator<[K, V]>;
+    toArray(): [K, V][];
+    [Symbol.iterator](): IterableIterator<[K, V]>;
+}
+```
+
+- **Capacity:** Must be a finite positive integer `<= 1073741824`; otherwise throws `RangeError`.
+- **Order:** Entries are ordered from least-recently-used to most-recently-used (`keys()`, `values()`, `entries()`, `[Symbol.iterator]()`, `toArray()`).
+- **Recency:** `get(key)` and `set(key, value)` promote `key` to most-recently-used; `peek(key)` and `has(key)` do not mutate recency.
+- **Complexity:** `get`, `peek`, `has`, `set`, `delete`, `evict`, `clear`, `size`, `capacity`, `isEmpty`, `isFull` O(1); `toArray`, iterators O(n).
+
+---
+
+### 3.8 `stellar-ds/disjoint-set`
+
+Disjoint-set (Union-Find) with iterative path compression and union by size.
+
+```ts
+export class DisjointSet<T> {
+    constructor(initialItems?: Iterable<T>);
+
+    static from<T>(items: Iterable<T>): DisjointSet<T>;
+
+    get size(): number;
+    get isEmpty(): boolean;
+    get componentCount(): number;
+
+    add(value: T): this;
+    has(value: T): boolean;
+    find(value: T): T | undefined;
+    union(a: T, b: T): boolean;
+    connected(a: T, b: T): boolean;
+    componentSize(value: T): number;
+    components(): T[][];
+    clear(): this;
+
+    toArray(): T[];
+    [Symbol.iterator](): IterableIterator<T>;
+}
+```
+
+- **Auto-add on `union`:** `union(a, b)` automatically adds missing elements before merging and returns `true` only if two distinct components were merged.
+- **Read safety:** `find(x)` returns `undefined`, `connected(a, b)` returns `false`, and `componentSize(x)` returns `0` for absent elements.
+- **Complexity:** `add`, `has`, `size`, `isEmpty`, `componentCount`, `clear` O(1); `find`, `union`, `connected`, `componentSize` O(α(n)) amortized; `components` O(n α(n)); `toArray`, `[Symbol.iterator]` O(n).
+
+---
+
+### 3.9 `stellar-ds/ring-buffer`
+
+Fixed-capacity circular ring buffer that overwrites the oldest element when full.
+
+```ts
+export class RingBuffer<T> {
+    constructor(capacity: number);
+
+    static from<T>(items: Iterable<T>, capacity: number): RingBuffer<T>;
+
+    get size(): number;
+    get capacity(): number;
+    get isEmpty(): boolean;
+    get isFull(): boolean;
+
+    push(value: T): this;
+    popFront(): T | undefined;
+    popBack(): T | undefined;
+    peekFront(): T | undefined;
+    peekBack(): T | undefined;
+    at(index: number): T | undefined;
+    clear(): this;
+
+    toArray(): T[];
+    [Symbol.iterator](): IterableIterator<T>;
+}
+```
+
+- **Capacity:** Exact positive integer `<= 1073741824` (throws `RangeError` otherwise); never resizes after construction.
+- **Overflow:** `push(value)` overwrites the oldest element when `isFull` is `true`.
+- **Complexity:** `push`, `popFront`, `popBack`, `peekFront`, `peekBack`, `at`, `size`, `capacity`, `isEmpty`, `isFull` O(1); `clear`, `toArray`, `[Symbol.iterator]` O(n).
+
+---
+
+### 3.10 `stellar-ds/bit-set`
+
+Compact bit set backed by a dynamically growing `Uint32Array`.
+
+```ts
+export class BitSet {
+    constructor(initialBits?: number);
+
+    static from(indices: Iterable<number>): BitSet;
+
+    get size(): number;
+    get isEmpty(): boolean;
+    get bitLength(): number;
+
+    has(index: number): boolean;
+    set(index: number): this;
+    unset(index: number): this;
+    toggle(index: number): this;
+
+    union(other: BitSet): BitSet;
+    intersection(other: BitSet): BitSet;
+    difference(other: BitSet): BitSet;
+    symmetricDifference(other: BitSet): BitSet;
+    equals(other: BitSet): boolean;
+    clear(): this;
+
+    toArray(): number[];
+    [Symbol.iterator](): IterableIterator<number>;
+}
+```
+
+- **Bounds & Errors:** `set`, `unset`, and `toggle` require a non-negative integer `< 1073741824` (`RangeError` otherwise). `has` returns `false` for out-of-bounds or non-integer indices. Set operations (`union`, `intersection`, `difference`, `symmetricDifference`, `equals`) throw `TypeError` if `other` is not a `BitSet`.
+- **Complexity:** `has`, `unset`, `size`, `isEmpty`, `bitLength` O(1); `set`, `toggle` O(1) amortized; set ops and `clear` O(W) where W is word count; `toArray`, `[Symbol.iterator]` O(W + k).
+
+---
+
+### 3.11 `stellar-ds` (Root Barrel)
+
+Re-exports all public classes, functions, and types from `./compare`, `./stack`, `./deque`, `./queue`, `./linked-list`, `./heap`, `./lru-cache`, `./disjoint-set`, `./ring-buffer`, and `./bit-set`. Because `"sideEffects": false` is set, bundlers tree-shake unused exports when importing from the root, while subpath imports (`stellar-ds/deque`, `stellar-ds/heap`, etc.) guarantee minimal load even without a bundler.
 
 ---
 
@@ -339,7 +484,8 @@ Re-exports all public classes, functions, and types from `./compare`, `./stack`,
 
 Deferred to subsequent `0.x` releases (each re-scoped when reached):
 
-- `LRUCache<K, V>` (single `Map`-backed O(1) implementation)
 - `Graph<V, E>` + standalone algorithms (`bfs`, `dfs`, `topologicalSort`, `dijkstra` built on `Queue` and `BinaryHeap`)
-- `TreeMap<K, V>` / `TreeSet<T>`
+- `TreeMap<K, V>` / `TreeSet<T>` (balanced BST)
 - `TrieMap<V>`
+- `IndexedBinaryHeap<K, V>` (indexed priority queue)
+- `BloomFilter`, `FenwickTree`, `SegmentTree<T>`, `IntervalTree`, `LFUCache<K, V>`
