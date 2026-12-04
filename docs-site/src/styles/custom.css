@@ -89,6 +89,12 @@ html {
     --stellar-code-border: rgba(255, 255, 255, 0.16);
     --stellar-green: #95d5b2;
     --stellar-surface: #26272c;
+    --stellar-toc-active-bg: rgba(142, 202, 230, 0.14);
+    --stellar-toc-active-border: rgba(142, 202, 230, 0.4);
+    --stellar-toc-active-text: #8ecae6;
+    --stellar-toc-active-glow: 0 0 16px -4px rgba(142, 202, 230, 0.35);
+    --stellar-toc-hover-bg: rgba(255, 255, 255, 0.05);
+    --stellar-toc-hover-border: rgba(255, 255, 255, 0.1);
 }
 
 :root[data-theme="light"] {
@@ -120,6 +126,12 @@ html {
     --stellar-code-border: rgba(24, 25, 29, 0.14);
     --stellar-green: #286e52;
     --stellar-surface: #f7f8fb;
+    --stellar-toc-active-bg: rgba(46, 106, 142, 0.1);
+    --stellar-toc-active-border: rgba(46, 106, 142, 0.35);
+    --stellar-toc-active-text: #1d4a66;
+    --stellar-toc-active-glow: 0 0 14px -4px rgba(46, 106, 142, 0.22);
+    --stellar-toc-hover-bg: rgba(24, 25, 29, 0.04);
+    --stellar-toc-hover-border: rgba(24, 25, 29, 0.1);
 }
 
 /* Heading typography matches hamadeh.dev (Quicksand Variable) */
@@ -356,4 +368,139 @@ body {
     display: inline-flex;
     align-items: baseline;
     gap: 0.08ch;
+}
+
+/* ============================================
+   Right-side Table of Contents (mirrors hamadeh.dev)
+   ============================================ */
+.stellar-toc-eyebrow {
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--stellar-brand-accent);
+    padding-inline: 0.25rem;
+    margin: 0 0 0.625rem 0;
+    line-height: 1.4;
+}
+
+.stellar-toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.stellar-toc-list > li + li,
+.stellar-toc-list ul {
+    margin-top: 0.25rem;
+}
+
+.stellar-toc-link {
+    position: relative;
+    display: block;
+    border-radius: 0.375rem;
+    border: 1px solid transparent;
+    padding-block: 0.375rem;
+    padding-inline-end: 0.75rem;
+    padding-inline-start: calc(0.85rem * var(--toc-depth, 0) + 1.125rem);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.375;
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.stellar-toc-link::before {
+    content: "";
+    position: absolute;
+    left: 0.375rem;
+    top: 50%;
+    height: 1rem;
+    width: 0.25rem;
+    transform: translateY(-50%);
+    border-radius: 9999px;
+    background-color: var(--stellar-brand-accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+}
+
+.stellar-toc-link:hover {
+    border-color: var(--stellar-toc-hover-border);
+    background-color: var(--stellar-toc-hover-bg);
+    color: var(--sl-color-white);
+}
+
+.stellar-toc-link:focus-visible {
+    outline: 2px solid var(--stellar-brand-accent);
+    outline-offset: 1px;
+}
+
+.stellar-toc-link[aria-current="true"] {
+    border-color: var(--stellar-toc-active-border);
+    background-color: var(--stellar-toc-active-bg);
+    color: var(--stellar-toc-active-text);
+    box-shadow: var(--stellar-toc-active-glow);
+}
+
+.stellar-toc-link[aria-current="true"]::before {
+    opacity: 1;
+}
+
+@keyframes stellarHeadingSpotlight {
+    0% {
+        opacity: 0;
+        transform: translateX(-4px);
+    }
+    18% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(0);
+    }
+}
+
+.sl-markdown-content :is(h2, h3, h4).stellar-heading-spotlight {
+    position: relative;
+    isolation: isolate;
+}
+
+.sl-markdown-content :is(h2, h3, h4).stellar-heading-spotlight::before {
+    content: "";
+    position: absolute;
+    inset: -0.3rem -0.65rem -0.2rem -0.65rem;
+    z-index: -1;
+    border-radius: 0.5rem;
+    border-left: 3px solid var(--stellar-brand-accent);
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--stellar-brand-accent) 20%, transparent),
+        color-mix(in srgb, var(--stellar-brand-accent) 6%, transparent) 55%,
+        transparent
+    );
+    box-shadow: 0 0 24px -6px
+        color-mix(in srgb, var(--stellar-brand-accent) 32%, transparent);
+    pointer-events: none;
+    animation: stellarHeadingSpotlight 1.5s cubic-bezier(0.22, 1, 0.36, 1)
+        forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stellar-toc-link,
+    .stellar-toc-link::before {
+        transition: none;
+    }
+
+    .sl-markdown-content :is(h2, h3, h4).stellar-heading-spotlight::before {
+        animation: none;
+        opacity: 0;
+    }
 }

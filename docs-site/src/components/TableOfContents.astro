@@ -1,0 +1,206 @@
+---
+import TableOfContentsList from "./TableOfContentsList.astro";
+
+const { toc } = Astro.locals.starlightRoute;
+---
+
+{
+    toc && (
+        <stellar-toc>
+            <nav
+                aria-labelledby="starlight__on-this-page"
+                class="stellar-toc-nav"
+            >
+                <h2 id="starlight__on-this-page" class="stellar-toc-eyebrow">
+                    {Astro.locals.t("tableOfContents.onThisPage")}
+                </h2>
+                <TableOfContentsList toc={toc.items} />
+            </nav>
+        </stellar-toc>
+    )
+}
+
+<script>
+    class StellarTOC extends HTMLElement {
+        #links: HTMLAnchorElement[] = [];
+        #entries: Array<{ id: string; link: HTMLAnchorElement }> = [];
+        #current: HTMLAnchorElement | null = null;
+        #clickLockUntil = 0;
+        #rafId: number | null = null;
+        #spotlightTimer: number | undefined;
+
+        connectedCallback(): void {
+            this.#links = Array.from(
+                this.querySelectorAll<HTMLAnchorElement>("a[href^='#']")
+            );
+            this.#entries = this.#links
+                .map((link) => {
+                    const hash = link.getAttribute("href") ?? "";
+                    const id = decodeURIComponent(hash.slice(1));
+                    return { id, link };
+                })
+                .filter((entry) => entry.id.length > 0);
+
+            if (this.#entries.length === 0) {
+                return;
+            }
+
+            for (const entry of this.#entries) {
+                entry.link.addEventListener("click", (event) =>
+                    this.#handleClick(event, entry.id, entry.link)
+                );
+            }
+
+            window.addEventListener("scroll", this.#scheduleResolve, {
+                passive: true,
+            });
+            window.addEventListener("resize", this.#scheduleResolve, {
+                passive: true,
+            });
+            window.addEventListener("scrollend", this.#handleScrollEnd, {
+                passive: true,
+            });
+
+            // Initialize active item from current hash or scroll position.
+            const initialHash = decodeURIComponent(
+                window.location.hash.slice(1)
+            );
+            const hashEntry = initialHash
+                ? this.#entries.find((e) => e.id === initialHash)
+                : undefined;
+            if (hashEntry) {
+                this.#setCurrent(hashEntry.link);
+            } else {
+                this.#resolveActiveHeading();
+            }
+        }
+
+        disconnectedCallback(): void {
+            window.removeEventListener("scroll", this.#scheduleResolve);
+            window.removeEventListener("resize", this.#scheduleResolve);
+            window.removeEventListener("scrollend", this.#handleScrollEnd);
+            if (this.#rafId !== null) {
+                window.cancelAnimationFrame(this.#rafId);
+                this.#rafId = null;
+            }
+            if (this.#spotlightTimer !== undefined) {
+                window.clearTimeout(this.#spotlightTimer);
+                this.#spotlightTimer = undefined;
+            }
+        }
+
+        #setCurrent(link: HTMLAnchorElement): void {
+            if (link === this.#current) {
+                return;
+            }
+            if (this.#current) {
+                this.#current.removeAttribute("aria-current");
+            }
+            link.setAttribute("aria-current", "true");
+            this.#current = link;
+        }
+
+        #handleClick(
+            event: MouseEvent,
+            headingId: string,
+            link: HTMLAnchorElement
+        ): void {
+            const target = document.getElementById(headingId);
+            if (!target) {
+                return;
+            }
+
+            event.preventDefault();
+            this.#clickLockUntil = Date.now() + 900;
+            this.#setCurrent(link);
+            window.history.replaceState(null, "", `#${headingId}`);
+
+            const reducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches;
+
+            target.scrollIntoView({
+                behavior: reducedMotion ? "auto" : "smooth",
+                block: "start",
+            });
+
+            if (reducedMotion || headingId === "_top") {
+                return;
+            }
+
+            target.classList.remove("stellar-heading-spotlight");
+            // Force reflow so rapid consecutive clicks replay the arrival flash.
+            void target.offsetWidth;
+            target.classList.add("stellar-heading-spotlight");
+
+            if (this.#spotlightTimer !== undefined) {
+                window.clearTimeout(this.#spotlightTimer);
+            }
+            this.#spotlightTimer = window.setTimeout(() => {
+                target.classList.remove("stellar-heading-spotlight");
+                this.#spotlightTimer = undefined;
+            }, 1600);
+        }
+
+        #scheduleResolve = (): void => {
+            if (this.#rafId !== null) {
+                return;
+            }
+            this.#rafId = window.requestAnimationFrame(() => {
+                this.#rafId = null;
+                this.#resolveActiveHeading();
+            });
+        };
+
+        #handleScrollEnd = (): void => {
+            this.#clickLockUntil = 0;
+            this.#scheduleResolve();
+        };
+
+        #resolveActiveHeading(): void {
+            if (Date.now() < this.#clickLockUntil) {
+                return;
+            }
+
+            const firstEntry = this.#entries[0];
+            if (!firstEntry) {
+                return;
+            }
+
+            const atBottom =
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 32;
+            if (atBottom && window.scrollY > 0) {
+                const lastEntry = this.#entries[this.#entries.length - 1];
+                if (lastEntry) {
+                    this.#setCurrent(lastEntry.link);
+                    return;
+                }
+            }
+
+            const headerHeight =
+                document.querySelector("header")?.getBoundingClientRect()
+                    .height ?? 64;
+            const threshold = headerHeight + 56;
+
+            let activeLink = firstEntry.link;
+            for (const entry of this.#entries) {
+                const el = document.getElementById(entry.id);
+                if (!el) {
+                    continue;
+                }
+                if (el.getBoundingClientRect().top <= threshold) {
+                    activeLink = entry.link;
+                } else {
+                    break;
+                }
+            }
+
+            this.#setCurrent(activeLink);
+        }
+    }
+
+    if (!customElements.get("stellar-toc")) {
+        customElements.define("stellar-toc", StellarTOC);
+    }
+</script>

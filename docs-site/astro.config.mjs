@@ -24,6 +24,7 @@ export default defineConfig({
             components: {
                 Hero: "./src/components/Hero.astro",
                 SiteTitle: "./src/components/SiteTitle.astro",
+                TableOfContents: "./src/components/TableOfContents.astro",
             },
             social: [
                 {
