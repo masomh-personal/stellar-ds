@@ -1,0 +1,41 @@
+---
+title: stellar-ds
+description: Zero-dependency, pure-ESM, TypeScript-native data structures.
+template: splash
+hero:
+    tagline: Zero-dependency, pure-ESM, TypeScript-native data structures with one consistent API.
+    actions:
+        - text: Getting Started
+          link: /guides/getting-started/
+          icon: right-arrow
+        - text: API Reference
+          link: /api/readme/
+          icon: open-book
+          variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## Core Principles
+
+<CardGrid stagger>
+    <Card title="Zero Dependencies" icon="rocket">
+        Ships with `"dependencies": {}` and pure ESM subpath exports
+        (`stellar-ds/deque`, `stellar-ds/heap`, and more) with `"sideEffects":
+        false` for aggressive tree-shaking.
+    </Card>
+    <Card title="Consistent Contract" icon="approve-check">
+        Every structure shares `size`, `isEmpty`, `clear()`, `toArray()`,
+        `[Symbol.iterator]()`, fail-fast concurrent-modification checks, and
+        actionable `TypeError` / `RangeError` messages.
+    </Card>
+    <Card title="Engine-Friendly Internals" icon="setting">
+        ES6 classes with monomorphic hidden classes, `#private` encapsulation,
+        GC-safe slot clearing, and bitmask ring-buffer indexing.
+    </Card>
+    <Card title="TypeScript-Native" icon="document">
+        Built with TypeScript 7 `strict`, `isolatedDeclarations`,
+        `erasableSyntaxOnly`, and `verbatimModuleSyntax` for instant IDE
+        tooltips and zero-drift API docs.
+    </Card>
+</CardGrid>

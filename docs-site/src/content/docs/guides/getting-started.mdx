@@ -1,0 +1,86 @@
+---
+title: Getting Started
+description: Install stellar-ds and import individual data structures via subpath exports.
+---
+
+import { Tabs, TabItem, Aside } from "@astrojs/starlight/components";
+
+## Installation
+
+<Tabs>
+    <TabItem label="bun">```bash bun add stellar-ds ```</TabItem>
+    <TabItem label="npm">```bash npm install stellar-ds ```</TabItem>
+    <TabItem label="pnpm">```bash pnpm add stellar-ds ```</TabItem>
+</Tabs>
+
+<Aside type="note">
+    `stellar-ds` is **pure ESM** (`"type": "module"`) and targets Node.js 20+,
+    Bun, Deno, and modern browsers.
+</Aside>
+
+## Importing Structures
+
+You can import directly from a dedicated subpath (guarantees minimal load even without a bundler) or from the tree-shakeable root barrel:
+
+```ts
+// Subpath imports (recommended for Node/Bun scripts)
+import { BinaryHeap } from "stellar-ds/heap";
+import { Queue } from "stellar-ds/queue";
+import { DoublyLinkedList } from "stellar-ds/linked-list";
+
+// Or from the root barrel (tree-shaken by bundlers via "sideEffects": false)
+import { Deque, Stack } from "stellar-ds";
+```
+
+## Quick Examples
+
+### Priority Queue with `BinaryHeap`
+
+```ts
+import { BinaryHeap } from "stellar-ds/heap";
+
+interface Job {
+    id: string;
+    priority: number;
+}
+
+const queue = BinaryHeap.min<Job>(
+    (a, b) => (a.priority < b.priority ? -1 : a.priority > b.priority ? 1 : 0),
+    [
+        { id: "email", priority: 3 },
+        { id: "billing", priority: 1 },
+        { id: "analytics", priority: 2 },
+    ]
+);
+
+for (const job of queue.drain()) {
+    console.log(job.id); // "billing", "analytics", "email"
+}
+```
+
+### O(1) FIFO Queue with `Queue`
+
+```ts
+import { Queue } from "stellar-ds/queue";
+
+const bfsQueue = Queue.from(["root"]);
+while (!bfsQueue.isEmpty) {
+    const node = bfsQueue.dequeue();
+    console.log(node);
+}
+```
+
+### O(1) Node Reordering with `DoublyLinkedList`
+
+```ts
+import { DoublyLinkedList } from "stellar-ds/linked-list";
+
+const list = new DoublyLinkedList<string>();
+const a = list.pushBack("a");
+const b = list.pushBack("b");
+const c = list.pushBack("c");
+
+list.moveToFront(c);
+console.log(list.toArray()); // ["c", "a", "b"]
+list.remove(a); // "a"
+```

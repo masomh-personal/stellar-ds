@@ -1,0 +1,61 @@
+import starlight from "@astrojs/starlight";
+import { defineConfig } from "astro/config";
+import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
+
+export default defineConfig({
+    site: "https://stellar-ds.hamadeh.dev",
+    integrations: [
+        starlight({
+            title: "stellar-ds",
+            description:
+                "Zero-dependency, pure-ESM, TypeScript-native data structures.",
+            social: [
+                {
+                    icon: "github",
+                    label: "GitHub",
+                    href: "https://github.com/masomh-personal/stellar-ds",
+                },
+            ],
+            plugins: [
+                starlightTypeDoc({
+                    entryPoints: ["../src/index.ts"],
+                    tsconfig: "./tsconfig.typedoc.json",
+                    output: "api",
+                    sidebar: {
+                        label: "API Reference",
+                        collapsed: false,
+                    },
+                    typeDoc: {
+                        excludeInternal: true,
+                        excludePrivate: true,
+                        readme: "none",
+                    },
+                }),
+            ],
+            sidebar: [
+                {
+                    label: "Guides",
+                    items: [
+                        {
+                            label: "Getting Started",
+                            slug: "guides/getting-started",
+                        },
+                        {
+                            label: "Choosing a Structure",
+                            slug: "guides/choosing-a-structure",
+                        },
+                        {
+                            label: "Design Contract",
+                            slug: "guides/design-contract",
+                        },
+                        {
+                            label: "Benchmarks",
+                            slug: "guides/benchmarks",
+                        },
+                    ],
+                },
+                typeDocSidebarGroup,
+            ],
+        }),
+    ],
+});

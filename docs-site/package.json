@@ -1,0 +1,20 @@
+{
+    "name": "stellar-ds-docs",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview"
+    },
+    "dependencies": {
+        "@astrojs/starlight": "^0.43.2",
+        "astro": "^7.4.14"
+    },
+    "devDependencies": {
+        "starlight-typedoc": "^0.23.3",
+        "typedoc": "^0.28.20",
+        "typescript": "^5.9.3"
+    }
+}
