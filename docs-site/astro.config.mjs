@@ -12,6 +12,7 @@ export default defineConfig({
             favicon: "/favicon.svg",
             customCss: ["./src/styles/custom.css"],
             components: {
+                Hero: "./src/components/Hero.astro",
                 SiteTitle: "./src/components/SiteTitle.astro",
             },
             social: [

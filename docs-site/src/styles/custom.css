@@ -84,6 +84,7 @@ html {
     --stellar-brand-hover-border: rgba(255, 255, 255, 0.1);
     --stellar-inline-code-color: #f2c57c;
     --stellar-code-bg: #15161a;
+    --stellar-code-border: rgba(255, 255, 255, 0.16);
     --stellar-green: #95d5b2;
     --stellar-surface: #26272c;
 }
@@ -114,6 +115,7 @@ html {
     --stellar-brand-hover-border: rgba(46, 106, 142, 0.18);
     --stellar-inline-code-color: #824c0f;
     --stellar-code-bg: #f4f6fa;
+    --stellar-code-border: rgba(24, 25, 29, 0.14);
     --stellar-green: #286e52;
     --stellar-surface: #f7f8fb;
 }
@@ -138,9 +140,20 @@ h6,
     font-size: 0.875em;
 }
 
-/* Code blocks match hamadeh.dev deep stage background */
+/* Code blocks match hamadeh.dev deep stage background with clear border */
+.expressive-code {
+    --ec-brdCol: var(--stellar-code-border);
+    --ec-brdRad: 0.65rem;
+}
+
+.expressive-code .frame {
+    border-radius: 0.65rem;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+}
+
 .expressive-code pre {
     background-color: var(--stellar-code-bg) !important;
+    border-color: var(--stellar-code-border) !important;
 }
 
 /* Splash hero polish */
@@ -150,6 +163,11 @@ h6,
 
 .hero h1 {
     font-weight: 700;
+}
+
+/* Squircle buttons instead of pills */
+.sl-link-button {
+    border-radius: 0.65rem;
 }
 
 .sl-link-button.primary {

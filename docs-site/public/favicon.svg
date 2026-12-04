@@ -1,7 +1,19 @@
-<svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="2" y="2" width="24" height="24" rx="6" fill="#8ecae6" />
+<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="2" width="32" height="32" rx="8.5" fill="#8ecae6" />
     <path
-        d="M14 6.5L15.9 12.1L21.5 14L15.9 15.9L14 21.5L12.1 15.9L6.5 14L12.1 12.1L14 6.5Z"
+        d="M18 12.2L11 23.5M18 12.2L25 23.5M11 23.5H25"
+        stroke="#1f2024"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity="0.9"
+    />
+    <path
+        d="M18 6.2L19.45 10.55L23.8 12L19.45 13.45L18 17.8L16.55 13.45L12.2 12L16.55 10.55L18 6.2Z"
         fill="#1f2024"
     />
+    <circle cx="11" cy="23.5" r="3.1" fill="#1f2024" />
+    <circle cx="25" cy="23.5" r="3.1" fill="#1f2024" />
+    <circle cx="11" cy="23.5" r="1.15" fill="#8ecae6" />
+    <circle cx="25" cy="23.5" r="1.15" fill="#8ecae6" />
 </svg>

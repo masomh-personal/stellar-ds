@@ -1,0 +1,117 @@
+---
+interface Props {
+    size?: "header" | "hero";
+}
+
+const { size = "header" } = Astro.props;
+---
+
+<span class:list={["stellar-brand", `stellar-brand--${size}`]}>
+    <svg
+        class="stellar-brand-icon"
+        viewBox="0 0 36 36"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+        <!-- Rounded badge echoing hamadeh.dev terminal icon silhouette -->
+        <rect
+            x="2"
+            y="2"
+            width="32"
+            height="32"
+            rx="8.5"
+            fill="currentColor"
+        />
+        <!-- Tree / constellation edges connecting root star to child nodes -->
+        <path
+            d="M18 12.2L11 23.5M18 12.2L25 23.5M11 23.5H25"
+            stroke="var(--sl-color-bg)"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.9"
+        />
+        <!-- Root node: 4-point north star ("stellar") -->
+        <path
+            d="M18 6.2L19.45 10.55L23.8 12L19.45 13.45L18 17.8L16.55 13.45L12.2 12L16.55 10.55L18 6.2Z"
+            fill="var(--sl-color-bg)"
+        />
+        <!-- Child data-structure nodes ("ds") -->
+        <circle cx="11" cy="23.5" r="3.1" fill="var(--sl-color-bg)" />
+        <circle cx="25" cy="23.5" r="3.1" fill="var(--sl-color-bg)" />
+        <!-- Inner node cores for crisp geometric depth -->
+        <circle cx="11" cy="23.5" r="1.15" fill="currentColor" />
+        <circle cx="25" cy="23.5" r="1.15" fill="currentColor" />
+    </svg>
+    <span class="stellar-wordmark">
+        <span class="stellar-name">stellar</span><span class="stellar-suffix"
+            >-ds</span
+        >
+    </span>
+</span>
+
+<style>
+    .stellar-brand {
+        display: inline-flex;
+        align-items: center;
+        line-height: 1;
+    }
+
+    .stellar-brand--header {
+        gap: 0.5rem;
+    }
+
+    .stellar-brand--hero {
+        gap: 0.9rem;
+    }
+
+    .stellar-brand-icon {
+        flex-shrink: 0;
+        color: var(--stellar-brand-accent);
+        transition: transform 200ms ease;
+    }
+
+    .stellar-brand--header .stellar-brand-icon {
+        width: 1.85rem;
+        height: 1.85rem;
+    }
+
+    .stellar-brand--hero .stellar-brand-icon {
+        width: clamp(2.8rem, 5.5vw, 3.8rem);
+        height: clamp(2.8rem, 5.5vw, 3.8rem);
+    }
+
+    .stellar-wordmark {
+        display: inline-flex;
+        align-items: baseline;
+    }
+
+    .stellar-brand--header .stellar-wordmark {
+        font-size: 1.35rem;
+    }
+
+    .stellar-brand--hero .stellar-wordmark {
+        font-size: clamp(2.4rem, 5vw, 3.5rem);
+    }
+
+    .stellar-name {
+        font-family: var(--font-brand);
+        font-weight: 600;
+        color: var(--stellar-brand-text);
+        letter-spacing: -0.015em;
+    }
+
+    .stellar-suffix {
+        font-family: var(--sl-font-mono);
+        font-weight: 700;
+        color: var(--stellar-brand-accent);
+        font-size: 0.9em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .stellar-brand-icon {
+            transition: none;
+        }
+    }
+</style>
