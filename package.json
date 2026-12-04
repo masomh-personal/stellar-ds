@@ -4,14 +4,19 @@
     "description": "Zero-dependency, pure-ESM, TypeScript-native data structures",
     "keywords": [
         "binary-heap",
+        "bit-set",
         "data-structures",
         "deque",
+        "disjoint-set",
         "esm",
         "linked-list",
+        "lru-cache",
         "priority-queue",
         "queue",
+        "ring-buffer",
         "stack",
         "typescript",
+        "union-find",
         "zero-dependency"
     ],
     "homepage": "https://stellar-ds.hamadeh.dev",
@@ -58,6 +63,22 @@
         "./heap": {
             "types": "./dist/heap.d.ts",
             "import": "./dist/heap.js"
+        },
+        "./lru-cache": {
+            "types": "./dist/lru-cache.d.ts",
+            "import": "./dist/lru-cache.js"
+        },
+        "./disjoint-set": {
+            "types": "./dist/disjoint-set.d.ts",
+            "import": "./dist/disjoint-set.js"
+        },
+        "./ring-buffer": {
+            "types": "./dist/ring-buffer.d.ts",
+            "import": "./dist/ring-buffer.js"
+        },
+        "./bit-set": {
+            "types": "./dist/bit-set.d.ts",
+            "import": "./dist/bit-set.js"
         }
     },
     "scripts": {

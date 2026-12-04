@@ -10,6 +10,10 @@ const BUDGETS = [
     { file: "dist/queue.js", maxGzipBytes: 2048 },
     { file: "dist/linked-list.js", maxGzipBytes: 3072 },
     { file: "dist/heap.js", maxGzipBytes: 3072 },
+    { file: "dist/lru-cache.js", maxGzipBytes: 3072 },
+    { file: "dist/disjoint-set.js", maxGzipBytes: 3072 },
+    { file: "dist/ring-buffer.js", maxGzipBytes: 3072 },
+    { file: "dist/bit-set.js", maxGzipBytes: 3584 },
     { file: "dist/index.js", maxGzipBytes: 1024 },
 ];
 

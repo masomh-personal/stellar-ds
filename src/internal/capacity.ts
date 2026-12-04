@@ -54,3 +54,25 @@ export function resolveInitialCapacity(
         ? nextPowerOfTwo(initialCapacity)
         : MIN_RING_BUFFER_CAPACITY;
 }
+
+/**
+ * Validates a required positive integer `capacity` argument.
+ *
+ * @throws {RangeError} If `capacity` is not a finite positive integer `<= max`.
+ */
+export function assertPositiveCapacity(
+    capacity: number,
+    className: string,
+    max: number = MAX_RING_BUFFER_CAPACITY
+): void {
+    if (
+        typeof capacity !== "number" ||
+        !Number.isInteger(capacity) ||
+        capacity < 1 ||
+        capacity > max
+    ) {
+        throw new RangeError(
+            `${className} capacity must be a positive integer <= ${max}, received ${String(capacity)}`
+        );
+    }
+}
