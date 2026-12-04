@@ -461,9 +461,81 @@ export class BitSet {
 
 ---
 
-### 3.11 `stellar-ds` (Root Barrel)
+### 3.11 `stellar-ds/trie`
 
-Re-exports all public classes, functions, and types from `./compare`, `./stack`, `./deque`, `./queue`, `./linked-list`, `./heap`, `./lru-cache`, `./disjoint-set`, `./ring-buffer`, and `./bit-set`. Because `"sideEffects": false` is set, bundlers tree-shake unused exports when importing from the root, while subpath imports (`stellar-ds/deque`, `stellar-ds/heap`, etc.) guarantee minimal load even without a bundler.
+Prefix tree (`TrieMap<V>`) mapping string keys to arbitrary values with automatic branch pruning.
+
+- **Key operations:** `set`, `get`, `has`, `delete`, `hasPrefix`, `prefixEntries`, `prefixKeys`, `longestPrefixOf`, `keys`, `values`, `entries`, `toArray`, `[Symbol.iterator]`.
+- **Complexity:** O(m) where `m` is key/prefix length; prefix scans O(m + k).
+
+---
+
+### 3.12 `stellar-ds/indexed-heap`
+
+Indexed binary heap (`IndexedBinaryHeap<K, V>`) combining a binary heap with a key→index map for O(log n) in-place reprioritization and deletion.
+
+- **Key operations:** `min`, `max`, `from`, `set` (insert or update priority), `delete`, `pop`, `peek`, `has`, `get`, `toSortedArray`, `drain`, `toArray`, `[Symbol.iterator]`.
+- **Complexity:** `set`, `delete`, `pop` O(log n); `peek`, `has`, `get` O(1); build O(n).
+
+---
+
+### 3.13 `stellar-ds/graph`
+
+Directed or undirected weighted adjacency-map graph (`Graph<V, E>`) with standalone tree-shakeable algorithms: `bfs`, `dfs`, `topologicalSort` (Kahn's algorithm), and `dijkstra` (backed by `IndexedBinaryHeap`).
+
+- **Key operations:** `Graph.directed()`, `Graph.undirected()`, `addVertex`, `removeVertex`, `addEdge`, `removeEdge`, `getEdge`, `neighbors`, `vertices`, `edges`, `inDegree`, `outDegree`.
+- **Complexity:** `bfs`, `dfs`, `topologicalSort` O(V + E); `dijkstra` O((V + E) log V).
+
+---
+
+### 3.14 `stellar-ds/tree-map` & `stellar-ds/tree-set`
+
+Sorted map (`TreeMap<K, V>`) backed by a Red-Black self-balancing BST, and sorted set (`TreeSet<T>`) composed over `TreeMap<T, undefined>`.
+
+- **Key operations:** `from`, `get`, `set`/`add`, `has`, `delete`, `min`, `max`, `floor`, `ceil`, `range(low, high)`, `keys`, `values`, `entries`, `toArray`, `[Symbol.iterator]`.
+- **Complexity:** O(log n) worst-case point/bound operations; O(log n + k) `range`; O(n) sorted iteration.
+
+---
+
+### 3.15 `stellar-ds/bloom-filter`
+
+Probabilistic membership filter (`BloomFilter`) composed over `BitSet` using Kirsch-Mitzenmacher double hashing (`fnv1a32` + `murmix32`).
+
+- **Key operations:** `BloomFilter.optimal(expectedItems, falsePositiveRate?)`, `add`, `has`, `estimatedFalsePositiveRate`, `setBitCount`, `clear`, `toArray`, `[Symbol.iterator]`.
+- **Complexity:** `add`, `has` O(k + len) where `k` is `hashCount`; zero false negatives.
+
+---
+
+### 3.16 `stellar-ds/fenwick-tree`
+
+Binary Indexed Tree (`FenwickTree`) backed by `Float64Array` for O(log n) point updates and prefix/range sums.
+
+- **Key operations:** `FenwickTree.from(values)` (O(n) build), `at`, `add`, `set`, `prefixSum`, `rangeSum`, `clear`, `toArray`, `[Symbol.iterator]`.
+- **Complexity:** `add`, `set`, `prefixSum`, `rangeSum` O(log n); `at` O(1); `from` O(n).
+
+---
+
+### 3.17 `stellar-ds/segment-tree`
+
+Iterative bottom-up segment tree (`SegmentTree<T>`) supporting any associative monoid `(combine, identity)`.
+
+- **Key operations:** `SegmentTree.sum`, `SegmentTree.min`, `SegmentTree.max`, `at`, `set`, `query(left, right)`, `clear`, `toArray`, `[Symbol.iterator]`.
+- **Complexity:** `set`, `query` O(log n); build O(n); preserves left-to-right associativity for non-commutative monoids.
+
+---
+
+### 3.18 `stellar-ds/lfu-cache`
+
+O(1) Least-Frequently-Used cache (`LFUCache<K, V>`) composed over `DoublyLinkedList` frequency buckets + `Map`.
+
+- **Key operations:** `from`, `get`, `peek`, `has`, `frequency`, `set`, `delete`, `evict`, `clear`, `keys`, `values`, `entries`, `toArray`, `[Symbol.iterator]`.
+- **Complexity:** `get`, `set`, `peek`, `has`, `frequency`, `delete`, `evict`, `clear` O(1).
+
+---
+
+### 3.19 `stellar-ds` (Root Barrel)
+
+Re-exports all public classes, functions, and types from every subpath (`./compare`, `./stack`, `./deque`, `./queue`, `./linked-list`, `./heap`, `./lru-cache`, `./disjoint-set`, `./ring-buffer`, `./bit-set`, `./trie`, `./indexed-heap`, `./graph`, `./tree-map`, `./tree-set`, `./bloom-filter`, `./fenwick-tree`, `./segment-tree`, and `./lfu-cache`). Because `"sideEffects": false` is set, bundlers tree-shake unused exports when importing from the root, while subpath imports guarantee minimal load even without a bundler.
 
 ---
 
@@ -482,10 +554,8 @@ Re-exports all public classes, functions, and types from `./compare`, `./stack`,
 
 ## 5. Roadmap (`0.2.0+`)
 
-Deferred to subsequent `0.x` releases (each re-scoped when reached):
+Potential future additions (each scoped when needed):
 
-- `Graph<V, E>` + standalone algorithms (`bfs`, `dfs`, `topologicalSort`, `dijkstra` built on `Queue` and `BinaryHeap`)
-- `TreeMap<K, V>` / `TreeSet<T>` (balanced BST)
-- `TrieMap<V>`
-- `IndexedBinaryHeap<K, V>` (indexed priority queue)
-- `BloomFilter`, `FenwickTree`, `SegmentTree<T>`, `IntervalTree`, `LFUCache<K, V>`
+- `IntervalTree` (overlapping time/range interval queries)
+- `BiMap<K, V>` & `MultiMap<K, V>` (bidirectional and 1-to-many map utilities)
+- Additional graph algorithms (`aStar`, `stronglyConnectedComponents`, `minimumSpanningTree`)

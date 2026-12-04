@@ -16,19 +16,36 @@ JavaScript's built-in `Array`, `Map`, and `Set` already cover most everyday need
 - **Need fast connectivity, deduplication, or equivalence grouping?** Use `DisjointSet<T>` (`stellar-ds/disjoint-set`) with path compression and union by size.
 - **Need a fixed-size sliding window or telemetry buffer that overwrites oldest items?** Use `RingBuffer<T>` (`stellar-ds/ring-buffer`).
 - **Need compact sets of non-negative integers or fast bitwise set operations?** Use `BitSet` (`stellar-ds/bit-set`), backed by `Uint32Array`.
+- **Need autocomplete, prefix search, or longest-prefix route matching?** Use `TrieMap<V>` (`stellar-ds/trie`).
+- **Need a priority queue with O(log n) priority updates or cancellation (Dijkstra, timers, job schedulers)?** Use `IndexedBinaryHeap<K, V>` (`stellar-ds/indexed-heap`).
+- **Need dependency DAGs, shortest paths, or graph traversal?** Use `Graph<V, E>` (`stellar-ds/graph`) with `bfs`, `dfs`, `topologicalSort`, and `dijkstra`.
+- **Need sorted keys/values with `floor`, `ceil`, or `range(low, high)` queries (time-series, order books, consistent hashing)?** Use `TreeMap<K, V>` (`stellar-ds/tree-map`) or `TreeSet<T>` (`stellar-ds/tree-set`).
+- **Need a tiny-memory probabilistic membership guard before DB/cache reads?** Use `BloomFilter` (`stellar-ds/bloom-filter`).
+- **Need fast O(log n) prefix/range sums with frequent numeric updates (leaderboards, rolling totals)?** Use `FenwickTree` (`stellar-ds/fenwick-tree`).
+- **Need O(log n) range min/max/sum or custom associative aggregates?** Use `SegmentTree<T>` (`stellar-ds/segment-tree`).
+- **Need an O(1) hot-key cache resistant to one-off scan pollution?** Use `LFUCache<K, V>` (`stellar-ds/lfu-cache`).
 
 ## Time Complexity Summary
 
-| Structure             | Insert                        | Remove                     | Peek                        | Random Access | Build from `n` items |
-| --------------------- | ----------------------------- | -------------------------- | --------------------------- | ------------- | -------------------- |
-| `Stack<T>`            | `push` O(1)*                  | `pop` O(1)                 | `peek` O(1)                 | —             | O(n)                 |
-| `Deque<T>`            | `pushFront`/`pushBack` O(1)*  | `popFront`/`popBack` O(1)* | `peekFront`/`peekBack` O(1) | `at` O(1)     | O(n)                 |
-| `Queue<T>`            | `enqueue` O(1)*               | `dequeue` O(1)*            | `peek` O(1)                 | —             | O(n)                 |
-| `DoublyLinkedList<T>` | `push*`/`insert*` O(1)        | `pop*`/`remove` O(1)       | `peek*` O(1)                | —             | O(n)                 |
-| `BinaryHeap<T>`       | `push` O(log n)               | `pop`/`replace` O(log n)   | `peek` O(1)                 | —             | O(n) (Floyd)         |
-| `LRUCache<K, V>`      | `set` O(1)                    | `delete`/`evict` O(1)      | `get`/`peek` O(1)           | —             | O(n)                 |
-| `DisjointSet<T>`      | `add` O(1)* / `union` O(α(n)) | —                          | `find`/`connected` O(α(n))  | —             | O(n)                 |
-| `RingBuffer<T>`       | `push` O(1)                   | `popFront`/`popBack` O(1)  | `peekFront`/`peekBack` O(1) | `at` O(1)     | O(n)                 |
-| `BitSet`              | `set`/`toggle` O(1)*          | `unset` O(1)               | `has` O(1)                  | —             | O(n)                 |
+| Structure                 | Insert                        | Remove                     | Query / Peek                    | Random Access | Build from `n` items |
+| ------------------------- | ----------------------------- | -------------------------- | ------------------------------- | ------------- | -------------------- |
+| `Stack<T>`                | `push` O(1)*                  | `pop` O(1)                 | `peek` O(1)                     | —             | O(n)                 |
+| `Deque<T>`                | `pushFront`/`pushBack` O(1)*  | `popFront`/`popBack` O(1)* | `peekFront`/`peekBack` O(1)     | `at` O(1)     | O(n)                 |
+| `Queue<T>`                | `enqueue` O(1)*               | `dequeue` O(1)*            | `peek` O(1)                     | —             | O(n)                 |
+| `DoublyLinkedList<T>`     | `push*`/`insert*` O(1)        | `pop*`/`remove` O(1)       | `peek*` O(1)                    | —             | O(n)                 |
+| `BinaryHeap<T>`           | `push` O(log n)               | `pop`/`replace` O(log n)   | `peek` O(1)                     | —             | O(n) (Floyd)         |
+| `LRUCache<K, V>`          | `set` O(1)                    | `delete`/`evict` O(1)      | `get`/`peek` O(1)               | —             | O(n)                 |
+| `DisjointSet<T>`          | `add` O(1)* / `union` O(α(n)) | —                          | `find`/`connected` O(α(n))      | —             | O(n)                 |
+| `RingBuffer<T>`           | `push` O(1)                   | `popFront`/`popBack` O(1)  | `peekFront`/`peekBack` O(1)     | `at` O(1)     | O(n)                 |
+| `BitSet`                  | `set`/`toggle` O(1)*          | `unset` O(1)               | `has` O(1)                      | —             | O(n)                 |
+| `TrieMap<V>`              | `set` O(m)                    | `delete` O(m)              | `get`/`longestPrefixOf` O(m)    | —             | O(total chars)       |
+| `IndexedBinaryHeap<K, V>` | `set` O(log n)                | `pop`/`delete` O(log n)    | `peek`/`get` O(1)               | —             | O(n) (Floyd)         |
+| `Graph<V, E>`             | `addVertex`/`addEdge` O(1)*   | `removeEdge` O(1)          | `getEdge`/`hasEdge` O(1)        | —             | O(V + E)             |
+| `TreeMap<K, V>`           | `set` O(log n)                | `delete` O(log n)          | `get`/`floor`/`ceil` O(log n)   | —             | O(n log n)           |
+| `TreeSet<T>`              | `add` O(log n)                | `delete` O(log n)          | `has`/`floor`/`ceil` O(log n)   | —             | O(n log n)           |
+| `BloomFilter`             | `add` O(k)                    | —                          | `has` O(k)                      | —             | O(m / 32)            |
+| `FenwickTree`             | `add`/`set` O(log n)          | —                          | `prefixSum`/`rangeSum` O(log n) | `at` O(1)     | O(n)                 |
+| `SegmentTree<T>`          | `set` O(log n)                | —                          | `query` O(log n)                | `at` O(1)     | O(n)                 |
+| `LFUCache<K, V>`          | `set` O(1)                    | `delete`/`evict` O(1)      | `get`/`peek`/`frequency` O(1)   | —             | O(n)                 |
 
 _\*Amortized due to power-of-2 buffer resizing._

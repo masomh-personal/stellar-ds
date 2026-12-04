@@ -17,30 +17,72 @@ npm install stellar-ds
 
 ## Structures (`0.1.0`)
 
-| Structure             | Subpath                   | Backing                     | Key Operations                                                                  |
-| --------------------- | ------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
-| `Stack<T>`            | `stellar-ds/stack`        | Native array                | O(1) amortized `push`, O(1) `pop` / `peek`                                      |
-| `Deque<T>`            | `stellar-ds/deque`        | Power-of-2 ring buffer      | O(1) amortized `pushFront` / `pushBack` / `popFront` / `popBack`, O(1) `at`     |
-| `Queue<T>`            | `stellar-ds/queue`        | Wraps `Deque<T>`            | O(1) amortized `enqueue` / `dequeue`, O(1) `peek`                               |
-| `DoublyLinkedList<T>` | `stellar-ds/linked-list`  | Owner-tracked `ListNode<T>` | O(1) `insertBefore` / `insertAfter` / `remove` / `moveToFront` / `moveToBack`   |
-| `BinaryHeap<T>`       | `stellar-ds/heap`         | Binary heap array           | O(n) Floyd heapify, O(log n) `push` / `pop` / `replace`, O(n log n) `drain`     |
-| `LRUCache<K, V>`      | `stellar-ds/lru-cache`    | Native `Map<K, V>`          | O(1) `get` / `set` / `peek` / `delete` / `evict` with bounded capacity          |
-| `DisjointSet<T>`      | `stellar-ds/disjoint-set` | Union-Find arrays + `Map`   | O(α(n)) `union` / `find` / `connected` / `componentSize`, O(1) `componentCount` |
-| `RingBuffer<T>`       | `stellar-ds/ring-buffer`  | Fixed circular array        | O(1) overwriting `push`, `popFront` / `popBack` / `at` with zero resizing       |
-| `BitSet`              | `stellar-ds/bit-set`      | `Uint32Array` words         | O(1) `has` / `set` / `unset` / `toggle`, word-level `union` / `intersection`    |
+| Structure                 | Subpath                   | Backing                     | Key Operations                                                                  |
+| ------------------------- | ------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `Stack<T>`                | `stellar-ds/stack`        | Native array                | O(1) amortized `push`, O(1) `pop` / `peek`                                      |
+| `Deque<T>`                | `stellar-ds/deque`        | Power-of-2 ring buffer      | O(1) amortized `pushFront` / `pushBack` / `popFront` / `popBack`, O(1) `at`     |
+| `Queue<T>`                | `stellar-ds/queue`        | Wraps `Deque<T>`            | O(1) amortized `enqueue` / `dequeue`, O(1) `peek`                               |
+| `DoublyLinkedList<T>`     | `stellar-ds/linked-list`  | Owner-tracked `ListNode<T>` | O(1) `insertBefore` / `insertAfter` / `remove` / `moveToFront` / `moveToBack`   |
+| `BinaryHeap<T>`           | `stellar-ds/heap`         | Binary heap array           | O(n) Floyd heapify, O(log n) `push` / `pop` / `replace`, O(n log n) `drain`     |
+| `LRUCache<K, V>`          | `stellar-ds/lru-cache`    | Native `Map<K, V>`          | O(1) `get` / `set` / `peek` / `delete` / `evict` with bounded capacity          |
+| `DisjointSet<T>`          | `stellar-ds/disjoint-set` | Union-Find arrays + `Map`   | O(α(n)) `union` / `find` / `connected` / `componentSize`, O(1) `componentCount` |
+| `RingBuffer<T>`           | `stellar-ds/ring-buffer`  | Fixed circular array        | O(1) overwriting `push`, `popFront` / `popBack` / `at` with zero resizing       |
+| `BitSet`                  | `stellar-ds/bit-set`      | `Uint32Array` words         | O(1) `has` / `set` / `unset` / `toggle`, word-level `union` / `intersection`    |
+| `TrieMap<V>`              | `stellar-ds/trie`         | Prefix tree + branch prune  | O(m) `get` / `set` / `delete`, `prefixKeys` / `longestPrefixOf`                 |
+| `IndexedBinaryHeap<K, V>` | `stellar-ds/indexed-heap` | Heap array + `Map` index    | O(log n) `set` (reprioritize) / `delete` / `pop`, O(n log n) `drain`            |
+| `Graph<V, E>`             | `stellar-ds/graph`        | Adjacency maps              | Directed/undirected + `bfs`, `dfs`, `topologicalSort`, `dijkstra`               |
+| `TreeMap<K, V>`           | `stellar-ds/tree-map`     | Red-Black tree              | O(log n) `get` / `set` / `delete` / `floor` / `ceil`, O(log n + k) `range`      |
+| `TreeSet<T>`              | `stellar-ds/tree-set`     | Wraps `TreeMap<T, void>`    | O(log n) sorted set with `min` / `max` / `floor` / `ceil` / `range`             |
+| `BloomFilter`             | `stellar-ds/bloom-filter` | Composes `BitSet`           | O(k) probabilistic `add` / `has` with `BloomFilter.optimal(n, fpr)`             |
+| `FenwickTree`             | `stellar-ds/fenwick-tree` | `Float64Array` BIT          | O(n) `from`, O(log n) `add` / `set` / `prefixSum` / `rangeSum`                  |
+| `SegmentTree<T>`          | `stellar-ds/segment-tree` | Iterative bottom-up tree    | O(log n) `set` / `query` over any monoid + `sum` / `min` / `max` factories      |
+| `LFUCache<K, V>`          | `stellar-ds/lfu-cache`    | `DoublyLinkedList` buckets  | O(1) `get` / `set` / `delete` / `evict` with LFU + LRU tie-breaking             |
 
-## Quick Example
+## Real-World Examples
 
 ```ts
-import { BinaryHeap } from "stellar-ds/heap";
-import { Queue } from "stellar-ds/queue";
+import { Graph, topologicalSort, dijkstra } from "stellar-ds/graph";
+import { LRUCache } from "stellar-ds/lru-cache";
+import { TrieMap } from "stellar-ds/trie";
+import { TreeMap } from "stellar-ds/tree-map";
+import { BloomFilter } from "stellar-ds/bloom-filter";
 
-const queue = Queue.from(["a", "b", "c"]);
-queue.enqueue("d");
-console.log(queue.dequeue()); // "a"
+// 1. Build-step dependency DAG (topological sort)
+const pipeline = Graph.directed<string>();
+pipeline.addEdge("parse", "typecheck").addEdge("parse", "lint");
+pipeline.addEdge("typecheck", "bundle").addEdge("lint", "bundle");
+console.log(topologicalSort(pipeline)); // ["parse", "typecheck", "lint", "bundle"]
 
-const heap = BinaryHeap.min([5, 1, 4, 2, 3]);
-console.log([...heap.drain()]); // [1, 2, 3, 4, 5]
+// 2. Shortest network latency path (Dijkstra)
+const net = Graph.directed<string, number>();
+net.addEdge("edge", "us-east", 12)
+    .addEdge("us-east", "db", 8)
+    .addEdge("edge", "db", 35);
+console.log(dijkstra(net, "edge").get("db")?.distance); // 20
+
+// 3. Longest-prefix HTTP route matching (TrieMap)
+const routes = TrieMap.from([
+    ["/", "home"],
+    ["/api/v1/users", "users-v1"],
+]);
+console.log(routes.longestPrefixOf("/api/v1/users/42")); // ["/api/v1/users", "users-v1"]
+
+// 4. Bounded in-memory API cache (LRUCache)
+const cache = new LRUCache<string, string>(500);
+cache.set("user:42", '{"name":"Ada"}');
+
+// 5. Time-series range query (TreeMap)
+const prices = TreeMap.from([
+    [1000, 42.5],
+    [2000, 43.1],
+    [3000, 41.8],
+]);
+console.log(prices.floor(2500)); // [2000, 43.1]
+
+// 6. Cache-penetration guard (BloomFilter)
+const seen = BloomFilter.optimal(100_000, 0.01);
+seen.add("order:98765");
+console.log(seen.has("order:98765")); // true
 ```
 
 ## When to Use Something Else
