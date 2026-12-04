@@ -99,6 +99,9 @@ html {
     --stellar-h3-color: #cde6f5;
     --stellar-h4-color: #9ea2b0;
     --stellar-h5-color: #f2c57c;
+    --stellar-table-bg: rgba(38, 39, 44, 0.72);
+    --stellar-table-head-bg: rgba(255, 255, 255, 0.045);
+    --stellar-table-row-hover: rgba(142, 202, 230, 0.06);
 }
 
 :root[data-theme="light"] {
@@ -140,6 +143,9 @@ html {
     --stellar-h3-color: #1d4a66;
     --stellar-h4-color: #5b5e6b;
     --stellar-h5-color: #824c0f;
+    --stellar-table-bg: rgba(247, 248, 251, 0.85);
+    --stellar-table-head-bg: rgba(24, 25, 29, 0.04);
+    --stellar-table-row-hover: rgba(46, 106, 142, 0.05);
 }
 
 /* ============================================
@@ -613,4 +619,64 @@ body {
         animation: none;
         opacity: 0;
     }
+}
+
+/* ============================================
+   Responsive, Readable Tables (site-wide)
+   ============================================ */
+.sl-markdown-content table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-collapse: collapse;
+    border-spacing: 0;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.65rem;
+    background-color: var(--stellar-table-bg);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sl-markdown-content thead,
+.sl-markdown-content tbody {
+    width: 100%;
+}
+
+.sl-markdown-content th {
+    background-color: var(--stellar-table-head-bg);
+    color: var(--sl-color-white);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    padding: 0.7rem 0.95rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content td {
+    padding: 0.625rem 0.95rem;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+    vertical-align: middle;
+    line-height: 1.45;
+}
+
+.sl-markdown-content tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.sl-markdown-content tbody tr:hover td {
+    background-color: var(--stellar-table-row-hover);
+}
+
+.sl-markdown-content td[align="right"],
+.sl-markdown-content th[align="right"] {
+    white-space: nowrap;
+}
+
+.sl-markdown-content td code {
+    white-space: nowrap;
+    font-size: 0.84em;
 }

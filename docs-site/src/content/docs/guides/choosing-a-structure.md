@@ -27,25 +27,25 @@ JavaScript's built-in `Array`, `Map`, and `Set` already cover most everyday need
 
 ## Time Complexity Summary
 
-| Structure                 | Insert                        | Remove                     | Query / Peek                    | Random Access | Build from `n` items |
-| ------------------------- | ----------------------------- | -------------------------- | ------------------------------- | ------------- | -------------------- |
-| `Stack<T>`                | `push` O(1)*                  | `pop` O(1)                 | `peek` O(1)                     | —             | O(n)                 |
-| `Deque<T>`                | `pushFront`/`pushBack` O(1)*  | `popFront`/`popBack` O(1)* | `peekFront`/`peekBack` O(1)     | `at` O(1)     | O(n)                 |
-| `Queue<T>`                | `enqueue` O(1)*               | `dequeue` O(1)*            | `peek` O(1)                     | —             | O(n)                 |
-| `DoublyLinkedList<T>`     | `push*`/`insert*` O(1)        | `pop*`/`remove` O(1)       | `peek*` O(1)                    | —             | O(n)                 |
-| `BinaryHeap<T>`           | `push` O(log n)               | `pop`/`replace` O(log n)   | `peek` O(1)                     | —             | O(n) (Floyd)         |
-| `LRUCache<K, V>`          | `set` O(1)                    | `delete`/`evict` O(1)      | `get`/`peek` O(1)               | —             | O(n)                 |
-| `DisjointSet<T>`          | `add` O(1)* / `union` O(α(n)) | —                          | `find`/`connected` O(α(n))      | —             | O(n)                 |
-| `RingBuffer<T>`           | `push` O(1)                   | `popFront`/`popBack` O(1)  | `peekFront`/`peekBack` O(1)     | `at` O(1)     | O(n)                 |
-| `BitSet`                  | `set`/`toggle` O(1)*          | `unset` O(1)               | `has` O(1)                      | —             | O(n)                 |
-| `TrieMap<V>`              | `set` O(m)                    | `delete` O(m)              | `get`/`longestPrefixOf` O(m)    | —             | O(total chars)       |
-| `IndexedBinaryHeap<K, V>` | `set` O(log n)                | `pop`/`delete` O(log n)    | `peek`/`get` O(1)               | —             | O(n) (Floyd)         |
-| `Graph<V, E>`             | `addVertex`/`addEdge` O(1)*   | `removeEdge` O(1)          | `getEdge`/`hasEdge` O(1)        | —             | O(V + E)             |
-| `TreeMap<K, V>`           | `set` O(log n)                | `delete` O(log n)          | `get`/`floor`/`ceil` O(log n)   | —             | O(n log n)           |
-| `TreeSet<T>`              | `add` O(log n)                | `delete` O(log n)          | `has`/`floor`/`ceil` O(log n)   | —             | O(n log n)           |
-| `BloomFilter`             | `add` O(k)                    | —                          | `has` O(k)                      | —             | O(m / 32)            |
-| `FenwickTree`             | `add`/`set` O(log n)          | —                          | `prefixSum`/`rangeSum` O(log n) | `at` O(1)     | O(n)                 |
-| `SegmentTree<T>`          | `set` O(log n)                | —                          | `query` O(log n)                | `at` O(1)     | O(n)                 |
-| `LFUCache<K, V>`          | `set` O(1)                    | `delete`/`evict` O(1)      | `get`/`peek`/`frequency` O(1)   | —             | O(n)                 |
+| Structure                                                   | Insert                      | Remove                     | Query / Peek                             | Build         |
+| ----------------------------------------------------------- | --------------------------- | -------------------------- | ---------------------------------------- | ------------- |
+| [`Stack<T>`](/api/classes/stack/)                           | `push` O(1)\*               | `pop` O(1)                 | `peek` O(1)                              | O(n)          |
+| [`Deque<T>`](/api/classes/deque/)                           | `pushFront`/`Back` O(1)\*   | `popFront`/`Back` O(1)\*   | `peek*` / `at` O(1)                      | O(n)          |
+| [`Queue<T>`](/api/classes/queue/)                           | `enqueue` O(1)\*            | `dequeue` O(1)\*           | `peek` O(1)                              | O(n)          |
+| [`DoublyLinkedList<T>`](/api/classes/doublylinkedlist/)     | `push*`/`insert*` O(1)      | `pop*`/`remove` O(1)       | `peek*` O(1)                             | O(n)          |
+| [`BinaryHeap<T>`](/api/classes/binaryheap/)                 | `push` O(log n)             | `pop`/`replace` O(log n)   | `peek` O(1)                              | O(n) (Floyd)  |
+| [`LRUCache<K, V>`](/api/classes/lrucache/)                  | `set` O(1)                  | `delete`/`evict` O(1)      | `get`/`peek` O(1)                        | O(n)          |
+| [`DisjointSet<T>`](/api/classes/disjointset/)               | `add` O(1)\* / `union` α(n) | —                          | `find`/`connected` O(α(n))               | O(n)          |
+| [`RingBuffer<T>`](/api/classes/ringbuffer/)                 | `push` O(1)                 | `popFront`/`Back` O(1)     | `peek*` / `at` O(1)                      | O(n)          |
+| [`BitSet`](/api/classes/bitset/)                            | `set`/`toggle` O(1)\*       | `unset` O(1)               | `has` O(1)                               | O(n)          |
+| [`TrieMap<V>`](/api/classes/triemap/)                       | `set` O(m)                  | `delete` O(m)              | `get`/`longestPrefixOf` O(m)             | O(total chars) |
+| [`IndexedBinaryHeap<K, V>`](/api/classes/indexedbinaryheap/) | `set` O(log n)             | `pop`/`delete` O(log n)    | `peek`/`get` O(1)                        | O(n) (Floyd)  |
+| [`Graph<V, E>`](/api/classes/graph/)                        | `addVertex`/`Edge` O(1)\*   | `removeEdge` O(1)          | `getEdge`/`hasEdge` O(1)                 | O(V + E)      |
+| [`TreeMap<K, V>`](/api/classes/treemap/)                    | `set` O(log n)              | `delete` O(log n)          | `get`/`floor`/`ceil` O(log n)            | O(n log n)    |
+| [`TreeSet<T>`](/api/classes/treeset/)                       | `add` O(log n)              | `delete` O(log n)          | `has`/`floor`/`ceil` O(log n)            | O(n log n)    |
+| [`BloomFilter`](/api/classes/bloomfilter/)                  | `add` O(k)                  | —                          | `has` O(k)                               | O(m / 32)     |
+| [`FenwickTree`](/api/classes/fenwicktree/)                  | `add`/`set` O(log n)        | —                          | `prefixSum`/`rangeSum` O(log n), `at` O(1) | O(n)        |
+| [`SegmentTree<T>`](/api/classes/segmenttree/)               | `set` O(log n)              | —                          | `query` O(log n), `at` O(1)              | O(n)          |
+| [`LFUCache<K, V>`](/api/classes/lfucache/)                  | `set` O(1)                  | `delete`/`evict` O(1)      | `get`/`peek`/`frequency` O(1)            | O(n)          |
 
 _\*Amortized due to power-of-2 buffer resizing._
