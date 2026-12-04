@@ -1,0 +1,225 @@
+@import "@fontsource-variable/quicksand";
+@import "@fontsource-variable/lexend";
+@import "@fontsource/baloo-2/latin-600.css";
+@import "@fontsource/baloo-2/latin-700.css";
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Semibold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ============================================
+   stellar-ds Theme — Cohesive with hamadeh.dev
+   Soft Graphite Dark + Muted Pastel Blue / Green / Amber
+   ============================================ */
+
+html {
+    font-size: 90%;
+    font-feature-settings:
+        "rlig" 1,
+        "calt" 1;
+}
+
+:root {
+    --sl-font: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;
+    --sl-font-mono:
+        "Hasklig", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+        monospace;
+    --font-heading: "Quicksand Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-brand: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
+
+    /* Dark Mode (Default) — matches hamadeh.dev Soft Graphite */
+    --sl-color-white: #f4f4f5;
+    --sl-color-gray-1: #e4e4e7;
+    --sl-color-gray-2: #c8cad2;
+    --sl-color-gray-3: #a6a8b3;
+    --sl-color-gray-4: #525560;
+    --sl-color-gray-5: #303238;
+    --sl-color-gray-6: #24252a;
+    --sl-color-black: #1f2024;
+
+    --sl-color-bg: #1f2024;
+    --sl-color-bg-nav: #24252a;
+    --sl-color-bg-sidebar: #24252a;
+    --sl-color-bg-inline-code: #2a2b30;
+
+    --sl-color-accent-low: #1d3544;
+    --sl-color-accent: #2e6a8e;
+    --sl-color-accent-high: #8ecae6;
+
+    --sl-color-hairline-light: rgba(255, 255, 255, 0.1);
+    --sl-color-hairline: rgba(255, 255, 255, 0.12);
+    --sl-color-hairline-shade: rgba(0, 0, 0, 0.35);
+
+    --stellar-brand-text: #f4f4f5;
+    --stellar-brand-accent: #8ecae6;
+    --stellar-brand-hover-bg: rgba(255, 255, 255, 0.06);
+    --stellar-brand-hover-border: rgba(255, 255, 255, 0.1);
+    --stellar-inline-code-color: #f2c57c;
+    --stellar-code-bg: #15161a;
+    --stellar-green: #95d5b2;
+    --stellar-surface: #26272c;
+}
+
+:root[data-theme="light"] {
+    --sl-color-white: #18191d;
+    --sl-color-gray-1: #24252a;
+    --sl-color-gray-2: #3a3d46;
+    --sl-color-gray-3: #5b5e6b;
+    --sl-color-gray-4: #8d91a0;
+    --sl-color-gray-5: #d8dbe4;
+    --sl-color-gray-6: #eef0f5;
+    --sl-color-gray-7: #f7f8fb;
+    --sl-color-black: #ffffff;
+
+    --sl-color-bg: #ffffff;
+    --sl-color-bg-nav: #f7f8fb;
+    --sl-color-bg-sidebar: #f7f8fb;
+    --sl-color-bg-inline-code: #eef0f5;
+
+    --sl-color-accent-low: #d8eef8;
+    --sl-color-accent: #2e6a8e;
+    --sl-color-accent-high: #1d4a66;
+
+    --stellar-brand-text: #18191d;
+    --stellar-brand-accent: #2e6a8e;
+    --stellar-brand-hover-bg: rgba(46, 106, 142, 0.08);
+    --stellar-brand-hover-border: rgba(46, 106, 142, 0.18);
+    --stellar-inline-code-color: #824c0f;
+    --stellar-code-bg: #f4f6fa;
+    --stellar-green: #286e52;
+    --stellar-surface: #f7f8fb;
+}
+
+/* Heading typography matches hamadeh.dev (Quicksand Variable) */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.hero h1 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
+}
+
+/* Inline code uses hamadeh.dev muted amber accent */
+.sl-markdown-content code:not(pre code) {
+    color: var(--stellar-inline-code-color);
+    border-radius: 0.35rem;
+    padding: 0.12rem 0.38rem;
+    font-size: 0.875em;
+}
+
+/* Code blocks match hamadeh.dev deep stage background */
+.expressive-code pre {
+    background-color: var(--stellar-code-bg) !important;
+}
+
+/* Splash hero polish */
+.hero {
+    padding-block: clamp(2.25rem, 5vw, 4rem);
+}
+
+.hero h1 {
+    font-weight: 700;
+}
+
+.sl-link-button.primary {
+    background-color: var(--sl-color-accent);
+    border-color: var(--sl-color-accent);
+    color: #ffffff;
+}
+
+.sl-link-button.primary:hover {
+    background-color: #265a79;
+    border-color: #265a79;
+}
+
+/* Subtle glassmorphic header mirroring hamadeh.dev */
+header.header {
+    backdrop-filter: blur(12px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Cards subtle hover elevation */
+.card {
+    border-radius: 0.75rem;
+    transition:
+        border-color 180ms ease,
+        transform 180ms ease;
+}
+
+.card:hover {
+    border-color: var(--stellar-brand-accent);
+}
+
+/* Homepage metrics strip */
+.stellar-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+    margin-block: 1.5rem 2.5rem;
+}
+
+.stellar-metric {
+    margin-top: 0 !important;
+    background-color: var(--stellar-surface);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stellar-metric-value {
+    font-family: var(--font-heading);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--stellar-brand-accent);
+    line-height: 1.2;
+}
+
+.stellar-metric-label {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-3);
+}
+
+/* Homepage two-column showcase */
+.stellar-quickstart {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+    margin-block: 1.25rem 2.5rem;
+}

@@ -3,27 +3,137 @@ title: stellar-ds
 description: Zero-dependency, pure-ESM, TypeScript-native data structures.
 template: splash
 hero:
-    tagline: Zero-dependency, pure-ESM, TypeScript-native data structures with one consistent API.
+    tagline: Zero-dependency, pure-ESM, TypeScript-native data structures — engineered for clarity, tree-shaking, and predictable O(1) / O(log n) performance.
     actions:
         - text: Getting Started
           link: /guides/getting-started/
           icon: right-arrow
         - text: API Reference
-          link: /api/readme/
+          link: /api/classes/binaryheap/
           icon: open-book
           variant: minimal
 ---
 
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import {
+    Card,
+    CardGrid,
+    LinkCard,
+    TabItem,
+    Tabs,
+} from "@astrojs/starlight/components";
 
-## Core Principles
+<div class="stellar-metrics">
+    <div class="stellar-metric">
+        <span class="stellar-metric-value">0 deps</span>
+        <span class="stellar-metric-label">Zero runtime dependencies</span>
+    </div>
+    <div class="stellar-metric">
+        <span class="stellar-metric-value">~118x</span>
+        <span class="stellar-metric-label">
+            Faster than Array.shift() on V8
+        </span>
+    </div>
+    <div class="stellar-metric">
+        <span class="stellar-metric-value">&lt; 2.7 KB</span>
+        <span class="stellar-metric-label">Gzipped max per subpath</span>
+    </div>
+    <div class="stellar-metric">
+        <span class="stellar-metric-value">Pure ESM</span>
+        <span class="stellar-metric-label">Tree-shakeable subpath exports</span>
+    </div>
+</div>
+
+## Quick Start
+
+<div class="stellar-quickstart">
+<div>
+
+Install with your package manager and import only the structure you need:
+
+<Tabs>
+<TabItem label="bun">
+
+```bash
+bun add stellar-ds
+```
+
+</TabItem>
+<TabItem label="npm">
+
+```bash
+npm install stellar-ds
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```bash
+pnpm add stellar-ds
+```
+
+</TabItem>
+</Tabs>
+
+Every structure ships as an independent subpath (`stellar-ds/deque`, `stellar-ds/heap`, `stellar-ds/queue`, `stellar-ds/stack`, `stellar-ds/linked-list`) as well as a tree-shakeable root barrel.
+
+</div>
+<div>
+
+```ts
+import { BinaryHeap } from "stellar-ds/heap";
+import { Queue } from "stellar-ds/queue";
+
+// O(1) amortized FIFO queue backed by a ring buffer
+const tasks = Queue.from(["fetch", "parse", "render"]);
+tasks.enqueue("paint");
+tasks.dequeue(); // "fetch"
+
+// O(n) Floyd heapify + O(n log n) consuming drain
+const heap = BinaryHeap.min([5, 1, 4, 2, 3]);
+[...heap.drain()]; // [1, 2, 3, 4, 5]
+```
+
+</div>
+</div>
+
+## Included in `0.1.0`
+
+<CardGrid>
+    <LinkCard
+        title="Stack<T>"
+        description="stellar-ds/stack — LIFO facade over a native array with O(1) amortized push/pop and fail-fast LIFO iteration."
+        href="/api/classes/stack/"
+    />
+    <LinkCard
+        title="Deque<T>"
+        description="stellar-ds/deque — Power-of-2 circular ring buffer with bitmask indexing, O(1) at() with negative indices, and hysteresis shrinking."
+        href="/api/classes/deque/"
+    />
+    <LinkCard
+        title="Queue<T>"
+        description="stellar-ds/queue — Minimal FIFO facade composed over Deque<T> with O(1) amortized enqueue and dequeue."
+        href="/api/classes/queue/"
+    />
+    <LinkCard
+        title="DoublyLinkedList<T>"
+        description="stellar-ds/linked-list — Owner-tracked ListNode<T> handles enabling O(1) insertBefore, insertAfter, remove, moveToFront, and moveToBack."
+        href="/api/classes/doublylinkedlist/"
+    />
+    <LinkCard
+        title="BinaryHeap<T>"
+        description="stellar-ds/heap — Min/max priority queue with Floyd O(n) heapify, atomic replace(), toSortedArray(), and drain()."
+        href="/api/classes/binaryheap/"
+    />
+    <LinkCard
+        title="Comparators"
+        description="stellar-ds/compare — Relational defaultCompare (number | string) and reverseCompare without a - b pitfalls."
+        href="/api/functions/defaultcompare/"
+    />
+</CardGrid>
+
+## Why `stellar-ds`?
 
 <CardGrid stagger>
-    <Card title="Zero Dependencies" icon="rocket">
-        Ships with `"dependencies": {}` and pure ESM subpath exports
-        (`stellar-ds/deque`, `stellar-ds/heap`, and more) with `"sideEffects":
-        false` for aggressive tree-shaking.
-    </Card>
     <Card title="Consistent Contract" icon="approve-check">
         Every structure shares `size`, `isEmpty`, `clear()`, `toArray()`,
         `[Symbol.iterator]()`, fail-fast concurrent-modification checks, and
@@ -33,9 +143,13 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
         ES6 classes with monomorphic hidden classes, `#private` encapsulation,
         GC-safe slot clearing, and bitmask ring-buffer indexing.
     </Card>
-    <Card title="TypeScript-Native" icon="document">
-        Built with TypeScript 7 `strict`, `isolatedDeclarations`,
-        `erasableSyntaxOnly`, and `verbatimModuleSyntax` for instant IDE
-        tooltips and zero-drift API docs.
+    <Card title="TypeScript 7 Native" icon="document">
+        Built with `strict`, `isolatedDeclarations`, `erasableSyntaxOnly`, and
+        `verbatimModuleSyntax` for instant IDE tooltips and zero-drift API docs.
+    </Card>
+    <Card title="Measured Benchmarks" icon="rocket">
+        Committed benchmarks run on both Node.js (V8) and Bun (JavaScriptCore),
+        backed by per-subpath gzipped size budgets in CI. See
+        [Benchmarks](/guides/benchmarks/).
     </Card>
 </CardGrid>

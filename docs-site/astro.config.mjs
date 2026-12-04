@@ -9,6 +9,11 @@ export default defineConfig({
             title: "stellar-ds",
             description:
                 "Zero-dependency, pure-ESM, TypeScript-native data structures.",
+            favicon: "/favicon.svg",
+            customCss: ["./src/styles/custom.css"],
+            components: {
+                SiteTitle: "./src/components/SiteTitle.astro",
+            },
             social: [
                 {
                     icon: "github",
