@@ -1,0 +1,372 @@
+import {
+    defaultCompare,
+    reverseCompare,
+    type Comparable,
+    type Comparator,
+} from "./compare.js";
+
+/**
+ * Binary heap (priority queue) supporting arbitrary ordering via a {@link Comparator}.
+ *
+ * Uses Floyd's O(n) bottom-up heapify when constructed from an iterable,
+ * provides O(log n) `push`, `pop`, and atomic `replace`, and exposes both
+ * non-destructive O(n) heap-order iteration (`[Symbol.iterator]`) and
+ * consuming O(n log n) priority-order traversal (`drain`).
+ *
+ * @typeParam T - Type of elements stored in the heap.
+ *
+ * @example
+ * ```ts
+ * import { BinaryHeap } from "stellar-ds/heap";
+ *
+ * const heap = BinaryHeap.min([5, 1, 4, 2, 3]);
+ * heap.peek(); // 1
+ * [...heap.drain()]; // [1, 2, 3, 4, 5]
+ * ```
+ */
+export class BinaryHeap<T> {
+    readonly #items: T[] = [];
+    readonly #compare: Comparator<T>;
+    #version = 0;
+
+    /**
+     * Creates a new `BinaryHeap` ordered by `compare`.
+     *
+     * Elements for which `compare(a, b) < 0` have higher priority (sit closer to
+     * the root). When `initialItems` is provided, the heap is constructed in O(n)
+     * time via Floyd's bottom-up heapify.
+     *
+     * @param compare - Comparator defining heap priority order.
+     * @param initialItems - Optional iterable of initial elements.
+     * @throws {TypeError} If `compare` is not a function.
+     */
+    constructor(compare: Comparator<T>, initialItems?: Iterable<T>) {
+        if (typeof compare !== "function") {
+            throw new TypeError(
+                `BinaryHeap requires a comparator function, received ${typeof compare}`
+            );
+        }
+        this.#compare = compare;
+
+        if (initialItems !== undefined) {
+            for (const item of initialItems) {
+                this.#items.push(item);
+            }
+            this.#heapify();
+        }
+    }
+
+    /**
+     * Creates a min-heap where the smallest element sits at the root.
+     *
+     * Defaults to {@link defaultCompare} (supports `number` and `string`) when
+     * no custom comparator is provided.
+     *
+     * Time complexity: O(n) when initialized from an iterable, O(1) otherwise.
+     */
+    static min(initialItems?: Iterable<number>): BinaryHeap<number>;
+    static min(initialItems?: Iterable<string>): BinaryHeap<string>;
+    static min<T extends Comparable>(initialItems?: Iterable<T>): BinaryHeap<T>;
+    static min<T>(
+        compare: Comparator<T>,
+        initialItems?: Iterable<T>
+    ): BinaryHeap<T>;
+    static min<T>(
+        compareOrItems?: Comparator<T> | Iterable<Comparable>,
+        initialItems?: Iterable<T>
+    ): BinaryHeap<T> | BinaryHeap<Comparable> {
+        if (typeof compareOrItems === "function") {
+            return new BinaryHeap<T>(compareOrItems, initialItems);
+        }
+        return new BinaryHeap<Comparable>(defaultCompare, compareOrItems);
+    }
+
+    /**
+     * Creates a max-heap where the largest element sits at the root.
+     *
+     * Defaults to `reverseCompare(defaultCompare)` (supports `number` and `string`)
+     * when no custom comparator is provided. When a custom comparator is provided,
+     * its order is inverted via {@link reverseCompare}.
+     *
+     * Time complexity: O(n) when initialized from an iterable, O(1) otherwise.
+     */
+    static max(initialItems?: Iterable<number>): BinaryHeap<number>;
+    static max(initialItems?: Iterable<string>): BinaryHeap<string>;
+    static max<T extends Comparable>(initialItems?: Iterable<T>): BinaryHeap<T>;
+    static max<T>(
+        compare: Comparator<T>,
+        initialItems?: Iterable<T>
+    ): BinaryHeap<T>;
+    static max<T>(
+        compareOrItems?: Comparator<T> | Iterable<Comparable>,
+        initialItems?: Iterable<T>
+    ): BinaryHeap<T> | BinaryHeap<Comparable> {
+        if (typeof compareOrItems === "function") {
+            return new BinaryHeap<T>(
+                reverseCompare(compareOrItems),
+                initialItems
+            );
+        }
+        return new BinaryHeap<Comparable>(
+            reverseCompare(defaultCompare),
+            compareOrItems
+        );
+    }
+
+    /**
+     * Builds a heap from an iterable in O(n) time using Floyd's bottom-up heapify.
+     *
+     * @typeParam T - Element type.
+     * @param items - Initial elements.
+     * @param compare - Comparator defining heap priority order.
+     * @returns A new `BinaryHeap<T>`.
+     * @throws {TypeError} If `compare` is not a function.
+     */
+    static from<T>(items: Iterable<T>, compare: Comparator<T>): BinaryHeap<T> {
+        return new BinaryHeap<T>(compare, items);
+    }
+
+    /**
+     * Number of elements currently in the heap.
+     *
+     * Time complexity: O(1).
+     */
+    get size(): number {
+        return this.#items.length;
+    }
+
+    /**
+     * Whether the heap contains no elements.
+     *
+     * Time complexity: O(1).
+     */
+    get isEmpty(): boolean {
+        return this.#items.length === 0;
+    }
+
+    /**
+     * Returns the root (highest-priority) element without removing it, or
+     * `undefined` if empty.
+     *
+     * Time complexity: O(1).
+     *
+     * @returns The root element, or `undefined` when empty.
+     */
+    peek(): T | undefined {
+        if (this.#items.length === 0) {
+            return undefined;
+        }
+        return this.#items[0];
+    }
+
+    /**
+     * Inserts a value and restores the heap invariant.
+     *
+     * Time complexity: O(log n).
+     *
+     * @param value - Value to insert.
+     * @returns `this` for method chaining.
+     */
+    push(value: T): this {
+        this.#items.push(value);
+        this.#siftUp(this.#items.length - 1);
+        this.#version++;
+        return this;
+    }
+
+    /**
+     * Removes and returns the root element, or `undefined` if the heap is empty.
+     *
+     * Time complexity: O(log n).
+     *
+     * @returns The removed root element, or `undefined` when empty.
+     */
+    pop(): T | undefined {
+        const count = this.#items.length;
+        if (count === 0) {
+            return undefined;
+        }
+
+        const top = this.#items[0] as T;
+        const last = this.#items.pop() as T;
+
+        if (count > 1) {
+            this.#items[0] = last;
+            this.#siftDown(0);
+        }
+
+        this.#version++;
+        return top;
+    }
+
+    /**
+     * Atomically removes the root and inserts `value` in a single sift-down.
+     *
+     * If the heap is empty, `value` is inserted and `undefined` is returned.
+     *
+     * Time complexity: O(log n).
+     *
+     * @param value - Replacement value to insert.
+     * @returns The previous root element, or `undefined` if the heap was empty.
+     */
+    replace(value: T): T | undefined {
+        if (this.#items.length === 0) {
+            this.#items.push(value);
+            this.#version++;
+            return undefined;
+        }
+
+        const top = this.#items[0] as T;
+        this.#items[0] = value;
+        this.#siftDown(0);
+        this.#version++;
+        return top;
+    }
+
+    /**
+     * Removes all elements from the heap.
+     *
+     * Time complexity: O(1).
+     *
+     * @returns `this` for method chaining.
+     */
+    clear(): this {
+        if (this.#items.length > 0) {
+            this.#items.length = 0;
+            this.#version++;
+        }
+        return this;
+    }
+
+    /**
+     * Returns a shallow copy of the backing array in internal heap order.
+     *
+     * Time complexity: O(n).
+     *
+     * @returns Shallow copy of elements in internal heap order.
+     */
+    toArray(): T[] {
+        return this.#items.slice();
+    }
+
+    /**
+     * Returns all elements sorted in priority order without mutating the heap.
+     *
+     * Time complexity: O(n log n).
+     *
+     * @returns New array of elements sorted by heap priority.
+     */
+    toSortedArray(): T[] {
+        const clone = new BinaryHeap<T>(this.#compare, this.#items);
+        const sorted = new Array<T>(clone.size);
+        let index = 0;
+
+        while (!clone.isEmpty) {
+            sorted[index++] = clone.pop() as T;
+        }
+
+        return sorted;
+    }
+
+    /**
+     * Yields elements in priority order, consuming the heap as it goes.
+     *
+     * Time complexity: O(n log n).
+     *
+     * @throws {Error} If the heap is modified externally while draining.
+     */
+    *drain(): Generator<T, void, undefined> {
+        let expectedVersion = this.#version;
+        while (this.#items.length > 0) {
+            if (this.#version !== expectedVersion) {
+                throw new Error("BinaryHeap was modified during drain()");
+            }
+            const next = this.pop() as T;
+            expectedVersion = this.#version;
+            yield next;
+        }
+    }
+
+    /**
+     * Iterates over elements in internal heap-array order in O(n) time without
+     * mutating the heap or allocating a clone.
+     *
+     * For priority-ordered traversal, use {@link drain} (consuming) or
+     * {@link toSortedArray} (non-destructive).
+     *
+     * Time complexity: O(n).
+     *
+     * @throws {Error} If the heap is modified during iteration.
+     */
+    *[Symbol.iterator](): IterableIterator<T> {
+        const expectedVersion = this.#version;
+        const len = this.#items.length;
+        for (let i = 0; i < len; i++) {
+            if (this.#version !== expectedVersion) {
+                throw new Error("BinaryHeap was modified during iteration");
+            }
+            yield this.#items[i] as T;
+        }
+    }
+
+    #heapify(): void {
+        // Leaves (indices >= floor(n / 2)) are already valid 1-node heaps.
+        const lastParent = Math.floor(this.#items.length / 2) - 1;
+        for (let i = lastParent; i >= 0; i--) {
+            this.#siftDown(i);
+        }
+    }
+
+    #siftUp(startIndex: number): void {
+        let index = startIndex;
+        while (index > 0) {
+            const parentIndex = Math.floor((index - 1) / 2);
+            const current = this.#items[index] as T;
+            const parent = this.#items[parentIndex] as T;
+
+            if (this.#compare(current, parent) >= 0) {
+                break;
+            }
+
+            this.#items[index] = parent;
+            this.#items[parentIndex] = current;
+            index = parentIndex;
+        }
+    }
+
+    #siftDown(startIndex: number): void {
+        let index = startIndex;
+        const length = this.#items.length;
+
+        while (true) {
+            const left = index * 2 + 1;
+            const right = left + 1;
+            let best = index;
+
+            if (
+                left < length &&
+                this.#compare(this.#items[left] as T, this.#items[best] as T) <
+                    0
+            ) {
+                best = left;
+            }
+
+            if (
+                right < length &&
+                this.#compare(this.#items[right] as T, this.#items[best] as T) <
+                    0
+            ) {
+                best = right;
+            }
+
+            if (best === index) {
+                break;
+            }
+
+            const temp = this.#items[index] as T;
+            this.#items[index] = this.#items[best] as T;
+            this.#items[best] = temp;
+            index = best;
+        }
+    }
+}
