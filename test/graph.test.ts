@@ -121,6 +121,64 @@ describe("Graph", () => {
             const neg = Graph.directed<string, number>();
             neg.addEdge("a", "b", -1);
             expect(() => dijkstra(neg, "a")).toThrow(RangeError);
+
+            const nanGraph = Graph.directed<string, number>();
+            nanGraph.addEdge("a", "b", Number.NaN);
+            expect(() => dijkstra(nanGraph, "a")).toThrow(RangeError);
+
+            const infGraph = Graph.directed<string, number>();
+            infGraph.addEdge("a", "b", Number.POSITIVE_INFINITY);
+            expect(() => dijkstra(infGraph, "a")).toThrow(RangeError);
+        });
+
+        test("handles self-loops, edge weight overwrites, zero weights, disconnected components, and custom edge metadata", () => {
+            // Self-loop cycle detection & edge count accuracy
+            const dir = Graph.directed<string, number>();
+            dir.addEdge("a", "a", 0).addEdge("a", "b", 10).addEdge("a", "b", 0);
+            expect(dir.edgeCount).toBe(2);
+            expect(dir.getEdge("a", "b")).toBe(0);
+            expect(topologicalSort(dir)).toBe(undefined);
+            expect(dijkstra(dir, "a").get("b")?.distance).toBe(0);
+
+            // Disconnected component stays unreachable in Dijkstra & BFS
+            dir.addVertex("isolated");
+            expect(dijkstra(dir, "a").has("isolated")).toBe(false);
+            expect([...bfs(dir, "a")]).toEqual(["a", "b"]);
+
+            // Undirected self-loop + overwrite
+            const undir = Graph.undirected<string, number>();
+            undir
+                .addEdge("x", "x", 1)
+                .addEdge("x", "y", 5)
+                .addEdge("y", "x", 2);
+            expect(undir.edgeCount).toBe(2);
+            expect(undir.getEdge("x", "y")).toBe(2);
+            expect(undir.getEdge("y", "x")).toBe(2);
+            expect(undir.removeVertex("x")).toBe(true);
+            expect(undir.edgeCount).toBe(0);
+
+            // Custom edge metadata with getWeight extractor + path reconstruction
+            interface Route {
+                latencyMs: number;
+                region: string;
+            }
+            const net = Graph.directed<string, Route>();
+            net.addEdge("edge", "gw", { latencyMs: 5, region: "us" })
+                .addEdge("gw", "db", { latencyMs: 7, region: "us" })
+                .addEdge("edge", "db", { latencyMs: 30, region: "eu" });
+
+            const paths = dijkstra(net, "edge", (r) => r.latencyMs);
+            const route: string[] = [];
+            let cur: string | undefined = "db";
+            while (cur !== undefined) {
+                route.push(cur);
+                cur = paths.get(cur)?.previous;
+            }
+            route.reverse();
+
+            const expectedRoute = ["edge", "gw", "db"];
+            expect(route).toEqual(expectedRoute);
+            expect(paths.get("db")?.distance).toBe(12);
         });
 
         test("clear resets graph and throws on concurrent modification", () => {
@@ -131,6 +189,22 @@ describe("Graph", () => {
                 for (const v of g) {
                     if (v === "a") {
                         g.addVertex("z");
+                    }
+                }
+            }).toThrow(/Graph was modified during iteration/);
+
+            expect(() => {
+                for (const [n] of g.neighbors("a")) {
+                    if (n === "b") {
+                        g.addEdge("a", "d");
+                    }
+                }
+            }).toThrow(/Graph was modified during iteration/);
+
+            expect(() => {
+                for (const e of g.edges()) {
+                    if (e.from === "a") {
+                        g.removeEdge("b", "c");
                     }
                 }
             }).toThrow(/Graph was modified during iteration/);

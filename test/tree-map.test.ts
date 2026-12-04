@@ -127,14 +127,85 @@ describe("TreeMap", () => {
                 }
             }).toThrow(/TreeMap was modified during iteration/);
 
+            expect(() => {
+                for (const k of map.keys()) {
+                    if (k === 1) {
+                        map.delete(2);
+                    }
+                }
+            }).toThrow(/TreeMap was modified during iteration/);
+
+            expect(() => {
+                for (const [k] of map.range(1, 3)) {
+                    if (k === 1) {
+                        map.set(5, "e");
+                    }
+                }
+            }).toThrow(/TreeMap was modified during iteration/);
+
             map.clear();
             expect(map.isEmpty).toBe(true);
             map.set(10, "ten");
             expect(map.toArray()).toEqual([[10, "ten"]]);
         });
+
+        test("handles inverted range, single-point range, custom comparators, and repeated root deletion", () => {
+            interface EventKey {
+                ts: number;
+                id: number;
+            }
+            const compareEvent = (a: EventKey, b: EventKey): number =>
+                a.ts !== b.ts ? a.ts - b.ts : a.id - b.id;
+
+            const events = new TreeMap<EventKey, string>(compareEvent, [
+                [{ ts: 100, id: 2 }, "e2"],
+                [{ ts: 100, id: 1 }, "e1"],
+                [{ ts: 200, id: 1 }, "e3"],
+            ]);
+
+            expect([
+                ...events.range({ ts: 200, id: 1 }, { ts: 100, id: 1 }),
+            ]).toEqual([]);
+            expect([
+                ...events.range({ ts: 100, id: 2 }, { ts: 100, id: 2 }),
+            ]).toEqual([[{ ts: 100, id: 2 }, "e2"]]);
+            expect(events.floor({ ts: 150, id: 0 })).toEqual([
+                { ts: 100, id: 2 },
+                "e2",
+            ]);
+
+            // Repeatedly delete min until empty, then reuse
+            while (!events.isEmpty) {
+                const first = events.min() as [EventKey, string];
+                expect(events.delete(first[0])).toBe(true);
+            }
+            expect(events.size).toBe(0);
+            events.set({ ts: 50, id: 1 }, "reused");
+            expect(events.min()).toEqual([{ ts: 50, id: 1 }, "reused"]);
+        });
     });
 
     describe("Stress Tests", () => {
+        test("stays balanced under adversarial 10,000 ascending and descending insertions", () => {
+            const asc = TreeMap.from<number, number>([]);
+            for (let i = 0; i < 10_000; i++) {
+                asc.set(i, i * 2);
+            }
+            expect(asc.size).toBe(10_000);
+            expect(asc.min()).toEqual([0, 0]);
+            expect(asc.max()).toEqual([9999, 19998]);
+            expect(asc.floor(5000.5)).toEqual([5000, 10000]);
+            expect(asc.ceil(5000.5)).toEqual([5001, 10002]);
+
+            // Delete even keys in reverse order
+            for (let i = 9998; i >= 0; i -= 2) {
+                expect(asc.delete(i)).toBe(true);
+            }
+            expect(asc.size).toBe(5000);
+            expect(asc.min()).toEqual([1, 2]);
+            expect(asc.max()).toEqual([9999, 19998]);
+        });
+
         test("matches sorted reference Map under 8,000 deterministic mixed ops", () => {
             const map = TreeMap.from<number, number>([]);
             const ref = new Map<number, number>();

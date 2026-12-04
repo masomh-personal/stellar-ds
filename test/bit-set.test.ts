@@ -109,6 +109,25 @@ describe("BitSet", () => {
             expect(result).toBe(expected);
         });
 
+        test("idempotent set/unset do not change size or invalidate iterators, and self-ops hold", () => {
+            const bs = BitSet.from([0, 31, 32, 63, 64, 1024]);
+            // Idempotent set/unset during iteration must NOT throw
+            const visited: number[] = [];
+            for (const bit of bs) {
+                visited.push(bit);
+                bs.set(31);
+                bs.unset(9999);
+            }
+            expect(visited).toEqual([0, 31, 32, 63, 64, 1024]);
+            expect(bs.size).toBe(6);
+
+            // Set algebra identities against self
+            expect(bs.union(bs).equals(bs)).toBe(true);
+            expect(bs.intersection(bs).equals(bs)).toBe(true);
+            expect(bs.difference(bs).isEmpty).toBe(true);
+            expect(bs.symmetricDifference(bs).isEmpty).toBe(true);
+        });
+
         test("clear zeroes all bits and supports reuse", () => {
             const bs = BitSet.from([0, 31, 63]);
             bs.clear();

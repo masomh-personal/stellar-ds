@@ -77,6 +77,29 @@ describe("LFUCache", () => {
             expect(cache.has("x")).toBe(false);
         });
 
+        test("handles capacity 1, non-contiguous minFreq recomputation after delete, and value update promotion", () => {
+            const cap1 = new LFUCache<string, number>(1);
+            cap1.set("a", 1).set("a", 2);
+            expect(cap1.frequency("a")).toBe(2);
+            cap1.set("b", 3);
+            expect(cap1.has("a")).toBe(false);
+            expect(cap1.get("b")).toBe(3);
+
+            // Create non-contiguous frequency buckets (freq 1 and freq 4), then delete the freq-1 key
+            const cache = new LFUCache<string, number>(3);
+            cache.set("low", 1).set("high", 2).set("mid", 3);
+            cache.get("high");
+            cache.get("high");
+            cache.get("high"); // freq 4
+            cache.get("mid"); // freq 2
+            // Delete the only freq-1 entry -> minFreq must recompute to 2 ("mid")
+            expect(cache.delete("low")).toBe(true);
+            cache.set("fresh", 4);
+            expect(cache.evict()).toEqual(["fresh", 4]);
+            expect(cache.evict()).toEqual(["mid", 3]);
+            expect(cache.evict()).toEqual(["high", 2]);
+        });
+
         test("clear resets cache and throws on concurrent modification", () => {
             const cache = LFUCache.from(
                 [

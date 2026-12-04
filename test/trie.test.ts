@@ -114,6 +114,39 @@ describe("TrieMap", () => {
             expect(trie.size).toBe(1);
         });
 
+        test("handles unicode keys, overlapping prefix deletions, and 5,000-char deep keys", () => {
+            const trie = TrieMap.from([
+                ["a", 1],
+                ["ab", 2],
+                ["abc", 3],
+                ["abcd", 4],
+                ["café", 5],
+                ["🚀/launch", 6],
+            ]);
+
+            expect(trie.delete("ab")).toBe(true);
+            expect(trie.has("a")).toBe(true);
+            expect(trie.has("abc")).toBe(true);
+            expect(trie.delete("abcd")).toBe(true);
+            expect(trie.hasPrefix("abcd")).toBe(false);
+            expect(trie.hasPrefix("abc")).toBe(true);
+            expect(trie.get("café")).toBe(5);
+            expect(trie.longestPrefixOf("🚀/launch/prod")).toEqual([
+                "🚀/launch",
+                6,
+            ]);
+
+            // Deep 5,000-character key must not overflow call stack
+            const deepKey = "x".repeat(5000);
+            trie.set(deepKey, 999);
+            expect(trie.get(deepKey)).toBe(999);
+            expect(
+                trie.toArray().some(([k, v]) => k === deepKey && v === 999)
+            ).toBe(true);
+            expect(trie.delete(deepKey)).toBe(true);
+            expect(trie.hasPrefix("xxxx")).toBe(false);
+        });
+
         test("clear resets trie and supports reuse", () => {
             const trie = TrieMap.from([
                 ["alpha", 1],

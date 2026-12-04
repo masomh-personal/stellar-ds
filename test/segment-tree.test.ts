@@ -80,6 +80,46 @@ describe("SegmentTree", () => {
             expect(tree.toArray()).toEqual([0, 0, 0]);
             expect(tree.query(0, 2)).toBe(0);
         });
+
+        test("supports composite telemetry rollup monoid and rejects non-integer indices", () => {
+            interface Bucket {
+                min: number;
+                max: number;
+                sum: number;
+                count: number;
+            }
+            const identity: Bucket = {
+                min: Number.POSITIVE_INFINITY,
+                max: Number.NEGATIVE_INFINITY,
+                sum: 0,
+                count: 0,
+            };
+            const combine = (a: Bucket, b: Bucket): Bucket => ({
+                min: a.min < b.min ? a.min : b.min,
+                max: a.max > b.max ? a.max : b.max,
+                sum: a.sum + b.sum,
+                count: a.count + b.count,
+            });
+            const leaf = (v: number): Bucket => ({
+                min: v,
+                max: v,
+                sum: v,
+                count: 1,
+            });
+
+            const telemetry = new SegmentTree<Bucket>(
+                [10, 40, 20, 50, 30].map(leaf),
+                combine,
+                identity
+            );
+
+            const expected: Bucket = { min: 20, max: 50, sum: 110, count: 3 };
+            const result = telemetry.query(1, 3);
+            expect(result).toEqual(expected);
+
+            expect(() => telemetry.set(1.5, leaf(5))).toThrow(RangeError);
+            expect(() => telemetry.query(Number.NaN, 2)).toThrow(RangeError);
+        });
     });
 
     describe("Stress Tests", () => {

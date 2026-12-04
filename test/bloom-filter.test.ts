@@ -77,6 +77,23 @@ describe("BloomFilter", () => {
             expect(filter.setBitCount).toBe(0);
             expect(filter.has("one")).toBe(false);
         });
+
+        test("handles empty string, unicode, idempotent adds, and saturated filters", () => {
+            const filter = new BloomFilter(8, 3);
+            filter.add("").add("🚀-unicode-日本語");
+            const bitsAfterFirst = filter.setBitCount;
+            filter.add("").add("🚀-unicode-日本語");
+            expect(filter.setBitCount).toBe(bitsAfterFirst);
+            expect(filter.has("")).toBe(true);
+            expect(filter.has("🚀-unicode-日本語")).toBe(true);
+
+            // Saturate tiny 8-bit filter
+            for (let i = 0; i < 64; i++) {
+                filter.add(`item-${i}`);
+            }
+            expect(filter.setBitCount).toBe(8);
+            expect(filter.estimatedFalsePositiveRate()).toBe(1);
+        });
     });
 
     describe("Stress Tests", () => {

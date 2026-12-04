@@ -102,6 +102,45 @@ describe("IndexedBinaryHeap", () => {
             expect(result).toEqual(expected);
         });
 
+        test("handles arbitrary delete triggering both sift-up and sift-down, duplicate priorities, and custom objects", () => {
+            // Craft heap where deleting a mid-tree node swaps with a smaller leaf (sift-up)
+            const pq = IndexedBinaryHeap.min<string, number>([
+                ["k0", 1],
+                ["k1", 50],
+                ["k2", 2],
+                ["k3", 60],
+                ["k4", 70],
+                ["k5", 3],
+                ["k6", 4],
+            ]);
+            // Delete k3 (60); last element k6 (4) replaces it and must sift UP above k1 (50)
+            expect(pq.delete("k3")).toBe(true);
+            expect([...pq.drain()].map(([, v]) => v)).toEqual([
+                1, 2, 3, 4, 50, 70,
+            ]);
+
+            // Custom job priority with FIFO sequence tie-breaker
+            interface Job {
+                priority: number;
+                seq: number;
+            }
+            const scheduler = new IndexedBinaryHeap<string, Job>((a, b) =>
+                a.priority !== b.priority
+                    ? a.priority - b.priority
+                    : a.seq - b.seq
+            );
+            scheduler
+                .set("j1", { priority: 2, seq: 1 })
+                .set("j2", { priority: 2, seq: 2 })
+                .set("j3", { priority: 1, seq: 3 });
+
+            expect([...scheduler.drain()].map(([id]) => id)).toEqual([
+                "j3",
+                "j1",
+                "j2",
+            ]);
+        });
+
         test("throws on concurrent modification during iteration or drain", () => {
             const pq = IndexedBinaryHeap.min<string, number>([
                 ["a", 1],

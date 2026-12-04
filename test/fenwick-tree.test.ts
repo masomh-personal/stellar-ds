@@ -65,6 +65,20 @@ describe("FenwickTree", () => {
             expect(ft.toArray()).toEqual([0, 0, 0]);
             expect(ft.prefixSum(2)).toBe(0);
         });
+
+        test("handles single-element trees, negative numbers, and non-integer index rejections", () => {
+            const single = FenwickTree.from([-42]);
+            expect(single.prefixSum(0)).toBe(-42);
+            expect(single.rangeSum(0, 0)).toBe(-42);
+            single.add(0, 12);
+            expect(single.at(0)).toBe(-30);
+
+            expect(() => single.add(0.5, 1)).toThrow(RangeError);
+            expect(() => single.set(Number.NaN, 1)).toThrow(RangeError);
+            expect(() => single.prefixSum(Number.POSITIVE_INFINITY)).toThrow(
+                RangeError
+            );
+        });
     });
 
     describe("Stress Tests", () => {
