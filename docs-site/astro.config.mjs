@@ -10,6 +10,16 @@ export default defineConfig({
             description:
                 "Zero-dependency, pure-ESM, TypeScript-native data structures.",
             favicon: "/favicon.svg",
+            head: [
+                {
+                    tag: "link",
+                    attrs: {
+                        rel: "icon",
+                        type: "image/svg+xml",
+                        href: "/favicon.svg?v=2",
+                    },
+                },
+            ],
             customCss: ["./src/styles/custom.css"],
             components: {
                 Hero: "./src/components/Hero.astro",
