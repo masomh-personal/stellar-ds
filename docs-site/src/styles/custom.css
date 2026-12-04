@@ -95,6 +95,10 @@ html {
     --stellar-toc-active-glow: 0 0 16px -4px rgba(142, 202, 230, 0.35);
     --stellar-toc-hover-bg: rgba(255, 255, 255, 0.05);
     --stellar-toc-hover-border: rgba(255, 255, 255, 0.1);
+    --stellar-heading-divider: rgba(148, 153, 170, 0.28);
+    --stellar-h3-color: #cde6f5;
+    --stellar-h4-color: #9ea2b0;
+    --stellar-h5-color: #f2c57c;
 }
 
 :root[data-theme="light"] {
@@ -132,9 +136,15 @@ html {
     --stellar-toc-active-glow: 0 0 14px -4px rgba(46, 106, 142, 0.22);
     --stellar-toc-hover-bg: rgba(24, 25, 29, 0.04);
     --stellar-toc-hover-border: rgba(24, 25, 29, 0.1);
+    --stellar-heading-divider: rgba(24, 25, 29, 0.14);
+    --stellar-h3-color: #1d4a66;
+    --stellar-h4-color: #5b5e6b;
+    --stellar-h5-color: #824c0f;
 }
 
-/* Heading typography matches hamadeh.dev (Quicksand Variable) */
+/* ============================================
+   Heading Hierarchy — Cohesive with hamadeh.dev
+   ============================================ */
 h1,
 h2,
 h3,
@@ -143,7 +153,107 @@ h5,
 h6,
 .hero h1 {
     font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+}
+
+main h1#_top:not(.stellar-hero-title) {
+    font-size: clamp(1.95rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--sl-color-white);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2,
+.sl-markdown-content > h2 {
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--stellar-heading-divider);
+}
+
+.sl-markdown-content h2 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--sl-color-white);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3,
+.sl-markdown-content > h3 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+.sl-markdown-content h3 {
+    font-size: 1.22rem;
+    font-weight: 650;
+    line-height: 1.32;
     letter-spacing: -0.015em;
+    color: var(--stellar-h3-color);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h4,
+.sl-markdown-content > h4 {
+    margin-top: 1.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.sl-markdown-content h4 {
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--stellar-h4-color);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h5,
+.sl-markdown-content > h5 {
+    margin-top: 1rem;
+    margin-bottom: 0.35rem;
+}
+
+.sl-markdown-content h5 {
+    font-family: var(--sl-font-mono);
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--stellar-h5-color);
+}
+
+.sl-markdown-content h6 {
+    font-family: var(--sl-font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--sl-color-gray-2);
+}
+
+.sl-markdown-content :is(h2, h3) code {
+    font-size: 0.88em;
+    font-weight: 600;
+    background-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 10%,
+        transparent
+    );
+    color: inherit;
+    padding: 0.08rem 0.35rem;
+}
+
+.sl-markdown-content hr {
+    border: 0;
+    height: 1px;
+    margin-block: 2rem;
+    background: linear-gradient(
+        90deg,
+        var(--stellar-heading-divider),
+        color-mix(in srgb, var(--stellar-heading-divider) 40%, transparent) 65%,
+        transparent
+    );
 }
 
 /* Inline code uses hamadeh.dev muted amber accent */
