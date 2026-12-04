@@ -1,0 +1,162 @@
+import { Graph, bfs, dfs, dijkstra, topologicalSort } from "../src/graph.js";
+
+describe("Graph", () => {
+    describe("Basics", () => {
+        test("directed graph supports vertices, weighted edges, degrees, and removal", () => {
+            const g = Graph.directed<string, number>();
+            g.addEdge("a", "b", 4).addEdge("a", "c", 2).addEdge("b", "c", 5);
+
+            expect(g.size).toBe(3);
+            expect(g.edgeCount).toBe(3);
+            expect(g.isDirected).toBe(true);
+            expect(g.getEdge("a", "b")).toBe(4);
+            expect(g.hasEdge("b", "a")).toBe(false);
+            expect(g.outDegree("a")).toBe(2);
+            expect(g.inDegree("c")).toBe(2);
+
+            expect(g.removeEdge("a", "b")).toBe(true);
+            expect(g.edgeCount).toBe(2);
+
+            expect(g.removeVertex("c")).toBe(true);
+            expect(g.size).toBe(2);
+            expect(g.edgeCount).toBe(0);
+        });
+
+        test("undirected graph mirrors edges and yields each edge once", () => {
+            const g = Graph.undirected<string, number>();
+            g.addEdge("a", "b", 3).addEdge("b", "c", 7);
+
+            expect(g.hasEdge("a", "b")).toBe(true);
+            expect(g.hasEdge("b", "a")).toBe(true);
+            expect(g.edgeCount).toBe(2);
+
+            const expectedEdges = [
+                { from: "a", to: "b", weight: 3 },
+                { from: "b", to: "c", weight: 7 },
+            ];
+            const resultEdges = [...g.edges()];
+            expect(resultEdges).toEqual(expectedEdges);
+
+            expect(g.removeVertex("b")).toBe(true);
+            expect(g.edgeCount).toBe(0);
+        });
+
+        test("bfs and dfs traverse reachable vertices in expected order", () => {
+            const g = Graph.directed<string>();
+            g.addEdge("a", "b")
+                .addEdge("a", "c")
+                .addEdge("b", "d")
+                .addEdge("c", "e")
+                .addEdge("d", "e");
+
+            const expectedBfs = ["a", "b", "c", "d", "e"];
+            const resultBfs = [...bfs(g, "a")];
+            expect(resultBfs).toEqual(expectedBfs);
+
+            const expectedDfs = ["a", "b", "d", "e", "c"];
+            const resultDfs = [...dfs(g, "a")];
+            expect(resultDfs).toEqual(expectedDfs);
+        });
+
+        test("topologicalSort orders a DAG and returns undefined on cycles", () => {
+            const dag = Graph.directed<string>();
+            dag.addEdge("parse", "typecheck")
+                .addEdge("parse", "lint")
+                .addEdge("typecheck", "bundle")
+                .addEdge("lint", "bundle");
+
+            const expected = ["parse", "typecheck", "lint", "bundle"];
+            const result = topologicalSort(dag);
+            expect(result).toEqual(expected);
+
+            dag.addEdge("bundle", "parse");
+            const cyclicResult = topologicalSort(dag);
+            expect(cyclicResult).toBe(undefined);
+        });
+
+        test("dijkstra finds shortest paths with predecessors", () => {
+            const g = Graph.directed<string, number>();
+            g.addEdge("s", "a", 4)
+                .addEdge("s", "b", 1)
+                .addEdge("b", "a", 2)
+                .addEdge("a", "t", 1)
+                .addEdge("b", "t", 5);
+
+            const paths = dijkstra(g, "s");
+
+            const expected = [
+                ["s", 0, undefined],
+                ["b", 1, "s"],
+                ["a", 3, "b"],
+                ["t", 4, "a"],
+            ];
+            const result = ["s", "b", "a", "t"].map((v) => {
+                const entry = paths.get(v);
+                return [v, entry?.distance, entry?.previous];
+            });
+            expect(result).toEqual(expected);
+        });
+    });
+
+    describe("Edge Cases", () => {
+        test("empty graph and missing vertices return safe defaults", () => {
+            const g = Graph.directed<string>();
+
+            expect(g.isEmpty).toBe(true);
+            expect(g.removeVertex("x")).toBe(false);
+            expect(g.removeEdge("x", "y")).toBe(false);
+            expect(g.getEdge("x", "y")).toBe(undefined);
+            expect(g.inDegree("x")).toBe(0);
+            expect(g.outDegree("x")).toBe(0);
+            expect([...bfs(g, "x")]).toEqual([]);
+            expect([...dfs(g, "x")]).toEqual([]);
+            expect(dijkstra(g, "x").size).toBe(0);
+        });
+
+        test("topologicalSort rejects undirected graphs and dijkstra rejects negative weights", () => {
+            const undirected = Graph.undirected<string>();
+            undirected.addEdge("a", "b", 1);
+            expect(() => topologicalSort(undirected)).toThrow(RangeError);
+
+            const neg = Graph.directed<string, number>();
+            neg.addEdge("a", "b", -1);
+            expect(() => dijkstra(neg, "a")).toThrow(RangeError);
+        });
+
+        test("clear resets graph and throws on concurrent modification", () => {
+            const g = Graph.directed<string>();
+            g.addEdge("a", "b").addEdge("b", "c");
+
+            expect(() => {
+                for (const v of g) {
+                    if (v === "a") {
+                        g.addVertex("z");
+                    }
+                }
+            }).toThrow(/Graph was modified during iteration/);
+
+            g.clear();
+            expect(g.isEmpty).toBe(true);
+            expect(g.edgeCount).toBe(0);
+        });
+    });
+
+    describe("Stress Tests", () => {
+        test("dijkstra computes exact shortest paths on a 500-node weighted grid", () => {
+            const g = Graph.directed<number, number>();
+            const n = 500;
+            for (let i = 0; i < n - 1; i++) {
+                g.addEdge(i, i + 1, 2);
+                if (i + 2 < n) {
+                    g.addEdge(i, i + 2, 3);
+                }
+            }
+
+            const paths = dijkstra(g, 0);
+            // Shortest path to 498 uses 249 jumps of size 2 (cost 3 each = 747).
+            const expected = 249 * 3;
+            const result = paths.get(498)?.distance;
+            expect(result).toBe(expected);
+        });
+    });
+});

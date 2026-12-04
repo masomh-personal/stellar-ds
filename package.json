@@ -79,6 +79,26 @@
         "./bit-set": {
             "types": "./dist/bit-set.d.ts",
             "import": "./dist/bit-set.js"
+        },
+        "./trie": {
+            "types": "./dist/trie.d.ts",
+            "import": "./dist/trie.js"
+        },
+        "./indexed-heap": {
+            "types": "./dist/indexed-heap.d.ts",
+            "import": "./dist/indexed-heap.js"
+        },
+        "./graph": {
+            "types": "./dist/graph.d.ts",
+            "import": "./dist/graph.js"
+        },
+        "./tree-map": {
+            "types": "./dist/tree-map.d.ts",
+            "import": "./dist/tree-map.js"
+        },
+        "./tree-set": {
+            "types": "./dist/tree-set.d.ts",
+            "import": "./dist/tree-set.js"
         }
     },
     "scripts": {

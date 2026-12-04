@@ -6,10 +6,15 @@ import {
     Deque as RootDeque,
     DisjointSet as RootDisjointSet,
     DoublyLinkedList as RootDoublyLinkedList,
+    Graph as RootGraph,
+    IndexedBinaryHeap as RootIndexedBinaryHeap,
     LRUCache as RootLRUCache,
     Queue as RootQueue,
     RingBuffer as RootRingBuffer,
     Stack as RootStack,
+    TreeMap as RootTreeMap,
+    TreeSet as RootTreeSet,
+    TrieMap as RootTrieMap,
     defaultCompare as rootDefaultCompare,
 } from "../dist/index.js";
 import { defaultCompare, reverseCompare } from "../dist/compare.js";
@@ -22,6 +27,11 @@ import { LRUCache } from "../dist/lru-cache.js";
 import { DisjointSet } from "../dist/disjoint-set.js";
 import { RingBuffer } from "../dist/ring-buffer.js";
 import { BitSet } from "../dist/bit-set.js";
+import { TrieMap } from "../dist/trie.js";
+import { IndexedBinaryHeap } from "../dist/indexed-heap.js";
+import { Graph, dijkstra, topologicalSort } from "../dist/graph.js";
+import { TreeMap } from "../dist/tree-map.js";
+import { TreeSet } from "../dist/tree-set.js";
 
 // Verify root barrel re-exports match subpath exports by reference.
 assert.equal(RootStack, Stack);
@@ -33,6 +43,11 @@ assert.equal(RootLRUCache, LRUCache);
 assert.equal(RootDisjointSet, DisjointSet);
 assert.equal(RootRingBuffer, RingBuffer);
 assert.equal(RootBitSet, BitSet);
+assert.equal(RootTrieMap, TrieMap);
+assert.equal(RootIndexedBinaryHeap, IndexedBinaryHeap);
+assert.equal(RootGraph, Graph);
+assert.equal(RootTreeMap, TreeMap);
+assert.equal(RootTreeSet, TreeSet);
 assert.equal(rootDefaultCompare, defaultCompare);
 
 // compare
@@ -95,5 +110,36 @@ assert.equal(rb.popFront(), 2);
 const bitsA = BitSet.from([0, 31, 32]);
 const bitsB = BitSet.from([31, 64]);
 assert.deepEqual(bitsA.intersection(bitsB).toArray(), [31]);
+
+// TrieMap
+const trie = TrieMap.from([
+    ["/api", "api"],
+    ["/api/users", "users"],
+]);
+assert.deepEqual(trie.longestPrefixOf("/api/users/1"), ["/api/users", "users"]);
+
+// IndexedBinaryHeap
+const pq = IndexedBinaryHeap.min([
+    ["a", 10],
+    ["b", 5],
+]);
+pq.set("a", 1);
+assert.deepEqual(pq.pop(), ["a", 1]);
+
+// Graph
+const graph = Graph.directed();
+graph.addEdge("a", "b", 2).addEdge("b", "c", 3);
+assert.deepEqual(topologicalSort(graph), ["a", "b", "c"]);
+assert.equal(dijkstra(graph, "a").get("c")?.distance, 5);
+
+// TreeMap & TreeSet
+const treeMap = TreeMap.from([
+    [20, "b"],
+    [10, "a"],
+    [30, "c"],
+]);
+assert.deepEqual(treeMap.floor(25), [20, "b"]);
+const treeSet = TreeSet.from([3, 1, 2]);
+assert.deepEqual(treeSet.toArray(), [1, 2, 3]);
 
 console.log("Node LTS ESM smoke test passed for all subpaths.");

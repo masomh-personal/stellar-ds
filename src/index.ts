@@ -7,9 +7,23 @@ export {
 } from "./compare.js";
 export { Deque } from "./deque.js";
 export { DisjointSet } from "./disjoint-set.js";
+export {
+    Graph,
+    bfs,
+    dfs,
+    dijkstra,
+    topologicalSort,
+    type GraphEdge,
+    type GraphOptions,
+    type ShortestPathEntry,
+} from "./graph.js";
 export { BinaryHeap } from "./heap.js";
+export { IndexedBinaryHeap } from "./indexed-heap.js";
 export { DoublyLinkedList, ListNode } from "./linked-list.js";
 export { LRUCache } from "./lru-cache.js";
 export { Queue } from "./queue.js";
 export { RingBuffer } from "./ring-buffer.js";
 export { Stack } from "./stack.js";
+export { TreeMap } from "./tree-map.js";
+export { TreeSet } from "./tree-set.js";
+export { TrieMap } from "./trie.js";

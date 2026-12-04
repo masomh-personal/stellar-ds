@@ -14,6 +14,11 @@ const BUDGETS = [
     { file: "dist/disjoint-set.js", maxGzipBytes: 3072 },
     { file: "dist/ring-buffer.js", maxGzipBytes: 3072 },
     { file: "dist/bit-set.js", maxGzipBytes: 3584 },
+    { file: "dist/trie.js", maxGzipBytes: 3584 },
+    { file: "dist/indexed-heap.js", maxGzipBytes: 3584 },
+    { file: "dist/graph.js", maxGzipBytes: 4096 },
+    { file: "dist/tree-map.js", maxGzipBytes: 4608 },
+    { file: "dist/tree-set.js", maxGzipBytes: 2560 },
     { file: "dist/index.js", maxGzipBytes: 1024 },
 ];
 
