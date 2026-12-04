@@ -3,11 +3,15 @@ title: stellar-ds
 description: Zero-dependency, pure-ESM, TypeScript-native data structures.
 template: splash
 hero:
-    tagline: Zero-dependency, pure-ESM, TypeScript-native data structures — engineered for clarity, tree-shaking, and predictable O(1) / O(log n) performance.
+    tagline: Zero-dependency, pure-ESM, TypeScript-native data structures — 18 production-grade structures engineered for clarity, tree-shaking, and predictable O(1) / O(log n) performance.
     actions:
         - text: Getting Started
           link: /guides/getting-started/
           icon: right-arrow
+        - text: Structures Cookbook
+          link: /guides/structures-cookbook/
+          icon: document
+          variant: secondary
         - text: API Reference
           link: /api/classes/binaryheap/
           icon: open-book
@@ -21,8 +25,13 @@ import {
     TabItem,
     Tabs,
 } from "@astrojs/starlight/components";
+import BrandWordmark from "../../components/BrandWordmark.astro";
 
 <div class="stellar-metrics">
+    <div class="stellar-metric">
+        <span class="stellar-metric-value">18</span>
+        <span class="stellar-metric-label">Production data structures</span>
+    </div>
     <div class="stellar-metric">
         <span class="stellar-metric-value">0 deps</span>
         <span class="stellar-metric-label">Zero runtime dependencies</span>
@@ -34,12 +43,8 @@ import {
         </span>
     </div>
     <div class="stellar-metric">
-        <span class="stellar-metric-value">&lt; 2.7 KB</span>
+        <span class="stellar-metric-value">&lt; 3.5 KB</span>
         <span class="stellar-metric-label">Gzipped max per subpath</span>
-    </div>
-    <div class="stellar-metric">
-        <span class="stellar-metric-value">Pure ESM</span>
-        <span class="stellar-metric-label">Tree-shakeable subpath exports</span>
     </div>
 </div>
 
@@ -48,7 +53,7 @@ import {
 <div class="stellar-quickstart">
 <div>
 
-Install with your package manager and import only the structure you need:
+Install with your package manager and import only the structures you need:
 
 <Tabs>
 <TabItem label="bun">
@@ -74,74 +79,53 @@ pnpm add stellar-ds
 </TabItem>
 </Tabs>
 
-Every structure ships as an independent subpath (`stellar-ds/deque`, `stellar-ds/heap`, `stellar-ds/queue`, `stellar-ds/stack`, `stellar-ds/linked-list`) as well as a tree-shakeable root barrel.
+Every structure ships as an independent pure-ESM subpath (`stellar-ds/lru-cache`, `stellar-ds/graph`, `stellar-ds/tree-map`, `stellar-ds/bloom-filter`, etc.) as well as a tree-shakeable root barrel.
 
 </div>
 <div>
 
 ```ts
-import { BinaryHeap } from "stellar-ds/heap";
-import { Queue } from "stellar-ds/queue";
+import { Graph, dijkstra } from "stellar-ds/graph";
+import { LRUCache } from "stellar-ds/lru-cache";
+import { TreeMap } from "stellar-ds/tree-map";
 
-// O(1) amortized FIFO queue backed by a ring buffer
-const tasks = Queue.from(["fetch", "parse", "render"]);
-tasks.enqueue("paint");
-tasks.dequeue(); // "fetch"
+// Bounded O(1) cache backed by a single native Map
+const cache = new LRUCache<string, number>(500);
+cache.set("req:42", 200);
 
-// O(n) Floyd heapify + O(n log n) consuming drain
-const heap = BinaryHeap.min([5, 1, 4, 2, 3]);
-[...heap.drain()]; // [1, 2, 3, 4, 5]
+// Red-Black TreeMap with O(log n) floor/ceil & range queries
+const ticks = TreeMap.from([
+    [1000, 42.5],
+    [2000, 43.1],
+]);
+ticks.floor(1500); // [1000, 42.5]
+
+// Shortest-path routing with IndexedBinaryHeap-backed Dijkstra
+const net = Graph.directed<string, number>();
+net.addEdge("edge", "gw", 5).addEdge("gw", "db", 7);
+dijkstra(net, "edge").get("db")?.distance; // 12
 ```
 
 </div>
 </div>
 
-## Included in `0.1.0`
+<h2 id="why-stellar-ds" class="stellar-brand-heading">
+    <span>Why</span>
+    <span class="stellar-brand-heading-tail">
+        <BrandWordmark size="heading" />?
+    </span>
+</h2>
 
 <CardGrid>
-    <LinkCard
-        title="Stack<T>"
-        description="stellar-ds/stack — LIFO facade over a native array with O(1) amortized push/pop and fail-fast LIFO iteration."
-        href="/api/classes/stack/"
-    />
-    <LinkCard
-        title="Deque<T>"
-        description="stellar-ds/deque — Power-of-2 circular ring buffer with bitmask indexing, O(1) at() with negative indices, and hysteresis shrinking."
-        href="/api/classes/deque/"
-    />
-    <LinkCard
-        title="Queue<T>"
-        description="stellar-ds/queue — Minimal FIFO facade composed over Deque<T> with O(1) amortized enqueue and dequeue."
-        href="/api/classes/queue/"
-    />
-    <LinkCard
-        title="DoublyLinkedList<T>"
-        description="stellar-ds/linked-list — Owner-tracked ListNode<T> handles enabling O(1) insertBefore, insertAfter, remove, moveToFront, and moveToBack."
-        href="/api/classes/doublylinkedlist/"
-    />
-    <LinkCard
-        title="BinaryHeap<T>"
-        description="stellar-ds/heap — Min/max priority queue with Floyd O(n) heapify, atomic replace(), toSortedArray(), and drain()."
-        href="/api/classes/binaryheap/"
-    />
-    <LinkCard
-        title="Comparators"
-        description="stellar-ds/compare — Relational defaultCompare (number | string) and reverseCompare without a - b pitfalls."
-        href="/api/functions/defaultcompare/"
-    />
-</CardGrid>
-
-## Why `stellar-ds`?
-
-<CardGrid stagger>
     <Card title="Consistent Contract" icon="approve-check">
         Every structure shares `size`, `isEmpty`, `clear()`, `toArray()`,
         `[Symbol.iterator]()`, fail-fast concurrent-modification checks, and
         actionable `TypeError` / `RangeError` messages.
     </Card>
-    <Card title="Engine-Friendly Internals" icon="setting">
-        ES6 classes with monomorphic hidden classes, `#private` encapsulation,
-        GC-safe slot clearing, and bitmask ring-buffer indexing.
+    <Card title="Production-Critical Testing" icon="setting">
+        Verified with 177 tests and 91,000+ assertions across differential
+        model-based stress tests, adversarial inputs, Node LTS ESM smoke checks,
+        and `publint`.
     </Card>
     <Card title="TypeScript 7 Native" icon="document">
         Built with `strict`, `isolatedDeclarations`, `erasableSyntaxOnly`, and
@@ -149,7 +133,124 @@ const heap = BinaryHeap.min([5, 1, 4, 2, 3]);
     </Card>
     <Card title="Measured Benchmarks" icon="rocket">
         Committed benchmarks run on both Node.js (V8) and Bun (JavaScriptCore),
-        backed by per-subpath gzipped size budgets in CI. See
+        backed by per-subpath gzipped size budgets in CI. See{" "}
         [Benchmarks](/guides/benchmarks/).
     </Card>
+</CardGrid>
+
+## Complete Catalog
+
+### Linear & Bounded Collections
+
+<CardGrid>
+    <LinkCard
+        title="Stack<T>"
+        description="stellar-ds/stack — LIFO collection over a native array with O(1) push/pop and fail-fast LIFO iteration."
+        href="/api/classes/stack/"
+    />
+    <LinkCard
+        title="Queue<T>"
+        description="stellar-ds/queue — Strict FIFO queue composed over Deque<T> to eliminate Array.shift()'s O(n) cost."
+        href="/api/classes/queue/"
+    />
+    <LinkCard
+        title="Deque<T>"
+        description="stellar-ds/deque — Power-of-2 circular ring buffer with bitmask indexing, O(1) at(), and hysteresis shrinking."
+        href="/api/classes/deque/"
+    />
+    <LinkCard
+        title="RingBuffer<T>"
+        description="stellar-ds/ring-buffer — Fixed-capacity circular buffer that overwrites oldest items in O(1) with zero resizing."
+        href="/api/classes/ringbuffer/"
+    />
+    <LinkCard
+        title="DoublyLinkedList<T>"
+        description="stellar-ds/linked-list — Owner-tracked ListNode<T> handles enabling O(1) splice, remove, and moveToFront/Back."
+        href="/api/classes/doublylinkedlist/"
+    />
+</CardGrid>
+
+### Bounded Caches
+
+<CardGrid>
+    <LinkCard
+        title="LRUCache<K, V>"
+        description="stellar-ds/lru-cache — Single Map-backed O(1) Least-Recently-Used cache with peek(), evict(), and fail-fast iteration."
+        href="/api/classes/lrucache/"
+    />
+    <LinkCard
+        title="LFUCache<K, V>"
+        description="stellar-ds/lfu-cache — O(1) Least-Frequently-Used cache with LRU tie-breaking over DoublyLinkedList frequency buckets."
+        href="/api/classes/lfucache/"
+    />
+</CardGrid>
+
+### Heaps, Trees, Tries & Graphs
+
+<CardGrid>
+    <LinkCard
+        title="BinaryHeap<T>"
+        description="stellar-ds/heap — Min/max priority queue with Floyd O(n) heapify, atomic replace(), toSortedArray(), and drain()."
+        href="/api/classes/binaryheap/"
+    />
+    <LinkCard
+        title="IndexedBinaryHeap<K, V>"
+        description="stellar-ds/indexed-heap — Indexed priority queue supporting O(log n) in-place reprioritization and arbitrary delete()."
+        href="/api/classes/indexedbinaryheap/"
+    />
+    <LinkCard
+        title="TreeMap<K, V>"
+        description="stellar-ds/tree-map — Self-balancing Red-Black tree with O(log n) floor/ceil/min/max and O(log n + k) range()."
+        href="/api/classes/treemap/"
+    />
+    <LinkCard
+        title="TreeSet<T>"
+        description="stellar-ds/tree-set — Sorted unique-value set composed over TreeMap with O(log n) bounds and range queries."
+        href="/api/classes/treeset/"
+    />
+    <LinkCard
+        title="TrieMap<V>"
+        description="stellar-ds/trie — Prefix tree with O(m) lookup, automatic branch pruning, prefixKeys(), and longestPrefixOf()."
+        href="/api/classes/triemap/"
+    />
+    <LinkCard
+        title="Graph<V, E>"
+        description="stellar-ds/graph — Directed/undirected weighted graph plus standalone bfs, dfs, topologicalSort, and dijkstra."
+        href="/api/classes/graph/"
+    />
+</CardGrid>
+
+### Sets, Connectivity & Range Aggregates
+
+<CardGrid>
+    <LinkCard
+        title="DisjointSet<T>"
+        description="stellar-ds/disjoint-set — Union-Find with iterative path compression, union by size, componentCount, and components()."
+        href="/api/classes/disjointset/"
+    />
+    <LinkCard
+        title="BitSet"
+        description="stellar-ds/bit-set — Compact Uint32Array bit set (~32x smaller than Set<number>) with word-level set algebra."
+        href="/api/classes/bitset/"
+    />
+    <LinkCard
+        title="BloomFilter"
+        description="stellar-ds/bloom-filter — Probabilistic membership filter over BitSet with BloomFilter.optimal(n, fpr) sizing."
+        href="/api/classes/bloomfilter/"
+    />
+    <LinkCard
+        title="FenwickTree"
+        description="stellar-ds/fenwick-tree — Binary Indexed Tree with O(n) build and O(log n) point updates, prefixSum(), and rangeSum()."
+        href="/api/classes/fenwicktree/"
+    />
+    <LinkCard
+        title="SegmentTree<T>"
+        description="stellar-ds/segment-tree — Iterative monoid segment tree for O(log n) sum, min, max, or custom range aggregates."
+        href="/api/classes/segmenttree/"
+    />
+    <LinkCard
+        title="Comparators"
+        description="stellar-ds/compare — Relational defaultCompare (number | string) and reverseCompare without a - b pitfalls."
+        href="/api/functions/defaultcompare/"
+    />
 </CardGrid>
