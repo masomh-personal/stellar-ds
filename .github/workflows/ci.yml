@@ -7,7 +7,7 @@ on:
 
 jobs:
     verify:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         steps:
             - uses: actions/checkout@v4
 
@@ -41,7 +41,7 @@ jobs:
               run: node scripts/smoke-node.mjs
 
             - name: Validate package exports (publint)
-              run: bunx publint
+              run: npx --yes publint
 
             - name: Subpath bundle-size check
               run: node scripts/check-size.mjs

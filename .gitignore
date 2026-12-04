@@ -4,5 +4,6 @@ coverage/
 docs-site/node_modules/
 docs-site/dist/
 docs-site/.astro/
+docs-site/src/content/docs/api/
 .DS_Store
 *.log
