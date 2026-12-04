@@ -5,16 +5,26 @@
     "keywords": [
         "binary-heap",
         "bit-set",
+        "bloom-filter",
         "data-structures",
         "deque",
         "disjoint-set",
         "esm",
+        "fenwick-tree",
+        "graph",
+        "indexed-heap",
+        "lfu-cache",
         "linked-list",
         "lru-cache",
         "priority-queue",
         "queue",
+        "red-black-tree",
         "ring-buffer",
+        "segment-tree",
         "stack",
+        "tree-map",
+        "tree-set",
+        "trie",
         "typescript",
         "union-find",
         "zero-dependency"
@@ -99,6 +109,22 @@
         "./tree-set": {
             "types": "./dist/tree-set.d.ts",
             "import": "./dist/tree-set.js"
+        },
+        "./bloom-filter": {
+            "types": "./dist/bloom-filter.d.ts",
+            "import": "./dist/bloom-filter.js"
+        },
+        "./fenwick-tree": {
+            "types": "./dist/fenwick-tree.d.ts",
+            "import": "./dist/fenwick-tree.js"
+        },
+        "./segment-tree": {
+            "types": "./dist/segment-tree.d.ts",
+            "import": "./dist/segment-tree.js"
+        },
+        "./lfu-cache": {
+            "types": "./dist/lfu-cache.d.ts",
+            "import": "./dist/lfu-cache.js"
         }
     },
     "scripts": {

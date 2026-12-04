@@ -3,14 +3,18 @@ import assert from "node:assert/strict";
 import {
     BinaryHeap as RootBinaryHeap,
     BitSet as RootBitSet,
+    BloomFilter as RootBloomFilter,
     Deque as RootDeque,
     DisjointSet as RootDisjointSet,
     DoublyLinkedList as RootDoublyLinkedList,
+    FenwickTree as RootFenwickTree,
     Graph as RootGraph,
     IndexedBinaryHeap as RootIndexedBinaryHeap,
+    LFUCache as RootLFUCache,
     LRUCache as RootLRUCache,
     Queue as RootQueue,
     RingBuffer as RootRingBuffer,
+    SegmentTree as RootSegmentTree,
     Stack as RootStack,
     TreeMap as RootTreeMap,
     TreeSet as RootTreeSet,
@@ -32,6 +36,10 @@ import { IndexedBinaryHeap } from "../dist/indexed-heap.js";
 import { Graph, dijkstra, topologicalSort } from "../dist/graph.js";
 import { TreeMap } from "../dist/tree-map.js";
 import { TreeSet } from "../dist/tree-set.js";
+import { BloomFilter } from "../dist/bloom-filter.js";
+import { FenwickTree } from "../dist/fenwick-tree.js";
+import { SegmentTree } from "../dist/segment-tree.js";
+import { LFUCache } from "../dist/lfu-cache.js";
 
 // Verify root barrel re-exports match subpath exports by reference.
 assert.equal(RootStack, Stack);
@@ -48,6 +56,10 @@ assert.equal(RootIndexedBinaryHeap, IndexedBinaryHeap);
 assert.equal(RootGraph, Graph);
 assert.equal(RootTreeMap, TreeMap);
 assert.equal(RootTreeSet, TreeSet);
+assert.equal(RootBloomFilter, BloomFilter);
+assert.equal(RootFenwickTree, FenwickTree);
+assert.equal(RootSegmentTree, SegmentTree);
+assert.equal(RootLFUCache, LFUCache);
 assert.equal(rootDefaultCompare, defaultCompare);
 
 // compare
@@ -141,5 +153,27 @@ const treeMap = TreeMap.from([
 assert.deepEqual(treeMap.floor(25), [20, "b"]);
 const treeSet = TreeSet.from([3, 1, 2]);
 assert.deepEqual(treeSet.toArray(), [1, 2, 3]);
+
+// BloomFilter
+const bloom = BloomFilter.optimal(100, 0.01);
+bloom.add("stellar-ds");
+assert.equal(bloom.has("stellar-ds"), true);
+
+// FenwickTree
+const ft = FenwickTree.from([1, 2, 3, 4]);
+ft.add(1, 5);
+assert.equal(ft.rangeSum(1, 3), 14);
+
+// SegmentTree
+const seg = SegmentTree.max([4, 9, 2, 7]);
+assert.equal(seg.query(0, 3), 9);
+
+// LFUCache
+const lfu = new LFUCache(2);
+lfu.set("hot", 1).set("cold", 2);
+lfu.get("hot");
+lfu.set("new", 3);
+assert.equal(lfu.has("hot"), true);
+assert.equal(lfu.has("cold"), false);
 
 console.log("Node LTS ESM smoke test passed for all subpaths.");

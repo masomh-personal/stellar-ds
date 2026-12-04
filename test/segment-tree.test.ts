@@ -1,0 +1,120 @@
+import { SegmentTree } from "../src/segment-tree.js";
+
+describe("SegmentTree", () => {
+    describe("Basics", () => {
+        test("supports sum, min, and max static factories with O(log n) updates and queries", () => {
+            const sumTree = SegmentTree.sum([2, 5, 1, 4, 9, 3]);
+            expect(sumTree.query(0, 5)).toBe(24);
+            expect(sumTree.query(1, 3)).toBe(10);
+            sumTree.set(2, 11);
+            expect(sumTree.query(1, 3)).toBe(20);
+            expect(sumTree.at(2)).toBe(11);
+
+            const minTree = SegmentTree.min([8, 3, 7, 1, 9, 2]);
+            expect(minTree.query(0, 2)).toBe(3);
+            expect(minTree.query(2, 5)).toBe(1);
+            minTree.set(3, 10);
+            expect(minTree.query(2, 5)).toBe(2);
+
+            const maxTree = SegmentTree.max([12, 45, 19, 88, 31, 24]);
+            expect(maxTree.query(0, 2)).toBe(45);
+            expect(maxTree.query(2, 5)).toBe(88);
+            maxTree.set(3, 20);
+            expect(maxTree.query(2, 5)).toBe(31);
+        });
+
+        test("preserves left-to-right associativity for non-commutative monoids", () => {
+            const concatTree = new SegmentTree<string>(
+                ["a", "b", "c", "d", "e"],
+                (x, y) => x + y,
+                ""
+            );
+
+            const expected1 = "bcd";
+            const result1 = concatTree.query(1, 3);
+            expect(result1).toBe(expected1);
+
+            concatTree.set(2, "X");
+            const expected2 = "abXde";
+            const result2 = concatTree.query(0, 4);
+            expect(result2).toBe(expected2);
+        });
+    });
+
+    describe("Edge Cases", () => {
+        test("validates combine function and index bounds", () => {
+            expect(
+                () =>
+                    new SegmentTree<number>(
+                        [1, 2],
+                        null as unknown as (a: number, b: number) => number,
+                        0
+                    )
+            ).toThrow(TypeError);
+
+            const empty = SegmentTree.sum([]);
+            expect(empty.isEmpty).toBe(true);
+            expect(empty.at(0)).toBe(undefined);
+            expect(() => empty.query(0, 0)).toThrow(RangeError);
+
+            const tree = SegmentTree.sum([1, 2, 3]);
+            expect(tree.query(2, 1)).toBe(0);
+            expect(tree.at(-1)).toBe(undefined);
+            expect(tree.at(3)).toBe(undefined);
+            expect(() => tree.set(-1, 5)).toThrow(RangeError);
+            expect(() => tree.query(0, 3)).toThrow(RangeError);
+        });
+
+        test("clear resets to identity and throws on concurrent modification", () => {
+            const tree = SegmentTree.sum([1, 2, 3]);
+
+            expect(() => {
+                for (const v of tree) {
+                    if (v === 1) {
+                        tree.set(0, 10);
+                    }
+                }
+            }).toThrow(/SegmentTree was modified during iteration/);
+
+            tree.clear();
+            expect(tree.toArray()).toEqual([0, 0, 0]);
+            expect(tree.query(0, 2)).toBe(0);
+        });
+    });
+
+    describe("Stress Tests", () => {
+        test("matches brute-force range minimum under 5,000 deterministic ops", () => {
+            const n = 200;
+            const ref = Array.from({ length: n }, (_, i) => (i * 37) % 1000);
+            const tree = SegmentTree.min(ref);
+
+            let seed = 88888;
+            const nextRand = (): number => {
+                seed = (seed * 1664525 + 1013904223) >>> 0;
+                return seed;
+            };
+
+            for (let step = 0; step < 5000; step++) {
+                if (nextRand() % 2 === 0) {
+                    const idx = nextRand() % n;
+                    const val = nextRand() % 1000;
+                    tree.set(idx, val);
+                    ref[idx] = val;
+                } else {
+                    const a = nextRand() % n;
+                    const b = nextRand() % n;
+                    const left = Math.min(a, b);
+                    const right = Math.max(a, b);
+                    let expected = Number.POSITIVE_INFINITY;
+                    for (let i = left; i <= right; i++) {
+                        if ((ref[i] as number) < expected) {
+                            expected = ref[i] as number;
+                        }
+                    }
+                    const result = tree.query(left, right);
+                    expect(result).toBe(expected);
+                }
+            }
+        });
+    });
+});
