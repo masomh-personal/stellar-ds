@@ -1,0 +1,24 @@
+---
+description: Testing strategy and assertion conventions for bun:test unit suites
+globs: test/**/*.ts,**/*.test.ts
+alwaysApply: false
+---
+
+# Testing Strategy
+
+- Focus on observable behavior, public contracts, and edge cases; avoid testing private implementation details.
+- Always use `test()`, never `it()`.
+- Rely on the global `describe`, `expect`, and `test` bindings configured via `bunfig.toml` + `test/globals.d.ts` — do not repeat `import { describe, expect, test } from "bun:test"` in test files.
+- Group suites into `Basics`, `Edge Cases`, and `Stress Tests`.
+- Keep stress tests deterministic (e.g., fixed-seed LCG); never use `Math.random()`.
+- Use a consistent per-test assertion hierarchy for readability:
+    1. define `expected`
+    2. compute `result`
+    3. compare with `expect(result)...`
+- Avoid one-line inline assertions like `expect(fn(input)).toBe(value)` unless there is a clear reason (such as `expect(() => ...).toThrow(...)` error checks or secondary invariant assertions).
+
+# SOLID Verification Heuristics
+
+- Verify shared contract invariants across every structure (empty reads, `undefined` as a stored value, `clear()` reuse, `toArray()` non-mutation, fail-fast concurrent modification).
+- Verify boundary error messages (`TypeError` / `RangeError`) explicitly at public entrypoints.
+- Keep each test file focused on a single module's responsibility.

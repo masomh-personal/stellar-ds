@@ -1,0 +1,12 @@
+---
+description: Guardrails for the isolated Astro Starlight + TypeDoc documentation site
+globs: docs-site/**/*
+alwaysApply: false
+---
+
+# Docs Site Rules
+
+- Keep `docs-site/` completely isolated with its own `docs-site/package.json` and `docs-site/bun.lock`. Never add Astro, Starlight, or TypeDoc packages to the root `package.json`.
+- Keep `docs-site/` on a `typescript` version within `typedoc`'s supported `peerDependencies` range (`npm view typedoc peerDependencies`) so root can stay on TypeScript 7.
+- Never hand-edit generated files in `docs-site/src/content/docs/api/` (gitignored). Update TSDoc comments in `src/*.ts` instead and rebuild with `env bun run --cwd docs-site build`.
+- When deploying to Vercel, ensure `../src/index.ts` is accessible to the build (either root directory `.` with build command `bun run --cwd docs-site build` and output `docs-site/dist`, or root directory `docs-site` with "Include source files outside of the Root Directory" enabled).

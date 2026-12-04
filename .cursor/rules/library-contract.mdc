@@ -1,0 +1,30 @@
+---
+description: Library API contract, TypeScript 7 rules, and engine-friendly patterns for stellar-ds source files
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# stellar-ds Library Contract
+
+Authoritative spec lives in `docs/spec.md`. Every file in `src/` must satisfy:
+
+## TypeScript 7 & Pure ESM
+
+- Strictly compatible with `strict`, `isolatedDeclarations`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes`.
+- Every exported function, method, getter, static factory, and overload must have explicit parameter and return type annotations.
+- Use `.js` extensions on relative imports and `import type` / `export type` for type-only symbols.
+- Never use `enum` or constructor parameter properties.
+
+## Encapsulation & Engine Performance
+
+- Use `#private` fields; always initialize fields in the same order for monomorphic hidden classes.
+- Never use `delete` on backing slots or node links; assign `undefined` so shapes stay monomorphic and GC can reclaim references.
+- Use `src/internal/` for shared internal constants and validators rather than duplicating them across structures.
+
+## Public API & Errors
+
+- Shared surface on every structure: `size`, `isEmpty`, `clear(): this`, `[Symbol.iterator](): IterableIterator<T>`, `toArray(): T[]`.
+- Every thrown error must include context, expected constraint, and received value (`TypeError` for wrong types, `RangeError` for invalid values/state).
+- Empty reads (`pop`, `peek`, `popFront`, `popBack`, `dequeue`, `at`) return `undefined` — never throw.
+- Track `#version` on every structural mutation and throw `Error("<ClassName> was modified during iteration")` on concurrent modification.
+- Write complete TSDoc (`@param`, `@returns`, `@throws`, Big-O complexity, `@example`) on every public symbol — it drives both IDE tooltips and the Starlight API reference.
