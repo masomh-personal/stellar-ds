@@ -17,7 +17,7 @@ Every collection implements:
 
 ## Comparators
 
-Ordered structures like `BinaryHeap<T>` require a `Comparator<T>` in their constructor (`(a, b) => number`), while static factories (`BinaryHeap.min()`, `BinaryHeap.max()`) provide convenient defaults using `defaultCompare`:
+Ordered structures (`BinaryHeap<T>`, `IndexedBinaryHeap<K, V>`, `TreeMap<K, V>`, and `TreeSet<T>`) accept a `Comparator<T>` (`(a, b) => number`), while static factories (`min()`, `max()`, `from()`) provide convenient defaults using `defaultCompare`:
 
 ```ts
 export function defaultCompare<T extends number | string>(a: T, b: T): number {

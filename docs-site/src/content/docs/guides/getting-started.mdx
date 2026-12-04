@@ -3,7 +3,13 @@ title: Getting Started
 description: Install stellar-ds and import individual data structures via subpath exports.
 ---
 
-import { Tabs, TabItem, Aside } from "@astrojs/starlight/components";
+import {
+    Aside,
+    CardGrid,
+    LinkCard,
+    TabItem,
+    Tabs,
+} from "@astrojs/starlight/components";
 
 ## Installation
 
@@ -102,3 +108,28 @@ list.moveToFront(c);
 console.log(list.toArray()); // ["c", "a", "b"]
 list.remove(a); // "a"
 ```
+
+## Next Steps
+
+<CardGrid>
+    <LinkCard
+        title="Choosing a Structure"
+        description="Compare time complexities and pick the right structure for your workload."
+        href="/guides/choosing-a-structure/"
+    />
+    <LinkCard
+        title="Structures Cookbook"
+        description="Concise TL;DRs and real-world TypeScript recipes for all 18 structures."
+        href="/guides/structures-cookbook/"
+    />
+    <LinkCard
+        title="Design Contract"
+        description="Learn the shared API surface, comparator rules, error policy, and fail-fast iteration."
+        href="/guides/design-contract/"
+    />
+    <LinkCard
+        title="Benchmarks"
+        description="See reproducible Node.js (V8) and Bun (JSC) benchmarks vs. naive baselines."
+        href="/guides/benchmarks/"
+    />
+</CardGrid>

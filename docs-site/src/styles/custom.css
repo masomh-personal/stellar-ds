@@ -85,6 +85,8 @@ html {
     --stellar-brand-hover-bg: rgba(255, 255, 255, 0.06);
     --stellar-brand-hover-border: rgba(255, 255, 255, 0.1);
     --stellar-inline-code-color: #f2c57c;
+    --stellar-inline-code-bg: rgba(242, 197, 124, 0.1);
+    --stellar-inline-code-border: rgba(242, 197, 124, 0.28);
     --stellar-code-bg: #15161a;
     --stellar-code-border: rgba(255, 255, 255, 0.16);
     --stellar-green: #95d5b2;
@@ -129,6 +131,8 @@ html {
     --stellar-brand-hover-bg: rgba(46, 106, 142, 0.08);
     --stellar-brand-hover-border: rgba(46, 106, 142, 0.18);
     --stellar-inline-code-color: #824c0f;
+    --stellar-inline-code-bg: rgba(154, 91, 19, 0.08);
+    --stellar-inline-code-border: rgba(154, 91, 19, 0.24);
     --stellar-code-bg: #f4f6fa;
     --stellar-code-border: rgba(24, 25, 29, 0.14);
     --stellar-green: #286e52;
@@ -265,9 +269,12 @@ main h1#_top:not(.stellar-hero-title) {
 /* Inline code uses hamadeh.dev muted amber accent */
 .sl-markdown-content code:not(pre code) {
     color: var(--stellar-inline-code-color);
+    background-color: var(--stellar-inline-code-bg);
+    border: 1px solid var(--stellar-inline-code-border);
     border-radius: 0.35rem;
-    padding: 0.12rem 0.38rem;
+    padding: 0.1rem 0.38rem;
     font-size: 0.875em;
+    font-weight: 500;
 }
 
 /* Code blocks match hamadeh.dev deep stage background with clear border */
@@ -679,4 +686,134 @@ body {
 .sl-markdown-content td code {
     white-space: nowrap;
     font-size: 0.84em;
+}
+
+/* ============================================
+   Final Polish: Sidebar, API Signatures, Cards,
+   Scrollbars, Selection, & Light Mode
+   ============================================ */
+html {
+    scrollbar-color: rgba(148, 153, 170, 0.35) transparent;
+    scrollbar-width: thin;
+}
+
+::selection {
+    background-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 26%,
+        transparent
+    );
+    color: var(--sl-color-white);
+}
+
+:root[data-theme="light"] header.header {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 2px 12px rgba(24, 25, 29, 0.06);
+}
+
+/* Left sidebar active link — match hamadeh.dev translucent pill */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+    background-color: var(--stellar-toc-active-bg);
+    border: 1px solid var(--stellar-toc-active-border);
+    color: var(--stellar-toc-active-text);
+    box-shadow: var(--stellar-toc-active-glow);
+    font-weight: 600;
+}
+
+.sidebar-content a {
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease;
+}
+
+.sidebar-content a:hover:not([aria-current="page"]) {
+    background-color: var(--stellar-toc-hover-bg);
+    border-color: var(--stellar-toc-hover-border);
+}
+
+/* TypeDoc method/constructor signature blockquotes */
+.sl-markdown-content blockquote:has(> p > strong) {
+    background-color: var(--stellar-code-bg);
+    border: 1px solid var(--stellar-code-border);
+    border-left: 3px solid var(--stellar-brand-accent);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    overflow-x: auto;
+}
+
+.sl-markdown-content blockquote:has(> p > strong) p {
+    margin: 0;
+}
+
+.sl-markdown-content blockquote:has(> p > strong) code {
+    background-color: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--stellar-brand-accent);
+    font-size: 1em;
+}
+
+/* Specular card highlight & refined hover lift (hamadeh.dev) */
+.card,
+.sl-link-card,
+.stellar-metric {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 2px 8px rgba(0, 0, 0, 0.16);
+    transition:
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms ease,
+        box-shadow 200ms ease;
+}
+
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .sl-link-card,
+:root[data-theme="light"] .stellar-metric {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 1px 4px rgba(24, 25, 29, 0.06);
+}
+
+.card:hover,
+.sl-link-card:hover,
+.stellar-metric:hover {
+    transform: translateY(-2px);
+    border-color: var(--stellar-toc-active-border);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 22px -6px
+            color-mix(in srgb, var(--stellar-brand-accent) 24%, transparent),
+        0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+:root[data-theme="light"] .card:hover,
+:root[data-theme="light"] .sl-link-card:hover,
+:root[data-theme="light"] .stellar-metric:hover {
+    box-shadow:
+        0 4px 14px rgba(46, 106, 142, 0.12),
+        0 1px 4px rgba(24, 25, 29, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card,
+    .sl-link-card,
+    .stellar-metric,
+    .sidebar-content a {
+        transition: none;
+    }
+
+    .card:hover,
+    .sl-link-card:hover,
+    .stellar-metric:hover {
+        transform: none;
+    }
 }
