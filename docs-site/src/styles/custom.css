@@ -1,8 +1,40 @@
 @import "@fontsource-variable/quicksand";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource/baloo-2/latin-400.css";
+@import "@fontsource/baloo-2/latin-500.css";
 @import "@fontsource/baloo-2/latin-600.css";
 @import "@fontsource/baloo-2/latin-700.css";
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Semibold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Hasklig";
+    src: url("./fonts/Hasklig-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
 
 /* ============================================
    stellar-ds Theme — Cohesive with hamadeh.dev
@@ -19,10 +51,10 @@ html {
 :root {
     --sl-content-width: 58rem;
     --sl-sidebar-width: 17rem;
-    --sl-font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+    --sl-font: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
     --sl-font-mono:
-        "Geist Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo,
-        Consolas, monospace;
+        "Hasklig", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+        monospace;
     --font-heading: "Quicksand Variable", ui-sans-serif, system-ui, sans-serif;
     --font-brand: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
 
