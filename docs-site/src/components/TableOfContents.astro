@@ -1,7 +1,9 @@
 ---
+import rootPkg from "../../../package.json";
 import TableOfContentsList from "./TableOfContentsList.astro";
 
 const { toc } = Astro.locals.starlightRoute;
+const version = `v${rootPkg.version}`;
 ---
 
 {
@@ -17,9 +19,208 @@ const { toc } = Astro.locals.starlightRoute;
                 <TableOfContentsList toc={toc.items} />
             </nav>
             <div class="stellar-toc-footer">
+                <div class="stellar-rail-install">
+                    <div class="stellar-rail-install-head">
+                        <span class="stellar-toc-eyebrow stellar-rail-eyebrow">
+                            Quick Install
+                        </span>
+                        <span class="stellar-rail-version">{version}</span>
+                    </div>
+                    <div class="stellar-rail-cmd">
+                        <code>bun add stellar-ds</code>
+                        <button
+                            type="button"
+                            class="stellar-rail-copy"
+                            data-copy-cmd="bun add stellar-ds"
+                            aria-label="Copy install command"
+                        >
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stellar-rail-resources">
+                    <h2 class="stellar-toc-eyebrow stellar-rail-eyebrow stellar-rail-eyebrow--emerald">
+                        Resources
+                    </h2>
+                    <ul class="stellar-rail-res-list">
+                        <li>
+                            <a
+                                href="https://github.com/masomh-personal/stellar-ds"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="stellar-rail-res-link"
+                            >
+                                <svg
+                                    class="stellar-rail-res-icon"
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                                <span>Star on GitHub</span>
+                                <svg
+                                    class="stellar-rail-res-arrow"
+                                    width="11"
+                                    height="11"
+                                    viewBox="0 0 16 16"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="https://www.npmjs.com/package/stellar-ds"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="stellar-rail-res-link"
+                            >
+                                <svg
+                                    class="stellar-rail-res-icon"
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                                <span>View on npm</span>
+                                <svg
+                                    class="stellar-rail-res-arrow"
+                                    width="11"
+                                    height="11"
+                                    viewBox="0 0 16 16"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="https://github.com/masomh-personal/stellar-ds/issues"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="stellar-rail-res-link"
+                            >
+                                <svg
+                                    class="stellar-rail-res-icon"
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    />
+                                    <path
+                                        d="M12 8v4M12 16h.01"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+                                <span>Report an Issue</span>
+                                <svg
+                                    class="stellar-rail-res-arrow"
+                                    width="11"
+                                    height="11"
+                                    viewBox="0 0 16 16"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="https://github.com/masomh-personal/stellar-ds/releases"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="stellar-rail-res-link"
+                            >
+                                <svg
+                                    class="stellar-rail-res-icon"
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                                <span>Release Notes</span>
+                                <svg
+                                    class="stellar-rail-res-arrow"
+                                    width="11"
+                                    height="11"
+                                    viewBox="0 0 16 16"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
                 <div class="stellar-portfolio-card">
                     <div class="stellar-portfolio-banner">
-                        <span class="stellar-portfolio-eyebrow">Built by</span>
                         <a
                             href="https://hamadeh.dev"
                             target="_blank"
@@ -29,8 +230,8 @@ const { toc } = Astro.locals.starlightRoute;
                         >
                             <svg
                                 class="stellar-portfolio-icon"
-                                width="24"
-                                height="24"
+                                width="22"
+                                height="22"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 aria-hidden="true"
@@ -59,6 +260,9 @@ const { toc } = Astro.locals.starlightRoute;
                                 ><span class="stellar-portfolio-tld">.dev</span>
                             </span>
                         </a>
+                        <span class="stellar-portfolio-sub"
+                            >TypeScript &amp; Systems</span
+                        >
                     </div>
                     <div class="stellar-portfolio-body">
                         <p class="stellar-portfolio-desc">
@@ -71,10 +275,7 @@ const { toc } = Astro.locals.starlightRoute;
                             rel="noopener noreferrer"
                             class="stellar-portfolio-cta"
                         >
-                            <span class="stellar-portfolio-cta-verb">Visit</span
-                            ><span class="stellar-portfolio-cta-domain"
-                                >hamadeh.dev</span
-                            >
+                            <span>Visit Portfolio</span>
                             <svg
                                 class="stellar-portfolio-arrow"
                                 width="13"
@@ -139,6 +340,26 @@ const { toc } = Astro.locals.starlightRoute;
             window.addEventListener("scrollend", this.#handleScrollEnd, {
                 passive: true,
             });
+
+            const copyBtn = this.querySelector<HTMLButtonElement>(
+                "[data-copy-cmd]"
+            );
+            if (copyBtn) {
+                let copyTimer: number | undefined;
+                copyBtn.addEventListener("click", () => {
+                    const cmd = copyBtn.dataset.copyCmd ?? "";
+                    if (cmd && navigator.clipboard) {
+                        void navigator.clipboard.writeText(cmd);
+                    }
+                    copyBtn.textContent = "Copied";
+                    copyBtn.dataset.copied = "true";
+                    window.clearTimeout(copyTimer);
+                    copyTimer = window.setTimeout(() => {
+                        copyBtn.textContent = "Copy";
+                        delete copyBtn.dataset.copied;
+                    }, 1400);
+                });
+            }
 
             // Initialize active item from current hash or scroll position.
             const initialHash = decodeURIComponent(
