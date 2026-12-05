@@ -1,5 +1,43 @@
 /**
  * Associative binary combine function for a {@link SegmentTree}.
+ *
+ * Together with an `identity` value (`combine(identity, x) === x`), this
+ * forms a monoid so the tree can merge arbitrary sub-ranges in any grouping
+ * order: `combine(combine(a, b), c)` must equal `combine(a, combine(b, c))`.
+ *
+ * Common examples include addition (identity `0`), minimum (identity
+ * `Infinity`), maximum (identity `-Infinity`), bitwise OR (identity `0`),
+ * and custom summary objects.
+ *
+ * @typeParam T - Element and aggregate value type.
+ *
+ * @example
+ * ```ts
+ * import { SegmentTree } from "stellar-ds/segment-tree";
+ * import type { SegmentCombine } from "stellar-ds/segment-tree";
+ *
+ * interface Stats {
+ *     min: number;
+ *     max: number;
+ * }
+ *
+ * const mergeStats: SegmentCombine<Stats> = (a, b) => ({
+ *     min: Math.min(a.min, b.min),
+ *     max: Math.max(a.max, b.max),
+ * });
+ *
+ * const identity: Stats = { min: Infinity, max: -Infinity };
+ * const tree = new SegmentTree<Stats>(
+ *     [
+ *         { min: 12, max: 12 },
+ *         { min: 45, max: 45 },
+ *         { min: 19, max: 19 },
+ *     ],
+ *     mergeStats,
+ *     identity
+ * );
+ * tree.query(0, 2); // { min: 12, max: 45 }
+ * ```
  */
 export type SegmentCombine<T> = (a: T, b: T) => T;
 

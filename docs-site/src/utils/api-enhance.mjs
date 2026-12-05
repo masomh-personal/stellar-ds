@@ -1,7 +1,6 @@
 const H2_SPLIT_RE = /(?=<div class="sl-heading-wrapper level-h2">)/g;
 const H3_SPLIT_RE = /(?=<div class="sl-heading-wrapper level-h3">)/g;
-const DEFINED_IN_RE =
-    /<p>Defined in:\s*(<a [^>]+>[^<]+<\/a>)<\/p>/i;
+const DEFINED_IN_RE = /<p>Defined in:\s*(<a [^>]+>[^<]+<\/a>)<\/p>/i;
 const GET_SIG_RE =
     /<div class="sl-heading-wrapper level-h4"><h4[^>]*>Get Signature<\/h4>[\s\S]*?<\/div>\s*/gi;
 
@@ -169,7 +168,9 @@ export function enhanceApiHtml(html) {
         } else if (h2Id in SECTION_ACCENTS) {
             sections[i] = enhanceMembersSection(
                 sec,
-                SECTION_ACCENTS[/** @type {keyof typeof SECTION_ACCENTS} */ (h2Id)]
+                SECTION_ACCENTS[
+                    /** @type {keyof typeof SECTION_ACCENTS} */ (h2Id)
+                ]
             );
         }
     }

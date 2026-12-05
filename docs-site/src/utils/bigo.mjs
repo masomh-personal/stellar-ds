@@ -72,10 +72,7 @@ export function highlightBigOHtml(html) {
         if (!part) continue;
 
         if (part.startsWith("<")) {
-            if (
-                part.startsWith("<!--") ||
-                /^<(?:script|style)\b/i.test(part)
-            ) {
+            if (part.startsWith("<!--") || /^<(?:script|style)\b/i.test(part)) {
                 continue;
             }
             if (part.startsWith("</")) {

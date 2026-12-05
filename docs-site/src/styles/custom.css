@@ -2107,7 +2107,11 @@ starlight-tabs [role="tab"][aria-selected="true"] {
 
 .stellar-complexity-group th {
     padding: 0.52rem 0.95rem;
-    background-color: color-mix(in srgb, var(--card-accent) 7%, var(--sl-color-bg));
+    background-color: color-mix(
+        in srgb,
+        var(--card-accent) 7%,
+        var(--sl-color-bg)
+    );
     color: var(--card-accent);
     font-family: var(--sl-font-mono);
     font-size: 0.74rem;
@@ -2600,7 +2604,12 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     position: relative;
     overflow: hidden;
     padding: 1rem 1.2rem 1rem 1.35rem;
-    border: 1px solid color-mix(in srgb, var(--aside-accent, var(--stellar-brand-accent)) 30%, transparent);
+    border: 1px solid
+        color-mix(
+            in srgb,
+            var(--aside-accent, var(--stellar-brand-accent)) 30%,
+            transparent
+        );
     border-inline-start: 0;
     border-radius: 0.75rem;
     background-color: color-mix(
@@ -2833,7 +2842,11 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     padding: 0.14rem 0.5rem;
     border-radius: 0.35rem;
     border: 1px solid color-mix(in srgb, var(--stellar-violet) 34%, transparent);
-    background-color: color-mix(in srgb, var(--stellar-violet) 12%, transparent);
+    background-color: color-mix(
+        in srgb,
+        var(--stellar-violet) 12%,
+        transparent
+    );
     color: var(--stellar-violet);
     font-family: var(--sl-font-mono);
     font-size: 0.82rem;

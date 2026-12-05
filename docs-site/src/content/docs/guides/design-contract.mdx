@@ -67,7 +67,8 @@ Every collection implements the same core interface:
                         </span>
                     </td>
                     <td class="stellar-cx-desc">
-                        Removes all elements, bumps version, and returns the instance for chaining.
+                        Removes all elements, bumps version, and returns the
+                        instance for chaining.
                     </td>
                 </tr>
                 <tr class="stellar-complexity-row">
@@ -85,7 +86,8 @@ Every collection implements the same core interface:
                         </span>
                     </td>
                     <td class="stellar-cx-desc">
-                        Native iteration for loops, spread syntax, and destructuring.
+                        Native iteration for loops, spread syntax, and
+                        destructuring.
                     </td>
                 </tr>
                 <tr class="stellar-complexity-row">
@@ -131,19 +133,35 @@ export function defaultCompare<T extends number | string>(a: T, b: T): number {
 Predictable error handling keeps call sites clean and makes invalid inputs fail loudly at the boundary:
 
 <CardGrid>
-    <FeatureCard title="Empty reads return undefined" accent="sky" icon="contract">
+    <FeatureCard
+        title="Empty reads return undefined"
+        accent="sky"
+        icon="contract"
+    >
         Empty pops, peeks, dequeues, and out-of-bounds indexed reads return
         `undefined` instead of throwing.
     </FeatureCard>
-    <FeatureCard title="undefined is a valid element" accent="emerald" icon="shield">
-        Every structure tracks occupancy explicitly rather than checking
-        `value !== undefined`, so storing `undefined` never causes false misses.
+    <FeatureCard
+        title="undefined is a valid element"
+        accent="emerald"
+        icon="shield"
+    >
+        Every structure tracks occupancy explicitly rather than checking `value
+        !== undefined`, so storing `undefined` never causes false misses.
     </FeatureCard>
-    <FeatureCard title="Invalid types throw TypeError" accent="violet" icon="code">
+    <FeatureCard
+        title="Invalid types throw TypeError"
+        accent="violet"
+        icon="code"
+    >
         Passing a non-function comparator to a heap or a non-`ListNode` handle
         to `DoublyLinkedList` throws an actionable `TypeError`.
     </FeatureCard>
-    <FeatureCard title="Invalid state throws RangeError" accent="amber" icon="bolt">
+    <FeatureCard
+        title="Invalid state throws RangeError"
+        accent="amber"
+        icon="bolt"
+    >
         Negative or non-integer capacities and detached or foreign `ListNode`
         handles fail immediately with a `RangeError`.
     </FeatureCard>

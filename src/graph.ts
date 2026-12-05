@@ -4,6 +4,19 @@ import { Stack } from "./stack.js";
 
 /**
  * Options for constructing a {@link Graph}.
+ *
+ * Directed graphs store each `(u -> v)` edge once; undirected graphs store
+ * symmetric entries so neighbor lookups are O(1) from either endpoint.
+ *
+ * @example
+ * ```ts
+ * import { Graph } from "stellar-ds/graph";
+ * import type { GraphOptions } from "stellar-ds/graph";
+ *
+ * const opts: GraphOptions = { directed: false };
+ * const g = new Graph<string, number>(opts).addEdge("NYC", "BOS", 215);
+ * g.getEdge("BOS", "NYC"); // 215
+ * ```
  */
 export interface GraphOptions {
     /** Whether edges are directed (`true` by default). */
@@ -11,19 +24,51 @@ export interface GraphOptions {
 }
 
 /**
- * A directed or undirected weighted edge in a {@link Graph}.
+ * Weighted edge yielded by {@link Graph.edges} (once per undirected link).
+ *
+ * @typeParam V - Vertex identifier type.
+ * @typeParam E - Edge weight or metadata type.
+ *
+ * @example
+ * ```ts
+ * import { Graph } from "stellar-ds/graph";
+ * import type { GraphEdge } from "stellar-ds/graph";
+ *
+ * const g = Graph.directed<string, number>().addEdge("api", "db", 8);
+ * const edges: GraphEdge<string, number>[] = [...g.edges()];
+ * // [{ from: "api", to: "db", weight: 8 }]
+ * ```
  */
 export interface GraphEdge<V, E> {
+    /** Source vertex. */
     readonly from: V;
+    /** Destination vertex. */
     readonly to: V;
+    /** Edge weight or metadata. */
     readonly weight: E;
 }
 
 /**
- * Shortest-path entry returned by {@link dijkstra}.
+ * Shortest-path entry returned for each reachable vertex by {@link dijkstra}.
+ * Walk `previous` backward until `undefined` to reconstruct the path.
+ *
+ * @typeParam V - Vertex identifier type.
+ *
+ * @example
+ * ```ts
+ * import { Graph, dijkstra } from "stellar-ds/graph";
+ *
+ * const g = Graph.directed<string, number>()
+ *     .addEdge("edge", "api", 12)
+ *     .addEdge("api", "db", 8);
+ * const paths = dijkstra(g, "edge");
+ * paths.get("db"); // { distance: 20, previous: "api" }
+ * ```
  */
 export interface ShortestPathEntry<V> {
+    /** Total shortest distance from the source (`0` for the source). */
     readonly distance: number;
+    /** Predecessor vertex on the shortest path, or `undefined` at the source. */
     readonly previous: V | undefined;
 }
 
@@ -409,16 +454,28 @@ export class Graph<V, E = number> {
 }
 
 /**
- * Breadth-first search traversal starting from `start`, yielding reachable
- * vertices in level-by-level order.
+ * Breadth-first search starting from `start`, yielding reachable vertices in
+ * level-by-level order. Backed by {@link Queue} as a lazy generator for early
+ * exit and unweighted shortest-hop discovery.
  *
  * Time complexity: O(V + E).
  *
  * @typeParam V - Vertex type.
  * @typeParam E - Edge weight type.
  * @param graph - Graph to traverse.
- * @param start - Starting vertex.
+ * @param start - Starting vertex (yields nothing if absent).
  * @returns Generator yielding visited vertices in BFS order.
+ *
+ * @example
+ * ```ts
+ * import { Graph, bfs } from "stellar-ds/graph";
+ *
+ * const g = Graph.directed<string>()
+ *     .addEdge("a", "b")
+ *     .addEdge("a", "c")
+ *     .addEdge("b", "d");
+ * [...bfs(g, "a")]; // ["a", "b", "c", "d"]
+ * ```
  */
 export function* bfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
     if (!graph.hasVertex(start)) {
@@ -441,15 +498,27 @@ export function* bfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
 }
 
 /**
- * Iterative depth-first search traversal starting from `start`.
+ * Iterative depth-first search starting from `start` using an explicit
+ * {@link Stack} so deep graphs never overflow the call stack.
  *
  * Time complexity: O(V + E).
  *
  * @typeParam V - Vertex type.
  * @typeParam E - Edge weight type.
  * @param graph - Graph to traverse.
- * @param start - Starting vertex.
+ * @param start - Starting vertex (yields nothing if absent).
  * @returns Generator yielding visited vertices in DFS order.
+ *
+ * @example
+ * ```ts
+ * import { Graph, dfs } from "stellar-ds/graph";
+ *
+ * const g = Graph.directed<string>()
+ *     .addEdge("a", "b")
+ *     .addEdge("a", "c")
+ *     .addEdge("b", "d");
+ * [...dfs(g, "a")]; // ["a", "b", "d", "c"]
+ * ```
  */
 export function* dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
     if (!graph.hasVertex(start)) {
@@ -480,15 +549,25 @@ export function* dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
 
 /**
  * Computes a topological ordering of a directed acyclic graph (DAG) using
- * Kahn's algorithm, or returns `undefined` if the graph contains a cycle.
+ * Kahn's algorithm, or returns `undefined` if a cycle is detected.
  *
  * Time complexity: O(V + E).
  *
  * @typeParam V - Vertex type.
  * @typeParam E - Edge weight type.
  * @param graph - Directed graph to sort.
- * @returns Array of vertices in topological order, or `undefined` if cyclic.
+ * @returns Vertices in topological order, or `undefined` if cyclic.
  * @throws {RangeError} If `graph` is undirected.
+ *
+ * @example
+ * ```ts
+ * import { Graph, topologicalSort } from "stellar-ds/graph";
+ *
+ * const dag = Graph.directed<string>()
+ *     .addEdge("parse", "typecheck")
+ *     .addEdge("typecheck", "bundle");
+ * topologicalSort(dag); // ["parse", "typecheck", "bundle"]
+ * ```
  */
 export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
     if (!graph.isDirected) {
@@ -530,9 +609,8 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
 
 /**
  * Computes single-source shortest paths from `start` using Dijkstra's
- * algorithm backed by {@link IndexedBinaryHeap}.
- *
- * All edge weights must be finite non-negative numbers.
+ * algorithm backed by {@link IndexedBinaryHeap}. All traversed weights must be
+ * finite non-negative numbers.
  *
  * Time complexity: O((V + E) log V).
  *
@@ -540,9 +618,20 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
  * @typeParam E - Edge weight type.
  * @param graph - Graph to search.
  * @param start - Source vertex.
- * @param getWeight - Optional weight extractor (required if `E` is not `number`).
- * @returns Map from each reachable vertex to its shortest distance and predecessor.
- * @throws {RangeError} If any traversed edge weight is negative or not a finite number.
+ * @param getWeight - Optional numeric weight extractor when `E` is not `number`.
+ * @returns Map of reachable vertices to their shortest distance and predecessor.
+ * @throws {RangeError} If any traversed edge weight is negative or non-finite.
+ *
+ * @example
+ * ```ts
+ * import { Graph, dijkstra } from "stellar-ds/graph";
+ *
+ * const g = Graph.directed<string, { ms: number }>()
+ *     .addEdge("edge", "api", { ms: 12 })
+ *     .addEdge("api", "db", { ms: 8 })
+ *     .addEdge("edge", "db", { ms: 35 });
+ * dijkstra(g, "edge", (w) => w.ms).get("db"); // { distance: 20, previous: "api" }
+ * ```
  */
 export function dijkstra<V, E = number>(
     graph: Graph<V, E>,

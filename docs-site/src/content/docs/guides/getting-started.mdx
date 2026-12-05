@@ -107,8 +107,7 @@ interface Job {
     priority: number;
 }
 
-const byPriority = (a: Job, b: Job) =>
-    a.priority - b.priority;
+const byPriority = (a: Job, b: Job) => a.priority - b.priority;
 
 const queue = BinaryHeap.min<Job>(byPriority, [
     { id: "email", priority: 3 },

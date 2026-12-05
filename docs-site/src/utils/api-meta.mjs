@@ -121,13 +121,113 @@ export const CLASS_META = {
 };
 
 /**
- * @param {string} routeId
+ * Metadata for interfaces, type aliases, and standalone functions.
+ * @type {Record<string, { category: string; accent: "sky" | "emerald" | "violet" | "amber"; subpath: string; guideLabel?: string; guideHref?: string }>}
  */
-export function getClassMeta(routeId) {
-    if (!routeId.startsWith("api/classes/")) return null;
-    const key = routeId
-        .slice("api/classes/".length)
-        .replace(/\/$/, "")
-        .toLowerCase();
-    return CLASS_META[key] ?? null;
+export const SYMBOL_META = {
+    "api/interfaces/graphedge": {
+        category: "Graph Interface",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        guideLabel: "Graph API",
+        guideHref: "/api/classes/graph/",
+    },
+    "api/interfaces/graphoptions": {
+        category: "Graph Interface",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        guideLabel: "Graph API",
+        guideHref: "/api/classes/graph/",
+    },
+    "api/interfaces/shortestpathentry": {
+        category: "Graph Interface",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        guideLabel: "dijkstra()",
+        guideHref: "/api/functions/dijkstra/",
+    },
+    "api/type-aliases/comparable": {
+        category: "Ordering Type",
+        accent: "sky",
+        subpath: "stellar-ds/compare",
+        guideLabel: "Design Contract",
+        guideHref: "/guides/design-contract/#comparators",
+    },
+    "api/type-aliases/comparator": {
+        category: "Ordering Type",
+        accent: "sky",
+        subpath: "stellar-ds/compare",
+        guideLabel: "Design Contract",
+        guideHref: "/guides/design-contract/#comparators",
+    },
+    "api/type-aliases/segmentcombine": {
+        category: "Range Aggregate Type",
+        accent: "amber",
+        subpath: "stellar-ds/segment-tree",
+        guideLabel: "SegmentTree API",
+        guideHref: "/api/classes/segmenttree/",
+    },
+    "api/functions/bfs": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        guideLabel: "Graph Recipe",
+        guideHref: "/guides/structures-cookbook/#graphv-e",
+    },
+    "api/functions/dfs": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        guideLabel: "Graph Recipe",
+        guideHref: "/guides/structures-cookbook/#graphv-e",
+    },
+    "api/functions/topologicalsort": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        guideLabel: "Graph Recipe",
+        guideHref: "/guides/structures-cookbook/#graphv-e",
+    },
+    "api/functions/dijkstra": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        guideLabel: "Graph Recipe",
+        guideHref: "/guides/structures-cookbook/#graphv-e",
+    },
+    "api/functions/defaultcompare": {
+        category: "Ordering Helper",
+        accent: "sky",
+        subpath: "stellar-ds/compare",
+        guideLabel: "Design Contract",
+        guideHref: "/guides/design-contract/#comparators",
+    },
+    "api/functions/reversecompare": {
+        category: "Ordering Helper",
+        accent: "sky",
+        subpath: "stellar-ds/compare",
+        guideLabel: "Design Contract",
+        guideHref: "/guides/design-contract/#comparators",
+    },
+};
+
+/**
+ * @param {string} routeId
+ * @returns {{ category: string; accent: "sky" | "emerald" | "violet" | "amber"; subpath: string; guideLabel?: string; guideHref?: string } | null}
+ */
+export function getApiMeta(routeId) {
+    const normalized = routeId.replace(/\/$/, "").toLowerCase();
+    if (normalized.startsWith("api/classes/")) {
+        const key = normalized.slice("api/classes/".length);
+        const cls = CLASS_META[key];
+        if (!cls) return null;
+        return {
+            category: cls.category,
+            accent: cls.accent,
+            subpath: cls.subpath,
+            guideLabel: cls.cookbookHref ? "Cookbook Recipe" : undefined,
+            guideHref: cls.cookbookHref,
+        };
+    }
+    return SYMBOL_META[normalized] ?? null;
 }
