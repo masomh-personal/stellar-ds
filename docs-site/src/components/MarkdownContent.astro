@@ -1,9 +1,24 @@
 ---
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import { enhanceApiHtml } from "../utils/api-enhance.mjs";
 import { highlightBigOHtml } from "../utils/bigo.mjs";
 
-const html = await Astro.slots.render("default");
-const enhanced = highlightBigOHtml(html);
+const { id } = Astro.locals.starlightRoute;
+const isApiPage = id.startsWith("api/");
+
+const rawHtml = await Astro.slots.render("default");
+const withBigO = highlightBigOHtml(rawHtml);
+const enhanced = isApiPage ? enhanceApiHtml(withBigO) : withBigO;
 ---
 
-<Default><Fragment set:html={enhanced} /></Default>
+<Default>
+    {
+        isApiPage ? (
+            <div class="stellar-api-page">
+                <Fragment set:html={enhanced} />
+            </div>
+        ) : (
+            <Fragment set:html={enhanced} />
+        )
+    }
+</Default>

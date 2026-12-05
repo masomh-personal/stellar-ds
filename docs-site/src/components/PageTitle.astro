@@ -1,6 +1,9 @@
 ---
+import { getClassMeta } from "../utils/api-meta.mjs";
+
 const { entry, id } = Astro.locals.starlightRoute;
 const { title } = entry.data;
+const classMeta = getClassMeta(id);
 
 function getEyebrow(routeId: string): string | null {
     if (routeId.startsWith("guides/")) return "Guides";
@@ -18,6 +21,44 @@ const eyebrow = getEyebrow(id);
 <div class="stellar-page-title-group">
     {eyebrow && <p class="stellar-page-eyebrow">{eyebrow}</p>}
     <h1 id="_top">{title}</h1>
+    {
+        classMeta && (
+            <div
+                class:list={[
+                    "stellar-api-meta",
+                    "not-content",
+                    `stellar-accent--${classMeta.accent}`,
+                ]}
+            >
+                <span class="stellar-api-category">{classMeta.category}</span>
+                <span class="stellar-recipe-subpath">{classMeta.subpath}</span>
+                {classMeta.cookbookHref && (
+                    <a
+                        href={classMeta.cookbookHref}
+                        class="stellar-decision-link stellar-api-cookbook-link"
+                    >
+                        <span>Cookbook Recipe</span>
+                        <svg
+                            class="stellar-decision-arrow"
+                            width="13"
+                            height="13"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </a>
+                )}
+            </div>
+        )
+    }
 </div>
 
 <style>
