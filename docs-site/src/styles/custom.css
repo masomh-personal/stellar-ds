@@ -1334,11 +1334,12 @@ html {
     color: var(--stellar-brand-accent);
 }
 
-/* Remove Starlight's default nested ul borders to eliminate double vertical lines */
+/* Remove Starlight's default nested ul borders and li padding so orb centers cleanly on rail */
 .sidebar-content ul ul,
 .sidebar-content ul ul li {
     border-inline-start: 0 !important;
     margin-inline-start: 0 !important;
+    padding-inline-start: 0 !important;
 }
 
 /* Constellation Node-on-Rail left sidebar tree */
