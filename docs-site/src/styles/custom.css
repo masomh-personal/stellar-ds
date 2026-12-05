@@ -2215,16 +2215,32 @@ starlight-tabs [role="tab"][aria-selected="true"] {
 }
 
 .stellar-bench-time {
-    font-family: var(--sl-font-mono);
-    font-size: 0.84rem;
-    font-weight: 500;
+    font-family: var(--font-brand);
+    font-size: 0.96rem;
+    font-weight: 600;
     color: var(--sl-color-gray-2);
-    line-height: 1.3;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
 }
 
 .stellar-bench-time--best {
     font-weight: 700;
     color: var(--sl-color-white);
+}
+
+.stellar-bench-metric .stellar-cx-methods {
+    font-family: var(--font-brand);
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.stellar-bench-table .stellar-cx-badge {
+    font-family: var(--font-brand);
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 0.12rem 0.52rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .stellar-bench-row--baseline .stellar-cx-member,
