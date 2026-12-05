@@ -1,0 +1,14 @@
+---
+description: Technical writing and prose style standards for docs, guides, README, and TSDoc
+globs: ["docs-site/src/content/**/*", "docs/**/*", "README.md", "CHANGELOG.md", "src/**/*.ts"]
+alwaysApply: false
+---
+
+# Technical Writing Standards
+
+- **Clear, direct engineering prose:** Write for practicing engineers — concise, active voice, zero marketing fluff, zero AI clichés (no "delve", "unlock", "supercharge", "seamless", "game-changer").
+- **Restrained inline code:** Use backticks only for actual identifiers, types, subpaths, or commands when they genuinely aid clarity. Avoid chaining 4+ inline code spans in a single sentence or listing raw method dumps (`peek(), evict(), clear()`) inside card descriptions — write natural prose and link to the API reference for exhaustive method lists.
+- **Lead with the "why" and complexity:** State what a structure solves, its time/space complexity (e.g., `O(1)`, `O(log n)`), and when to choose it over native `Array`/`Map`/`Set`.
+- **Scannable hierarchy:** Use short paragraphs (1–3 sentences), grouped lists, and crisp tables with consistent units and alignment.
+- **Accurate, runnable examples:** Every TypeScript snippet must match the current public API, use real subpath imports (e.g., `stellar-ds/heap`), and include concise comments showing expected output where helpful.
+- **No emojis** in docs, headings, tables, or code comments unless explicitly requested.
