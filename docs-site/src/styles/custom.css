@@ -1,4 +1,4 @@
-@import "@fontsource-variable/quicksand";
+@import "@fontsource-variable/noto-sans";
 @import "@fontsource/baloo-2/latin-400.css";
 @import "@fontsource/baloo-2/latin-500.css";
 @import "@fontsource/baloo-2/latin-600.css";
@@ -55,7 +55,7 @@ html {
     --sl-font-mono:
         "Hasklig", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
         monospace;
-    --font-heading: "Quicksand Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: "Noto Sans Variable", ui-sans-serif, system-ui, sans-serif;
     --font-brand: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
 
     /* Dark Mode (Default) — matches hamadeh.dev Soft Graphite */
