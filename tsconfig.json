@@ -17,7 +17,11 @@
         "declarationMap": true,
         "sourceMap": true,
         "skipLibCheck": true,
-        "noEmit": true
+        "noEmit": true,
+        "paths": {
+            "stellar-ds": ["./src/index.ts"],
+            "stellar-ds/*": ["./src/*.ts"]
+        }
     },
-    "include": ["src/**/*.ts", "test/**/*.ts"]
+    "include": ["src/**/*.ts", "test/**/*.ts", "examples/**/*.ts"]
 }

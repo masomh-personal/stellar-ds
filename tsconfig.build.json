@@ -7,5 +7,10 @@
         "noEmit": false
     },
     "include": ["src/**/*.ts"],
-    "exclude": ["test/**/*.ts", "benchmarks/**/*", "docs-site/**/*"]
+    "exclude": [
+        "test/**/*.ts",
+        "examples/**/*.ts",
+        "benchmarks/**/*",
+        "docs-site/**/*"
+    ]
 }
