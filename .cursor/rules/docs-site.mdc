@@ -30,7 +30,7 @@ An evolving, reusable design system and engineering guide for `stellar-ds` and s
 ## Typography, Inline Code & Big-O Notation
 
 - **Font Stack:**
-  - Headings: `Noto Sans Variable` (with `Baloo 2 Digits` via `unicode-range: U+0030-0039`).
+  - Headings: `Space Grotesk Variable` (with `Baloo 2 Digits` via `unicode-range: U+0030-0039`).
   - Body, Brand, & Benchmark Numerals: `Baloo 2` (`size-adjust: 105%`, `tabular-nums` on numbers).
   - Code, Subpaths, Eyebrows, & Big-O: `Hasklig`.
   - Root scale: `html { font-size: 95%; }`.
@@ -41,7 +41,7 @@ An evolving, reusable design system and engineering guide for `stellar-ds` and s
 
 ## Buttons, Action Chips, Code Frames & Callouts
 
-- **Buttons (`hamadeh.dev` System):** Single-font uppercase `Noto Sans Variable` (`font-weight: 800`), subtle top specular highlight, `-1px` hover lift, `scale(0.98)` active press, and colored hover glow across Primary (Sky), Secondary (Emerald), and Tertiary (Amber). Never mix uppercase sans and lowercase mono inside the same button label.
+- **Buttons (`hamadeh.dev` System):** Single-font uppercase `Baloo 2` (`font-weight: 700`), subtle top specular highlight, `-1px` hover lift, `scale(0.98)` active press, and colored hover glow across Primary (Sky), Secondary (Emerald), and Tertiary (Amber). Never mix uppercase sans and lowercase mono inside the same button label.
 - **Action Chips (`.stellar-decision-link`):** Accent-tinted `Hasklig` bold (`700`) chips with a subtle `2px` right-sliding arrow on hover (`Stack<T> ->`, `API Reference ->`, `Cookbook Recipe ->`).
 - **Code Blocks & Package Tabs:** Tailwind-inspired double-bezel code frames (no macOS dots, clean left-aligned title bar, always-visible subtle copy button). Add `title="..."` to guide/cookbook code blocks and keep lines short enough to avoid horizontal scrolling in two-column steppers. Package manager install tabs must include `bun`, `npm`, `pnpm`, and `yarn` with `syncKey="pkg"`.
 - **Distinct Tinted `<Aside>` Callouts:** Never leave Starlight's default saturated indigo box. Style `.starlight-aside` as a solid accent-tinted surface (`color-mix(in srgb, var(--aside-accent) 10%, var(--stellar-surface))` dark / `7%` light) with a `30%` tinted border, `3px` left accent bar (`note` sky, `tip` emerald, `caution` amber, `danger` red), and `0.76rem` uppercase `Hasklig` title.
