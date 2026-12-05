@@ -88,7 +88,8 @@ html {
     --stellar-inline-code-bg: rgba(255, 255, 255, 0.055);
     --stellar-inline-code-border: rgba(255, 255, 255, 0.1);
     --stellar-code-bg: #15161a;
-    --stellar-code-border: rgba(255, 255, 255, 0.16);
+    --stellar-code-frame-bg: #222328;
+    --stellar-code-border: rgba(255, 255, 255, 0.12);
     --stellar-green: #95d5b2;
     --stellar-surface: #26272c;
     --stellar-toc-active-bg: rgba(142, 202, 230, 0.14);
@@ -135,8 +136,9 @@ html {
     --stellar-inline-code-color: #824c0f;
     --stellar-inline-code-bg: rgba(24, 25, 29, 0.05);
     --stellar-inline-code-border: rgba(24, 25, 29, 0.11);
-    --stellar-code-bg: #f4f6fa;
-    --stellar-code-border: rgba(24, 25, 29, 0.14);
+    --stellar-code-bg: #ffffff;
+    --stellar-code-frame-bg: #eef0f5;
+    --stellar-code-border: rgba(24, 25, 29, 0.12);
     --stellar-green: #286e52;
     --stellar-surface: #f7f8fb;
     --stellar-toc-active-bg: rgba(46, 106, 142, 0.1);
@@ -281,20 +283,105 @@ main h1#_top:not(.stellar-hero-title) {
     font-weight: 500;
 }
 
-/* Code blocks match hamadeh.dev deep stage background with clear border */
+/* Code blocks — Tailwind v4 inspired double-bezel frame & clean copy button */
 .expressive-code {
     --ec-brdCol: var(--stellar-code-border);
-    --ec-brdRad: 0.65rem;
+    --ec-brdRad: 0.5rem;
+    --ec-frm-frameBoxShdCssVal: none;
+    --ec-frm-edBg: var(--stellar-code-bg);
+    --ec-frm-trmBg: var(--stellar-code-bg);
 }
 
 .expressive-code .frame {
-    border-radius: 0.65rem;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    background-color: var(--stellar-code-frame-bg) !important;
+    border: 1px solid var(--sl-color-hairline) !important;
+    border-radius: 0.75rem !important;
+    padding: 0.35rem !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2) !important;
 }
 
-.expressive-code pre {
+:root[data-theme="light"] .expressive-code .frame {
+    box-shadow: 0 2px 10px rgba(24, 25, 29, 0.06) !important;
+}
+
+.expressive-code .frame .header {
+    background: transparent !important;
+    border: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 0.25rem 2.5rem 0.45rem 0.65rem !important;
+    min-height: 2rem;
+}
+
+.expressive-code .frame .header::before,
+.expressive-code .frame .header::after,
+.expressive-code .frame.is-terminal .header::before,
+.expressive-code .frame.is-terminal .header::after {
+    display: none !important;
+    content: none !important;
+}
+
+.expressive-code .frame .header .title {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-family: var(--sl-font);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--sl-color-gray-3);
+    text-align: left;
+}
+
+.expressive-code .frame .header .title::after {
+    display: none !important;
+}
+
+.expressive-code .frame pre {
     background-color: var(--stellar-code-bg) !important;
-    border-color: var(--stellar-code-border) !important;
+    border: 1px solid var(--stellar-code-border) !important;
+    border-radius: 0.5rem !important;
+}
+
+.expressive-code .copy {
+    inset-block-start: 0.72rem !important;
+    inset-inline-end: 0.72rem !important;
+}
+
+.expressive-code .frame.has-title .copy,
+.expressive-code .frame.is-terminal .copy {
+    inset-block-start: 0.38rem !important;
+    inset-inline-end: 0.45rem !important;
+}
+
+.expressive-code .copy button {
+    opacity: 0.62 !important;
+    width: 1.9rem !important;
+    height: 1.9rem !important;
+    border-radius: 0.4rem !important;
+    background: transparent !important;
+    color: var(--sl-color-gray-2) !important;
+    transition:
+        opacity 150ms ease,
+        background-color 150ms ease,
+        color 150ms ease !important;
+}
+
+.expressive-code .copy button::before {
+    border-color: transparent !important;
+}
+
+.expressive-code .copy button:hover,
+.expressive-code .copy button:focus-visible {
+    opacity: 1 !important;
+    background-color: var(--stellar-toc-hover-bg) !important;
+    color: var(--sl-color-white) !important;
+}
+
+.expressive-code .copy button:hover::before,
+.expressive-code .copy button:focus-visible::before {
+    border-color: var(--stellar-toc-hover-border) !important;
 }
 
 /* Splash hero polish */
@@ -1244,9 +1331,9 @@ starlight-tabs [role="tablist"] {
 
 starlight-tabs [role="tab"] {
     font-family: var(--sl-font-mono);
-    font-size: 0.8rem;
+    font-size: 0.94rem;
     font-weight: 600;
-    padding: 0.45rem 0.75rem;
+    padding: 0.5rem 0.85rem;
     margin-bottom: -1px;
     border-bottom: 2px solid transparent;
     color: var(--sl-color-gray-3);
