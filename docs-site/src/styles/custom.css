@@ -2174,6 +2174,22 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     border-radius: 0.25rem;
 }
 
+.stellar-cx-member {
+    display: inline-block;
+    font-family: var(--sl-font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    padding-top: 0.1rem;
+}
+
+.stellar-cx-desc {
+    font-size: 0.87rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.5;
+    white-space: normal !important;
+}
+
 .stellar-cx-stack {
     display: flex;
     flex-direction: column;

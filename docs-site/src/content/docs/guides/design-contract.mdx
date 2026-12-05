@@ -1,0 +1,169 @@
+---
+title: Design Contract
+description: Shared conventions, comparators, error policy, and fail-fast iteration across every structure.
+---
+
+import { Aside, CardGrid } from "@astrojs/starlight/components";
+import FeatureCard from "../../../components/FeatureCard.astro";
+
+Every structure in `stellar-ds` follows one unified contract so switching between collections requires zero guesswork for you or your tools.
+
+## Shared Surface
+
+Every collection implements the same core interface:
+
+<div class="stellar-complexity-frame not-content">
+    <div class="stellar-complexity-scroll">
+        <table class="stellar-complexity-table">
+            <thead>
+                <tr>
+                    <th scope="col">Member</th>
+                    <th scope="col">Returns</th>
+                    <th scope="col">Cost</th>
+                    <th scope="col">Behavior</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">size</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">number</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-badge stellar-cx-badge--fast">
+                            O(1)
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">Current element count.</td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">isEmpty</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">boolean</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-badge stellar-cx-badge--fast">
+                            O(1)
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        True when the collection holds zero elements.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">clear()</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">this</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-badge stellar-cx-badge--fast">
+                            O(1)
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Removes all elements, bumps version, and returns the instance for chaining.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">
+                            {"[Symbol.iterator]()"}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">IterableIterator</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-badge stellar-cx-badge--linear">
+                            O(n)
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Native iteration for loops, spread syntax, and destructuring.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">toArray()</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">T[]</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-badge stellar-cx-badge--linear">
+                            O(n)
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Returns a fresh shallow copy in iteration order.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+## Comparators
+
+Ordered structures (heaps and Red-Black trees) accept a [`Comparator<T>`](/api/type-aliases/comparator/) returning a negative number, zero, or a positive number. Static factories such as `min()`, `max()`, and `from()` supply built-in defaults via [`defaultCompare`](/api/functions/defaultcompare/):
+
+```ts title="compare.ts"
+export function defaultCompare<T extends number | string>(a: T, b: T): number {
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+}
+```
+
+<Aside type="tip" title="Why relational comparisons">
+    Using `<` and `>` works safely on both numbers and strings and avoids
+    subtraction edge cases such as `Infinity - Infinity === NaN`.
+</Aside>
+
+## Error Policy
+
+Predictable error handling keeps call sites clean and makes invalid inputs fail loudly at the boundary:
+
+<CardGrid>
+    <FeatureCard title="Empty reads return undefined" accent="sky" icon="contract">
+        Empty pops, peeks, dequeues, and out-of-bounds indexed reads return
+        `undefined` instead of throwing.
+    </FeatureCard>
+    <FeatureCard title="undefined is a valid element" accent="emerald" icon="shield">
+        Every structure tracks occupancy explicitly rather than checking
+        `value !== undefined`, so storing `undefined` never causes false misses.
+    </FeatureCard>
+    <FeatureCard title="Invalid types throw TypeError" accent="violet" icon="code">
+        Passing a non-function comparator to a heap or a non-`ListNode` handle
+        to `DoublyLinkedList` throws an actionable `TypeError`.
+    </FeatureCard>
+    <FeatureCard title="Invalid state throws RangeError" accent="amber" icon="bolt">
+        Negative or non-integer capacities and detached or foreign `ListNode`
+        handles fail immediately with a `RangeError`.
+    </FeatureCard>
+</CardGrid>
+
+## Fail-Fast Iteration
+
+Mutating a collection while iterating over it is a common source of silent bugs. Every structure increments a private `#version` counter on each structural change. Active iterators snapshot `#version` on creation and throw an `Error` on the next step if the collection changes mid-loop:
+
+```ts title="fail-fast.ts"
+import { Deque } from "stellar-ds/deque";
+
+const deque = Deque.from([1, 2, 3]);
+for (const value of deque) {
+    // Next iteration step throws Error("Deque was modified during iteration")
+    deque.pushBack(4);
+}
+```
+
+<Aside type="note" title="Mutating while iterating">
+    If you need to add or remove items while walking a collection, iterate over
+    a snapshot with `for (const item of deque.toArray())`.
+</Aside>
