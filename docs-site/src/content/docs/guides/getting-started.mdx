@@ -5,6 +5,7 @@ description: Install stellar-ds and import individual data structures via subpat
 
 import { Aside, CardGrid, TabItem, Tabs } from "@astrojs/starlight/components";
 import CatalogCard from "../../../components/CatalogCard.astro";
+import CookbookRecipe from "../../../components/CookbookRecipe.astro";
 
 Get up and running with `stellar-ds` in under a minute. Every structure ships as a standalone, zero-dependency pure-ESM subpath with full TypeScript types.
 
@@ -17,7 +18,7 @@ Get up and running with `stellar-ds` in under a minute. Every structure ships as
 <span class="stellar-step-badge">01</span>
 <div class="stellar-step-body">
 
-### Install `stellar-ds`
+### Install stellar-ds
 
 Add the package using your preferred package manager. Your selection stays synced across the docs.
 
@@ -90,9 +91,9 @@ import { Deque, Queue, Stack } from "stellar-ds";
 <span class="stellar-step-badge">03</span>
 <div class="stellar-step-body">
 
-### Start building with O(1) / O(log n) guarantees
+### Run your first priority queue
 
-Every collection shares a consistent surface (`size`, `isEmpty`, `clear()`, and native iteration) with fail-fast concurrent-modification checks.
+Every collection shares a consistent surface (`size`, `isEmpty`, `clear()`, and native iteration) with O(1) or O(log n) guarantees and fail-fast concurrent-modification checks.
 
 </div>
 </div>
@@ -106,17 +107,18 @@ interface Job {
     priority: number;
 }
 
-const queue = BinaryHeap.min<Job>(
-    (a, b) => (a.priority < b.priority ? -1 : a.priority > b.priority ? 1 : 0),
-    [
-        { id: "email", priority: 3 },
-        { id: "billing", priority: 1 },
-        { id: "analytics", priority: 2 },
-    ]
-);
+const byPriority = (a: Job, b: Job) =>
+    a.priority - b.priority;
 
+const queue = BinaryHeap.min<Job>(byPriority, [
+    { id: "email", priority: 3 },
+    { id: "billing", priority: 1 },
+    { id: "analytics", priority: 2 },
+]);
+
+// Prints: "billing", "analytics", "email"
 for (const job of queue.drain()) {
-    console.log(job.id); // "billing", "analytics", "email"
+    console.log(job.id);
 }
 ```
 
@@ -132,7 +134,22 @@ for (const job of queue.drain()) {
 
 ## More Quick Examples
 
-### O(1) FIFO Queue with `Queue`
+<CookbookRecipe
+    accent="sky"
+    subpaths={["stellar-ds/queue"]}
+    apiLinks={[{ label: "API Reference", href: "/api/classes/queue/" }]}
+    useCases={["BFS traversal", "Job buffers", "FIFO pipelines"]}
+>
+    <Fragment slot="heading">
+
+### Queue&lt;T&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Process items in strict FIFO order in amortized O(1) time without the O(n) shift cost of `Array.shift()`.
+
+    </Fragment>
 
 ```ts title="bfs-queue.ts"
 import { Queue } from "stellar-ds/queue";
@@ -144,7 +161,26 @@ while (!bfsQueue.isEmpty) {
 }
 ```
 
-### O(1) Node Reordering with `DoublyLinkedList`
+</CookbookRecipe>
+
+<CookbookRecipe
+    accent="sky"
+    subpaths={["stellar-ds/linked-list"]}
+    apiLinks={[
+        { label: "API Reference", href: "/api/classes/doublylinkedlist/" },
+    ]}
+    useCases={["Playlists", "Editor buffers", "O(1) node reordering"]}
+>
+    <Fragment slot="heading">
+
+### DoublyLinkedList&lt;T&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Move or remove elements anywhere in the list in O(1) time using owner-tracked `ListNode<T>` handles.
+
+    </Fragment>
 
 ```ts title="playlist.ts"
 import { DoublyLinkedList } from "stellar-ds/linked-list";
@@ -159,6 +195,8 @@ console.log(list.toArray()); // ["c", "a", "b"]
 list.remove(a); // "a"
 ```
 
+</CookbookRecipe>
+
 ## Next Steps
 
 <CardGrid>
@@ -171,7 +209,7 @@ list.remove(a); // "a"
     />
     <CatalogCard
         title="Structures Cookbook"
-        description="Concise TL;DRs and real-world TypeScript recipes for all 18 structures."
+        description="Short summaries and runnable TypeScript recipes for all 18 structures."
         href="/guides/structures-cookbook/"
         badge="Recipes"
         accent="emerald"

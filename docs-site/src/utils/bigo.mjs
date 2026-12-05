@@ -61,7 +61,9 @@ export function splitBigO(text) {
 export function highlightBigOHtml(html) {
     if (!html.includes("O(")) return html;
 
-    const parts = html.split(/(<(?:[^>"']|"[^"]*"|'[^']*')*>)/g);
+    const parts = html.split(
+        /(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->|<(?:[^>"']|"[^"]*"|'[^']*')*>)/gi
+    );
     /** @type {string[]} */
     const skipStack = [];
 
@@ -70,6 +72,12 @@ export function highlightBigOHtml(html) {
         if (!part) continue;
 
         if (part.startsWith("<")) {
+            if (
+                part.startsWith("<!--") ||
+                /^<(?:script|style)\b/i.test(part)
+            ) {
+                continue;
+            }
             if (part.startsWith("</")) {
                 const closeMatch = /^<\/([a-zA-Z0-9-]+)/.exec(part);
                 if (
