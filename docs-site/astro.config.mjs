@@ -23,6 +23,7 @@ export default defineConfig({
             ],
             customCss: ["./src/styles/custom.css"],
             components: {
+                Footer: "./src/components/Footer.astro",
                 Hero: "./src/components/Hero.astro",
                 MarkdownContent: "./src/components/MarkdownContent.astro",
                 PageTitle: "./src/components/PageTitle.astro",

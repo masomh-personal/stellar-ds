@@ -1,0 +1,267 @@
+---
+import BrandWordmark from "./BrandWordmark.astro";
+
+const year = new Date().getFullYear();
+
+const externalArrow = true;
+---
+
+<footer class="stellar-footer not-content">
+    <div class="stellar-footer-grid">
+        <div class="stellar-footer-brand">
+            <a
+                href="/"
+                class="stellar-footer-brand-link"
+                aria-label="stellar-ds Home"
+            >
+                <BrandWordmark size="header" />
+            </a>
+            <p class="stellar-footer-tagline">
+                Zero-dependency, pure-ESM TypeScript data structures with
+                predictable performance.
+            </p>
+            <div class="stellar-footer-badges">
+                <span class="stellar-footer-pill">MIT License</span>
+                <span class="stellar-footer-pill">0 Runtime Deps</span>
+            </div>
+        </div>
+
+        <nav class="stellar-footer-col" aria-label="Documentation">
+            <h2 class="stellar-footer-heading">Docs</h2>
+            <ul class="stellar-footer-list">
+                <li><a href="/guides/getting-started/">Getting Started</a></li>
+                <li>
+                    <a href="/guides/choosing-a-structure/"
+                        >Choosing a Structure</a
+                    >
+                </li>
+                <li>
+                    <a href="/guides/structures-cookbook/"
+                        >Structures Cookbook</a
+                    >
+                </li>
+                <li><a href="/guides/design-contract/">Design Contract</a></li>
+                <li><a href="/guides/benchmarks/">Benchmarks</a></li>
+            </ul>
+        </nav>
+
+        <nav class="stellar-footer-col" aria-label="Project">
+            <h2 class="stellar-footer-heading">Project</h2>
+            <ul class="stellar-footer-list">
+                <li><a href="/api/classes/binaryheap/">API Reference</a></li>
+                <li>
+                    <a
+                        href="https://github.com/masomh-personal/stellar-ds"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span>GitHub</span>
+                        <svg
+                            class="stellar-footer-ext"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="https://www.npmjs.com/package/stellar-ds"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span>npm Package</span>
+                        <svg
+                            class="stellar-footer-ext"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="https://github.com/masomh-personal/stellar-ds/releases"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span>Releases</span>
+                        <svg
+                            class="stellar-footer-ext"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <nav class="stellar-footer-col" aria-label="Author">
+            <h2 class="stellar-footer-heading">Author</h2>
+            <ul class="stellar-footer-list">
+                <li>
+                    <a
+                        href="https://hamadeh.dev"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="stellar-footer-primary-link"
+                    >
+                        <span>hamadeh.dev</span>
+                        <svg
+                            class="stellar-footer-ext"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="https://hamadeh.dev/blog"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span>Engineering Blog</span>
+                        <svg
+                            class="stellar-footer-ext"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="https://hamadeh.dev/practice"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span>Coding Practice</span>
+                        <svg
+                            class="stellar-footer-ext"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="https://github.com/masomh-personal"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span>GitHub Profile</span>
+                        <svg
+                            class="stellar-footer-ext"
+                            width="11"
+                            height="11"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"></path>
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="stellar-footer-bottom">
+        <span class="stellar-footer-copy">
+            &copy; {year} stellar-ds &middot; Released under the MIT License.
+        </span>
+        <a
+            href="https://hamadeh.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="stellar-footer-author-chip"
+        >
+            <span class="stellar-footer-built-by">Built by</span>
+            <span class="stellar-footer-author-name"
+                >hamadeh<span class="stellar-footer-author-tld">.dev</span></span
+            >
+            {
+                externalArrow && (
+                    <svg
+                        class="stellar-footer-ext"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                )
+            }
+        </a>
+    </div>
+</footer>
