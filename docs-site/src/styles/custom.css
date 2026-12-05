@@ -1,4 +1,4 @@
-@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/space-grotesk";
 
 @font-face {
     font-family: "Baloo 2";
@@ -114,7 +114,7 @@ html {
         "Hasklig", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
         monospace;
     --font-heading:
-        "Baloo 2 Digits", "Noto Sans Variable", ui-sans-serif, system-ui,
+        "Baloo 2 Digits", "Space Grotesk Variable", ui-sans-serif, system-ui,
         sans-serif;
     --font-brand: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
 
@@ -504,9 +504,9 @@ main h1#_top:not(.stellar-hero-title) {
     position: relative;
     border-radius: 0.5rem;
     padding: 0.65rem 1.25rem;
-    font-family: var(--font-heading);
-    font-size: 0.85rem;
-    font-weight: 800;
+    font-family: var(--font-brand);
+    font-size: 0.88rem;
+    font-weight: 700;
     letter-spacing: 0.055em;
     text-transform: uppercase;
     line-height: 1.2;
@@ -828,7 +828,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-family: var(--font-heading);
+    font-family: var(--font-brand);
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.01em;
@@ -1284,9 +1284,9 @@ body {
     border: 1px solid rgba(142, 202, 230, 0.45);
     background-color: #2e6a8e;
     color: #ffffff;
-    font-family: var(--font-heading);
-    font-size: 0.74rem;
-    font-weight: 800;
+    font-family: var(--font-brand);
+    font-size: 0.78rem;
+    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     text-decoration: none;
@@ -1478,12 +1478,20 @@ html {
 
 /* Left sidebar tree — SolidJS Docs inspired single rail + active dot */
 .sidebar-content ul.top-level > li + li {
-    margin-top: 1.2rem;
+    margin-top: 0.4rem;
+}
+
+.sidebar-content ul.top-level > li:has(> details[open]) + li {
+    margin-top: 0.75rem;
 }
 
 .sidebar-content ul.top-level > li > details > summary {
-    padding-block: 0.25rem;
-    margin-bottom: 0.35rem;
+    padding-block: 0.26rem;
+    margin-bottom: 0;
+}
+
+.sidebar-content ul.top-level > li > details[open] > summary {
+    margin-bottom: 0.2rem;
 }
 
 .sidebar-content ul.top-level > li > details > summary .large {
@@ -1506,12 +1514,14 @@ html {
     color: var(--stellar-brand-accent);
 }
 
-/* Remove Starlight's default nested ul borders and li padding so orb centers cleanly on rail */
+/* Remove Starlight's default nested ul borders and li spacing so orb centers cleanly on rail */
 .sidebar-content ul ul,
 .sidebar-content ul ul li {
     border-inline-start: 0 !important;
     margin-inline-start: 0 !important;
     padding-inline-start: 0 !important;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
 }
 
 /* Constellation Node-on-Rail left sidebar tree */
@@ -1538,12 +1548,18 @@ html {
 
 .sidebar-content details details > summary {
     padding-inline-start: 0.25rem;
+    padding-block: 0.2rem;
+    margin-bottom: 0;
     transition: color 150ms ease;
+}
+
+.sidebar-content details details[open] > summary {
+    margin-bottom: 0.1rem;
 }
 
 .sidebar-content details details > summary .large {
     font-family: var(--font-heading);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 650;
     letter-spacing: 0;
     text-transform: none;
@@ -1556,9 +1572,11 @@ html {
     align-items: center;
     border: 0;
     border-radius: 0.4rem;
-    padding-inline: 0.65rem;
-    padding-block: 0.34rem;
+    padding-inline: 0.6rem;
+    padding-block: 0.22rem;
+    margin-block: 1px;
     font-size: 0.85rem;
+    line-height: 1.32;
     font-weight: 450;
     color: var(--sl-color-gray-3);
     transition:
