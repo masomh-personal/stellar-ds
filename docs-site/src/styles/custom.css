@@ -2377,6 +2377,7 @@ starlight-tabs [role="tab"][aria-selected="true"] {
 
 .stellar-recipe-heading h3 {
     margin: 0 !important;
+    padding: 0 !important;
     font-family: var(--sl-font-mono);
     font-size: 1.08rem;
     font-weight: 700;
