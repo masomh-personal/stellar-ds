@@ -16,7 +16,7 @@ export default defineConfig({
                     attrs: {
                         rel: "icon",
                         type: "image/svg+xml",
-                        href: "/favicon.svg?v=3",
+                        href: "/favicon.svg?v=4",
                     },
                 },
             ],

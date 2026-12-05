@@ -1,33 +1,18 @@
 <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <linearGradient
-            id="stellar-fav-grad"
-            x1="2"
-            y1="2"
-            x2="34"
-            y2="34"
-            gradientUnits="userSpaceOnUse"
-        >
-            <stop stop-color="#8ecae6" />
-            <stop offset="1" stop-color="#95d5b2" />
-        </linearGradient>
-    </defs>
     <path
         d="M2 9.5C2 5.36 5.36 2 9.5 2H16.2V7.8C16.2 12.44 12.44 16.2 7.8 16.2H2V9.5Z"
-        fill="url(#stellar-fav-grad)"
+        fill="#8ecae6"
     />
     <path
         d="M19.8 2H26.5C30.64 2 34 5.36 34 9.5V16.2H28.2C23.56 16.2 19.8 12.44 19.8 7.8V2Z"
-        fill="url(#stellar-fav-grad)"
-        opacity="0.62"
+        fill="#95d5b2"
     />
     <path
         d="M2 19.8H7.8C12.44 19.8 16.2 23.56 16.2 28.2V34H9.5C5.36 34 2 30.64 2 26.5V19.8Z"
-        fill="url(#stellar-fav-grad)"
-        opacity="0.62"
+        fill="#c4b5fd"
     />
     <path
         d="M28.2 19.8H34V26.5C34 30.64 30.64 34 26.5 34H19.8V28.2C19.8 23.56 23.56 19.8 28.2 19.8Z"
-        fill="url(#stellar-fav-grad)"
+        fill="#f2c57c"
     />
 </svg>
