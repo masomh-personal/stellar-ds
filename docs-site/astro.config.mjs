@@ -1,13 +1,9 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
-import rehypeBigO from "./src/plugins/rehype-bigo.mjs";
 
 export default defineConfig({
     site: "https://stellar-ds.hamadeh.dev",
-    markdown: {
-        rehypePlugins: [rehypeBigO],
-    },
     integrations: [
         starlight({
             title: "stellar-ds",
@@ -27,6 +23,7 @@ export default defineConfig({
             customCss: ["./src/styles/custom.css"],
             components: {
                 Hero: "./src/components/Hero.astro",
+                MarkdownContent: "./src/components/MarkdownContent.astro",
                 PageTitle: "./src/components/PageTitle.astro",
                 SiteTitle: "./src/components/SiteTitle.astro",
                 TableOfContents: "./src/components/TableOfContents.astro",

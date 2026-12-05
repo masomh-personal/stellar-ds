@@ -1,0 +1,9 @@
+---
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import { highlightBigOHtml } from "../utils/bigo.mjs";
+
+const html = await Astro.slots.render("default");
+const enhanced = highlightBigOHtml(html);
+---
+
+<Default><Fragment set:html={enhanced} /></Default>
