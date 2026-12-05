@@ -1,0 +1,50 @@
+---
+interface Props {
+    title: string;
+    description: string;
+    href: string;
+    subpath?: string;
+    badge?: string;
+    accent?: "sky" | "emerald" | "amber";
+}
+
+const {
+    title,
+    description,
+    href,
+    subpath,
+    badge,
+    accent = "sky",
+} = Astro.props;
+---
+
+<a href={href} class:list={["stellar-catalog-card", `stellar-accent--${accent}`]}>
+    <div class="stellar-catalog-top">
+        <span class="stellar-catalog-title">{title}</span>
+        <svg
+            class="stellar-catalog-arrow"
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+        >
+            <path
+                d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+        </svg>
+    </div>
+    <p class="stellar-catalog-desc">{description}</p>
+    {
+        (subpath || badge) && (
+            <div class="stellar-catalog-meta">
+                {subpath && <span class="stellar-catalog-subpath">{subpath}</span>}
+                {badge && <span class="stellar-catalog-badge">{badge}</span>}
+            </div>
+        )
+    }
+</a>

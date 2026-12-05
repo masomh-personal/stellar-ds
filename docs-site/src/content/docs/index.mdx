@@ -18,14 +18,10 @@ hero:
           variant: minimal
 ---
 
-import {
-    Card,
-    CardGrid,
-    LinkCard,
-    TabItem,
-    Tabs,
-} from "@astrojs/starlight/components";
+import { CardGrid, TabItem, Tabs } from "@astrojs/starlight/components";
 import BrandWordmark from "../../components/BrandWordmark.astro";
+import CatalogCard from "../../components/CatalogCard.astro";
+import FeatureCard from "../../components/FeatureCard.astro";
 
 <div class="stellar-metrics">
     <a href="#complete-catalog" class="stellar-metric stellar-metric--sky">
@@ -145,26 +141,30 @@ dijkstra(net, "edge").get("db")?.distance; // 12
 </h2>
 
 <CardGrid>
-    <Card title="Consistent Contract" icon="approve-check">
+    <FeatureCard title="Consistent Contract" icon="contract" accent="sky">
         Every structure shares `size`, `isEmpty`, `clear()`, and native
         iteration with fail-fast concurrent-modification checks and actionable
         `TypeError` / `RangeError` messages.
-    </Card>
-    <Card title="Production-Critical Testing" icon="setting">
+    </FeatureCard>
+    <FeatureCard
+        title="Production-Critical Testing"
+        icon="shield"
+        accent="emerald"
+    >
         Verified with 177 tests and 91,000+ assertions across differential
         model-based stress tests, adversarial inputs, Node LTS ESM smoke checks,
         and package validation.
-    </Card>
-    <Card title="TypeScript 7 Native" icon="document">
+    </FeatureCard>
+    <FeatureCard title="TypeScript 7 Native" icon="code" accent="sky">
         Built with strict typing, isolated declarations, erasable syntax, and
         verbatim module imports for instant IDE tooltips and zero-drift API
         docs.
-    </Card>
-    <Card title="Measured Benchmarks" icon="rocket">
+    </FeatureCard>
+    <FeatureCard title="Measured Benchmarks" icon="bolt" accent="amber">
         Committed benchmarks run on both Node.js (V8) and Bun (JavaScriptCore),
         backed by per-subpath gzipped size budgets in CI. See{" "}
         [Benchmarks](/guides/benchmarks/).
-    </Card>
+    </FeatureCard>
 </CardGrid>
 
 ## Complete Catalog
@@ -172,114 +172,171 @@ dijkstra(net, "edge").get("db")?.distance; // 12
 ### Linear & Bounded Collections
 
 <CardGrid>
-    <LinkCard
+    <CatalogCard
         title="Stack<T>"
-        description="stellar-ds/stack — LIFO collection over a native array with O(1) push/pop and fail-fast LIFO iteration."
+        subpath="stellar-ds/stack"
+        badge="O(1) push/pop"
+        description="LIFO collection over a native array with O(1) push/pop and fail-fast LIFO iteration."
         href="/api/classes/stack/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="Queue<T>"
-        description="stellar-ds/queue — Strict FIFO queue composed over Deque<T> to eliminate Array.shift()'s O(n) cost."
+        subpath="stellar-ds/queue"
+        badge="O(1) FIFO"
+        description="Strict FIFO queue composed over Deque<T> to eliminate Array.shift()'s O(n) cost."
         href="/api/classes/queue/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="Deque<T>"
-        description="stellar-ds/deque — Power-of-2 circular ring buffer with bitmask indexing, O(1) at(), and hysteresis shrinking."
+        subpath="stellar-ds/deque"
+        badge="O(1) both ends"
+        description="Power-of-2 circular ring buffer with bitmask indexing, O(1) at(), and hysteresis shrinking."
         href="/api/classes/deque/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="RingBuffer<T>"
-        description="stellar-ds/ring-buffer — Fixed-capacity circular buffer that overwrites oldest items in O(1) with zero resizing."
+        subpath="stellar-ds/ring-buffer"
+        badge="O(1) fixed cap"
+        description="Fixed-capacity circular buffer that overwrites oldest items in O(1) with zero resizing."
         href="/api/classes/ringbuffer/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="DoublyLinkedList<T>"
-        description="stellar-ds/linked-list — Owner-tracked ListNode<T> handles enabling O(1) splice, remove, and moveToFront/Back."
+        subpath="stellar-ds/linked-list"
+        badge="O(1) handles"
+        description="Owner-tracked ListNode<T> handles enabling O(1) splice, remove, and moveToFront/Back."
         href="/api/classes/doublylinkedlist/"
+        accent="sky"
     />
 </CardGrid>
 
 ### Bounded Caches
 
 <CardGrid>
-    <LinkCard
+    <CatalogCard
         title="LRUCache<K, V>"
-        description="stellar-ds/lru-cache — Single Map-backed O(1) Least-Recently-Used cache with peek(), evict(), and fail-fast iteration."
+        subpath="stellar-ds/lru-cache"
+        badge="O(1) LRU"
+        description="Single Map-backed O(1) Least-Recently-Used cache with peek(), evict(), and fail-fast iteration."
         href="/api/classes/lrucache/"
+        accent="emerald"
     />
-    <LinkCard
+    <CatalogCard
         title="LFUCache<K, V>"
-        description="stellar-ds/lfu-cache — O(1) Least-Frequently-Used cache with LRU tie-breaking over DoublyLinkedList frequency buckets."
+        subpath="stellar-ds/lfu-cache"
+        badge="O(1) LFU"
+        description="O(1) Least-Frequently-Used cache with LRU tie-breaking over DoublyLinkedList frequency buckets."
         href="/api/classes/lfucache/"
+        accent="emerald"
     />
 </CardGrid>
 
 ### Heaps, Trees, Tries & Graphs
 
 <CardGrid>
-    <LinkCard
+    <CatalogCard
         title="BinaryHeap<T>"
-        description="stellar-ds/heap — Min/max priority queue with Floyd O(n) heapify, atomic replace(), toSortedArray(), and drain()."
+        subpath="stellar-ds/heap"
+        badge="O(log n)"
+        description="Min/max priority queue with Floyd O(n) heapify, atomic replace(), toSortedArray(), and drain()."
         href="/api/classes/binaryheap/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="IndexedBinaryHeap<K, V>"
-        description="stellar-ds/indexed-heap — Indexed priority queue supporting O(log n) in-place reprioritization and arbitrary delete()."
+        subpath="stellar-ds/indexed-heap"
+        badge="O(log n) update"
+        description="Indexed priority queue supporting O(log n) in-place reprioritization and arbitrary delete()."
         href="/api/classes/indexedbinaryheap/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="TreeMap<K, V>"
-        description="stellar-ds/tree-map — Self-balancing Red-Black tree with O(log n) floor/ceil/min/max and O(log n + k) range()."
+        subpath="stellar-ds/tree-map"
+        badge="Red-Black"
+        description="Self-balancing Red-Black tree with O(log n) floor/ceil/min/max and O(log n + k) range()."
         href="/api/classes/treemap/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="TreeSet<T>"
-        description="stellar-ds/tree-set — Sorted unique-value set composed over TreeMap with O(log n) bounds and range queries."
+        subpath="stellar-ds/tree-set"
+        badge="O(log n) bounds"
+        description="Sorted unique-value set composed over TreeMap with O(log n) bounds and range queries."
         href="/api/classes/treeset/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="TrieMap<V>"
-        description="stellar-ds/trie — Prefix tree with O(m) lookup, automatic branch pruning, prefixKeys(), and longestPrefixOf()."
+        subpath="stellar-ds/trie"
+        badge="O(m) prefix"
+        description="Prefix tree with O(m) lookup, automatic branch pruning, prefixKeys(), and longestPrefixOf()."
         href="/api/classes/triemap/"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="Graph<V, E>"
-        description="stellar-ds/graph — Directed/undirected weighted graph plus standalone bfs, dfs, topologicalSort, and dijkstra."
+        subpath="stellar-ds/graph"
+        badge="BFS / Dijkstra"
+        description="Directed/undirected weighted graph plus standalone bfs, dfs, topologicalSort, and dijkstra."
         href="/api/classes/graph/"
+        accent="sky"
     />
 </CardGrid>
 
 ### Sets, Connectivity & Range Aggregates
 
 <CardGrid>
-    <LinkCard
+    <CatalogCard
         title="DisjointSet<T>"
-        description="stellar-ds/disjoint-set — Union-Find with iterative path compression, union by size, componentCount, and components()."
+        subpath="stellar-ds/disjoint-set"
+        badge="O(α(n))"
+        description="Union-Find with iterative path compression, union by size, componentCount, and components()."
         href="/api/classes/disjointset/"
+        accent="amber"
     />
-    <LinkCard
+    <CatalogCard
         title="BitSet"
-        description="stellar-ds/bit-set — Compact Uint32Array bit set (~32x smaller than Set<number>) with word-level set algebra."
+        subpath="stellar-ds/bit-set"
+        badge="Uint32Array"
+        description="Compact Uint32Array bit set (~32x smaller than Set<number>) with word-level set algebra."
         href="/api/classes/bitset/"
+        accent="amber"
     />
-    <LinkCard
+    <CatalogCard
         title="BloomFilter"
-        description="stellar-ds/bloom-filter — Probabilistic membership filter over BitSet with BloomFilter.optimal(n, fpr) sizing."
+        subpath="stellar-ds/bloom-filter"
+        badge="O(k) lookup"
+        description="Probabilistic membership filter over BitSet with BloomFilter.optimal(n, fpr) sizing."
         href="/api/classes/bloomfilter/"
+        accent="amber"
     />
-    <LinkCard
+    <CatalogCard
         title="FenwickTree"
-        description="stellar-ds/fenwick-tree — Binary Indexed Tree with O(n) build and O(log n) point updates, prefixSum(), and rangeSum()."
+        subpath="stellar-ds/fenwick-tree"
+        badge="O(log n) sum"
+        description="Binary Indexed Tree with O(n) build and O(log n) point updates, prefixSum(), and rangeSum()."
         href="/api/classes/fenwicktree/"
+        accent="amber"
     />
-    <LinkCard
+    <CatalogCard
         title="SegmentTree<T>"
-        description="stellar-ds/segment-tree — Iterative monoid segment tree for O(log n) sum, min, max, or custom range aggregates."
+        subpath="stellar-ds/segment-tree"
+        badge="O(log n) monoid"
+        description="Iterative monoid segment tree for O(log n) sum, min, max, or custom range aggregates."
         href="/api/classes/segmenttree/"
+        accent="amber"
     />
-    <LinkCard
+    <CatalogCard
         title="Comparators"
-        description="stellar-ds/compare — Relational defaultCompare (number | string) and reverseCompare without a - b pitfalls."
+        subpath="stellar-ds/compare"
+        badge="O(1)"
+        description="Relational defaultCompare (number | string) and reverseCompare without a - b pitfalls."
         href="/api/functions/defaultcompare/"
+        accent="amber"
     />
 </CardGrid>

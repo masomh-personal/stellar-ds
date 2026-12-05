@@ -3,13 +3,8 @@ title: Getting Started
 description: Install stellar-ds and import individual data structures via subpath exports.
 ---
 
-import {
-    Aside,
-    CardGrid,
-    LinkCard,
-    TabItem,
-    Tabs,
-} from "@astrojs/starlight/components";
+import { Aside, CardGrid, TabItem, Tabs } from "@astrojs/starlight/components";
+import CatalogCard from "../../../components/CatalogCard.astro";
 
 Get up and running with `stellar-ds` in under a minute. Every structure ships as a standalone, zero-dependency pure-ESM subpath with full TypeScript types.
 
@@ -167,24 +162,32 @@ list.remove(a); // "a"
 ## Next Steps
 
 <CardGrid>
-    <LinkCard
+    <CatalogCard
         title="Choosing a Structure"
         description="Compare time complexities and pick the right structure for your workload."
         href="/guides/choosing-a-structure/"
+        badge="Guide"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="Structures Cookbook"
         description="Concise TL;DRs and real-world TypeScript recipes for all 18 structures."
         href="/guides/structures-cookbook/"
+        badge="Recipes"
+        accent="emerald"
     />
-    <LinkCard
+    <CatalogCard
         title="Design Contract"
         description="Learn the shared API surface, comparator rules, error policy, and fail-fast iteration."
         href="/guides/design-contract/"
+        badge="Contract"
+        accent="sky"
     />
-    <LinkCard
+    <CatalogCard
         title="Benchmarks"
         description="See reproducible Node.js (V8) and Bun (JSC) benchmarks vs. naive baselines."
         href="/guides/benchmarks/"
+        badge="V8 / JSC"
+        accent="amber"
     />
 </CardGrid>
