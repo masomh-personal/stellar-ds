@@ -5,7 +5,7 @@ description: Reproducible benchmarks comparing stellar-ds structures against nai
 
 Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.14.0 (V8)** and **Bun v1.4.5 (JSC)** (best of 5 local runs).
 
-```bash
+```bash title="Terminal"
 bun run build
 bun run bench
 node benchmarks/queue-vs-array.mjs

@@ -1,9 +1,9 @@
 ---
 title: Structures Cookbook
-description: Concise TL;DRs, when-to-use guidance, and real-world TypeScript examples for every structure in stellar-ds.
+description: Short summaries, when-to-use guidance, and runnable TypeScript examples for every structure in stellar-ds.
 ---
 
-A practical quick-reference for every structure in `stellar-ds`: what it is, when to reach for it, and a real-world production pattern.
+A practical quick-reference for every structure in `stellar-ds`. Each entry gives a plain-English summary, common production use cases, and a runnable TypeScript snippet.
 
 ## Linear & Bounded Collections
 
@@ -11,10 +11,10 @@ A practical quick-reference for every structure in `stellar-ds`: what it is, whe
 
 Subpath: `stellar-ds/stack` · [API Reference](/api/classes/stack/)
 
-**TL;DR:** Last-In, First-Out (LIFO) collection with an explicit, minimal surface over a native array.
-**Use for:** Undo/redo history, parser call frames, iterative DFS, bracket/tag matching.
+**Summary:** Last-In, First-Out (LIFO) collection with a minimal, explicit surface over a native array.
+**Use for:** Undo/redo history, parser call frames, iterative DFS, and bracket or tag matching.
 
-```ts
+```ts title="undo-stack.ts"
 import { Stack } from "stellar-ds/stack";
 
 const undoStack = new Stack<string>();
@@ -26,10 +26,10 @@ const lastAction = undoStack.pop(); // "bold selection"
 
 Subpath: `stellar-ds/queue` · [API Reference](/api/classes/queue/)
 
-**TL;DR:** Strict First-In, First-Out (FIFO) queue composed over `Deque<T>` to avoid `Array.shift()`'s O(n) copy cost.
-**Use for:** BFS traversal, background job buffers, rate-limited worker pipelines.
+**Summary:** Strict First-In, First-Out (FIFO) queue built over `Deque<T>` to avoid the O(n) copy cost of `Array.shift()`.
+**Use for:** BFS traversal, background job buffers, and rate-limited worker pipelines.
 
-```ts
+```ts title="job-queue.ts"
 import { Queue } from "stellar-ds/queue";
 
 const jobs = Queue.from(["send-email", "resize-avatar"]);
@@ -41,10 +41,10 @@ const nextJob = jobs.dequeue(); // "send-email"
 
 Subpath: `stellar-ds/deque` · [API Reference](/api/classes/deque/)
 
-**TL;DR:** Double-ended queue backed by a power-of-2 circular ring buffer (`index & (capacity - 1)`) with O(1) push/pop at both ends and O(1) `at(index)`.
-**Use for:** Monotonic sliding-window maximums, work-stealing queues, bidirectional buffers.
+**Summary:** Double-ended queue backed by a power-of-2 circular ring buffer with O(1) push/pop at both ends and O(1) indexed reads via `at(index)`.
+**Use for:** Monotonic sliding-window maximums, work-stealing queues, and bidirectional buffers.
 
-```ts
+```ts title="sliding-window.ts"
 import { Deque } from "stellar-ds/deque";
 
 const window = new Deque<number>();
@@ -57,10 +57,10 @@ window.popFront(); // 5
 
 Subpath: `stellar-ds/ring-buffer` · [API Reference](/api/classes/ringbuffer/)
 
-**TL;DR:** Fixed-capacity circular buffer that overwrites the oldest item when full with zero post-construction resizing.
-**Use for:** Rolling telemetry/latency samples, last-N log tails, bounded audit trails.
+**Summary:** Fixed-capacity circular buffer that overwrites the oldest item when full with zero resizing after construction.
+**Use for:** Rolling latency samples, last-N log tails, and bounded audit trails.
 
-```ts
+```ts title="latency-buffer.ts"
 import { RingBuffer } from "stellar-ds/ring-buffer";
 
 // Keep the latest 3 latency samples in O(1) with zero GC churn
@@ -73,10 +73,10 @@ recentLatencyMs.toArray(); // [19, 11, 22]
 
 Subpath: `stellar-ds/linked-list` · [API Reference](/api/classes/doublylinkedlist/)
 
-**TL;DR:** Doubly linked list with owner-tracked `ListNode<T>` handles for O(1) middle insertion, removal, and reordering.
-**Use for:** Custom caches (powers `LFUCache`), playlists, editor line buffers, LRU/MRU queues.
+**Summary:** Doubly linked list with owner-tracked `ListNode<T>` handles for O(1) middle insertion, removal, and reordering.
+**Use for:** Custom caches (powers `LFUCache`), playlists, editor line buffers, and LRU/MRU queues.
 
-```ts
+```ts title="playlist.ts"
 import { DoublyLinkedList } from "stellar-ds/linked-list";
 
 const playlist = new DoublyLinkedList<string>();
@@ -92,10 +92,10 @@ playlist.remove(first); // "Track 1"
 
 Subpath: `stellar-ds/lru-cache` · [API Reference](/api/classes/lrucache/)
 
-**TL;DR:** O(1) Least-Recently-Used cache backed by a single native `Map<K, V>` with zero extra node allocations.
-**Use for:** API/DB response memoization, compiled template/regex caches, bounded in-memory caches.
+**Summary:** O(1) Least-Recently-Used cache backed by a single native `Map<K, V>` with zero extra node allocations.
+**Use for:** API and database response memoization, compiled regex or template caches, and bounded in-memory caches.
 
-```ts
+```ts title="user-cache.ts"
 import { LRUCache } from "stellar-ds/lru-cache";
 
 const userCache = new LRUCache<string, { name: string }>(500);
@@ -108,10 +108,10 @@ userCache.peek("u:2"); // Reads without changing recency
 
 Subpath: `stellar-ds/lfu-cache` · [API Reference](/api/classes/lfucache/)
 
-**TL;DR:** O(1) Least-Frequently-Used cache (with LRU tie-breaking) composed over `DoublyLinkedList` frequency buckets.
-**Use for:** Hot-key caches and CDN/API tiers where one-off scan bursts should not evict frequently accessed items.
+**Summary:** O(1) Least-Frequently-Used cache (with LRU tie-breaking) built over `DoublyLinkedList` frequency buckets.
+**Use for:** Hot-key caches and CDN or API tiers where one-off scan bursts should not evict frequently accessed items.
 
-```ts
+```ts title="hot-keys.ts"
 import { LFUCache } from "stellar-ds/lfu-cache";
 
 const hotKeys = new LFUCache<string, string>(2);
@@ -126,10 +126,10 @@ hotKeys.set("one-off", "y"); // Evicts "temp" (freq 1), keeps "config" (freq 2)
 
 Subpath: `stellar-ds/heap` · [API Reference](/api/classes/binaryheap/)
 
-**TL;DR:** Min-heap or max-heap with O(n) Floyd bottom-up heapify, O(log n) `push`/`pop`/`replace`, and priority-ordered `drain()`.
-**Use for:** Top-K selection, event/timer queues, K-way merge, priority scheduling.
+**Summary:** Min-heap or max-heap with O(n) Floyd bottom-up heapify, O(log n) push, pop, and atomic root replacement, plus priority-ordered `drain()`.
+**Use for:** Top-K selection, event and timer queues, K-way merge, and priority scheduling.
 
-```ts
+```ts title="top-scores.ts"
 import { BinaryHeap } from "stellar-ds/heap";
 
 const topScores = BinaryHeap.max([42, 99, 17, 88]);
@@ -141,10 +141,10 @@ topScores.peek(); // 99
 
 Subpath: `stellar-ds/indexed-heap` · [API Reference](/api/classes/indexedbinaryheap/)
 
-**TL;DR:** Binary heap paired with a `Map<K, number>` index for O(log n) in-place reprioritization (`set`) and arbitrary deletion (`delete`).
-**Use for:** Dijkstra/A* shortest paths, job schedulers with dynamic priorities, cancellable timer wheels.
+**Summary:** Binary heap paired with a `Map<K, number>` index for O(log n) in-place reprioritization and arbitrary key deletion.
+**Use for:** Dijkstra and A* shortest paths, job schedulers with dynamic priorities, and cancellable timer wheels.
 
-```ts
+```ts title="scheduler.ts"
 import { IndexedBinaryHeap } from "stellar-ds/indexed-heap";
 
 const scheduler = IndexedBinaryHeap.min<string, number>();
@@ -159,10 +159,10 @@ scheduler.pop(); // ["telemetry", 1]
 
 Subpaths: `stellar-ds/tree-map`, `stellar-ds/tree-set` · [TreeMap API](/api/classes/treemap/) · [TreeSet API](/api/classes/treeset/)
 
-**TL;DR:** Self-balancing Red-Black tree giving O(log n) worst-case `get`/`set`/`delete`, `min`/`max`, `floor`/`ceil`, and O(log n + k) inclusive `range(low, high)`.
-**Use for:** Time-series windows, order books, consistent hashing rings, sorted leaderboards, scheduled timestamps.
+**Summary:** Self-balancing Red-Black tree giving O(log n) worst-case lookup, insert, delete, `floor`/`ceil` bounds, and O(log n + k) inclusive range queries.
+**Use for:** Time-series windows, order books, consistent hashing rings, sorted leaderboards, and scheduled timestamps.
 
-```ts
+```ts title="time-series.ts"
 import { TreeMap } from "stellar-ds/tree-map";
 import { TreeSet } from "stellar-ds/tree-set";
 
@@ -182,10 +182,10 @@ deadlines.ceil(1000); // 1200
 
 Subpath: `stellar-ds/trie` · [API Reference](/api/classes/triemap/)
 
-**TL;DR:** String prefix tree with O(m) lookup/insert/delete, automatic branch pruning, `prefixKeys`, and `longestPrefixOf`.
-**Use for:** Autocomplete/typeahead, command palettes, HTTP/URL longest-prefix route matching.
+**Summary:** String prefix tree with O(m) lookup, insert, and delete (where `m` is key length), automatic branch pruning, prefix iteration, and longest-prefix matching.
+**Use for:** Autocomplete and typeahead, command palettes, and HTTP route matching.
 
-```ts
+```ts title="route-matcher.ts"
 import { TrieMap } from "stellar-ds/trie";
 
 const routes = TrieMap.from([
@@ -201,10 +201,10 @@ routes.longestPrefixOf("/api/v1/users/42"); // ["/api/v1/users", "users-v1"]
 
 Subpath: `stellar-ds/graph` · [API Reference](/api/classes/graph/)
 
-**TL;DR:** Directed or undirected weighted adjacency-map graph with standalone tree-shakeable `bfs`, `dfs`, `topologicalSort`, and `dijkstra`.
-**Use for:** Build/package dependency DAGs, network latency routing, workflow engines, service meshes.
+**Summary:** Directed or undirected weighted adjacency-map graph with standalone, tree-shakeable `bfs`, `dfs`, `topologicalSort`, and `dijkstra`.
+**Use for:** Build and package dependency DAGs, network latency routing, workflow engines, and service meshes.
 
-```ts
+```ts title="dependency-graph.ts"
 import { Graph, dijkstra, topologicalSort } from "stellar-ds/graph";
 
 const build = Graph.directed<string>();
@@ -222,10 +222,10 @@ dijkstra(net, "edge").get("db")?.distance; // 20
 
 Subpath: `stellar-ds/disjoint-set` · [API Reference](/api/classes/disjointset/)
 
-**TL;DR:** Union-Find with iterative path compression and union by size for near-constant O(α(n)) `union`, `find`, `connected`, and `componentSize`.
-**Use for:** Entity deduplication / record linkage, connected components, cycle detection, Kruskal's MST.
+**Summary:** Union-Find with iterative path compression and union by size for near-constant O(α(n)) unions, lookups, connectivity checks, and component sizes.
+**Use for:** Entity deduplication and record linkage, connected components, cycle detection, and Kruskal's MST.
 
-```ts
+```ts title="account-merge.ts"
 import { DisjointSet } from "stellar-ds/disjoint-set";
 
 // Merge duplicate customer accounts discovered across data sources
@@ -239,10 +239,10 @@ accounts.connected("email:a@x.com", "crm:42"); // true
 
 Subpath: `stellar-ds/bit-set` · [API Reference](/api/classes/bitset/)
 
-**TL;DR:** Compact `Uint32Array`-backed integer set (~32x smaller than `boolean[]`/`Set<number>`) with word-level `union`, `intersection`, `difference`, and `symmetricDifference`.
-**Use for:** Permission/feature bitmasks, inverted search indices, dense integer sets, backing `BloomFilter`.
+**Summary:** Compact `Uint32Array`-backed integer set (~32x smaller than `Set<number>`) with word-level union, intersection, difference, and symmetric difference.
+**Use for:** Permission and feature bitmasks, inverted search indices, dense integer sets, and backing `BloomFilter`.
 
-```ts
+```ts title="feature-flags.ts"
 import { BitSet } from "stellar-ds/bit-set";
 
 const activeUsers = BitSet.from([1, 5, 42, 100]);
@@ -254,10 +254,10 @@ activeUsers.intersection(betaUsers).toArray(); // [5, 42]
 
 Subpath: `stellar-ds/bloom-filter` · [API Reference](/api/classes/bloomfilter/)
 
-**TL;DR:** Space-efficient probabilistic membership filter composed over `BitSet` with zero false negatives and tunable false-positive rate via `BloomFilter.optimal(n, fpr)`.
-**Use for:** Cache-penetration guards before DB lookups, web crawler URL deduplication, blocklist pre-filtering.
+**Summary:** Space-efficient probabilistic membership filter built over `BitSet` with zero false negatives and automatic sizing via `BloomFilter.optimal(n, fpr)`.
+**Use for:** Cache-penetration guards before database lookups, web crawler URL deduplication, and blocklist pre-filtering.
 
-```ts
+```ts title="url-filter.ts"
 import { BloomFilter } from "stellar-ds/bloom-filter";
 
 const seenUrls = BloomFilter.optimal(100_000, 0.01);
@@ -270,10 +270,10 @@ seenUrls.has("https://example.com/new"); // false (~99% of unseen keys)
 
 Subpath: `stellar-ds/fenwick-tree` · [API Reference](/api/classes/fenwicktree/)
 
-**TL;DR:** Binary Indexed Tree backed by `Float64Array` for O(n) build and O(log n) point updates + prefix/range sums.
-**Use for:** Live leaderboard ranks, real-time analytics rollups, cumulative order-book volume, weighted random sampling.
+**Summary:** Binary Indexed Tree backed by `Float64Array` for O(n) build and O(log n) point updates, prefix sums, and range sums.
+**Use for:** Live leaderboard ranks, real-time analytics rollups, cumulative order-book volume, and weighted random sampling.
 
-```ts
+```ts title="hourly-totals.ts"
 import { FenwickTree } from "stellar-ds/fenwick-tree";
 
 const hourlyRequests = FenwickTree.from([120, 95, 210, 180, 150]);
@@ -285,10 +285,10 @@ hourlyRequests.rangeSum(1, 3); // 525
 
 Subpath: `stellar-ds/segment-tree` · [API Reference](/api/classes/segmenttree/)
 
-**TL;DR:** Iterative bottom-up segment tree supporting O(log n) point updates and O(log n) range queries over any associative monoid (`sum`, `min`, `max`, or custom structs).
-**Use for:** Latency peak windows, financial OHLC/tick rollups, availability interval aggregates.
+**Summary:** Iterative bottom-up segment tree supporting O(log n) point updates and O(log n) range queries over any associative operation (sum, min, max, or custom structs).
+**Use for:** Latency peak windows, financial OHLC rollups, and availability interval aggregates.
 
-```ts
+```ts title="latency-peaks.ts"
 import { SegmentTree } from "stellar-ds/segment-tree";
 
 const p99Ms = SegmentTree.max([12, 45, 19, 88, 31, 24]);
