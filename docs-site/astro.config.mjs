@@ -87,6 +87,94 @@ export default defineConfig({
                         },
                     ],
                 },
+                {
+                    label: "Examples",
+                    items: [
+                        {
+                            label: "Linear & Bounded",
+                            items: [
+                                { label: "Stack", slug: "examples/stack" },
+                                { label: "Queue", slug: "examples/queue" },
+                                { label: "Deque", slug: "examples/deque" },
+                                {
+                                    label: "RingBuffer",
+                                    slug: "examples/ring-buffer",
+                                },
+                                {
+                                    label: "DoublyLinkedList",
+                                    slug: "examples/linked-list",
+                                },
+                            ],
+                        },
+                        {
+                            label: "Bounded Caches",
+                            items: [
+                                {
+                                    label: "LRUCache",
+                                    slug: "examples/lru-cache",
+                                },
+                                {
+                                    label: "LFUCache",
+                                    slug: "examples/lfu-cache",
+                                },
+                            ],
+                        },
+                        {
+                            label: "Heaps, Trees, Tries & Graphs",
+                            items: [
+                                {
+                                    label: "BinaryHeap",
+                                    slug: "examples/heap",
+                                },
+                                {
+                                    label: "IndexedBinaryHeap",
+                                    slug: "examples/indexed-heap",
+                                },
+                                {
+                                    label: "TreeMap",
+                                    slug: "examples/tree-map",
+                                },
+                                {
+                                    label: "TreeSet",
+                                    slug: "examples/tree-set",
+                                },
+                                {
+                                    label: "TrieMap",
+                                    slug: "examples/trie",
+                                },
+                                {
+                                    label: "Graph",
+                                    slug: "examples/graph",
+                                },
+                            ],
+                        },
+                        {
+                            label: "Sets, Connectivity & Range",
+                            items: [
+                                {
+                                    label: "DisjointSet",
+                                    slug: "examples/disjoint-set",
+                                },
+                                {
+                                    label: "BitSet",
+                                    slug: "examples/bit-set",
+                                },
+                                {
+                                    label: "BloomFilter",
+                                    slug: "examples/bloom-filter",
+                                },
+                                {
+                                    label: "FenwickTree",
+                                    slug: "examples/fenwick-tree",
+                                },
+                                {
+                                    label: "SegmentTree",
+                                    slug: "examples/segment-tree",
+                                },
+                            ],
+                        },
+                    ],
+                },
                 typeDocSidebarGroup,
             ],
         }),

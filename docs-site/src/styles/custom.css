@@ -2841,13 +2841,20 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     flex-shrink: 0;
 }
 
+.stellar-api-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
 .stellar-api-cookbook-link {
     padding: 0.2rem 0.62rem;
     font-size: 0.74rem;
 }
 
 @media (min-width: 40rem) {
-    .stellar-api-cookbook-link {
+    .stellar-api-actions {
         margin-left: auto;
     }
 }
