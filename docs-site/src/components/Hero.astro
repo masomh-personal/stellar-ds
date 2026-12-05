@@ -50,13 +50,14 @@ const { tagline, actions = [] } = data.hero ?? {};
     .stack {
         flex-direction: column;
         gap: clamp(1.25rem, 2.5vw, 2rem);
-        align-items: flex-start;
+        align-items: center;
+        text-align: center;
     }
 
     .copy {
         flex-direction: column;
         gap: 1rem;
-        align-items: flex-start;
+        align-items: center;
     }
 
     .stellar-hero-title {
@@ -68,6 +69,8 @@ const { tagline, actions = [] } = data.hero ?? {};
         font-size: clamp(1rem, 1.5vw, 1.2rem);
         color: var(--sl-color-gray-2);
         max-width: 54ch;
+        margin-inline: auto;
+        text-align: center;
         line-height: 1.6;
     }
 
@@ -75,5 +78,6 @@ const { tagline, actions = [] } = data.hero ?? {};
         gap: 0.9rem 1.25rem;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: center;
     }
 </style>

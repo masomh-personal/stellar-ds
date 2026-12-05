@@ -330,6 +330,32 @@ header.header {
         0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
+/* Center Search bar in desktop header */
+@media (min-width: 50rem) {
+    header.header > .header {
+        grid-template-columns: 1fr minmax(14rem, 24rem) 1fr;
+    }
+
+    header.header > .header > .title-wrapper {
+        justify-self: start;
+    }
+
+    header.header > .header > :nth-child(2) {
+        justify-self: center;
+        width: 100%;
+    }
+
+    header.header > .header > :nth-child(2) site-search,
+    header.header > .header > :nth-child(2) button[data-open-modal] {
+        width: 100%;
+        max-width: 24rem;
+    }
+
+    header.header > .header > .right-group {
+        justify-self: end;
+    }
+}
+
 /* Cards subtle hover elevation */
 .card {
     border-radius: 0.75rem;
@@ -448,6 +474,8 @@ body {
     padding: 1.1rem 1.25rem;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
     gap: 0.25rem;
 }
 
