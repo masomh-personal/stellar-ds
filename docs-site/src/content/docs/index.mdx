@@ -54,7 +54,7 @@ import FeatureCard from "../../components/FeatureCard.astro";
     </a>
     <a
         href="/guides/getting-started/"
-        class="stellar-metric stellar-metric--sky"
+        class="stellar-metric stellar-metric--violet"
     >
         <span class="stellar-metric-value">&lt; 3.5 KB</span>
         <span class="stellar-metric-title">Per-Subpath Gzipped</span>
@@ -108,7 +108,7 @@ Every structure ships as an independent pure-ESM subpath (such as `stellar-ds/lr
 </div>
 <div>
 
-```ts
+```ts title="quickstart.ts"
 import { Graph, dijkstra } from "stellar-ds/graph";
 import { LRUCache } from "stellar-ds/lru-cache";
 import { TreeMap } from "stellar-ds/tree-map";
@@ -155,7 +155,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         model-based stress tests, adversarial inputs, Node LTS ESM smoke checks,
         and package validation.
     </FeatureCard>
-    <FeatureCard title="TypeScript 7 Native" icon="code" accent="sky">
+    <FeatureCard title="TypeScript 7 Native" icon="code" accent="violet">
         Built with strict typing, isolated declarations, erasable syntax, and
         verbatim module imports for instant IDE tooltips and zero-drift API
         docs.
@@ -244,7 +244,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         badge="O(log n)"
         description="Min/max priority queue with Floyd O(n) heapify, atomic replace(), toSortedArray(), and drain()."
         href="/api/classes/binaryheap/"
-        accent="sky"
+        accent="violet"
     />
     <CatalogCard
         title="IndexedBinaryHeap<K, V>"
@@ -252,7 +252,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         badge="O(log n) update"
         description="Indexed priority queue supporting O(log n) in-place reprioritization and arbitrary delete()."
         href="/api/classes/indexedbinaryheap/"
-        accent="sky"
+        accent="violet"
     />
     <CatalogCard
         title="TreeMap<K, V>"
@@ -260,7 +260,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         badge="Red-Black"
         description="Self-balancing Red-Black tree with O(log n) floor/ceil/min/max and O(log n + k) range()."
         href="/api/classes/treemap/"
-        accent="sky"
+        accent="violet"
     />
     <CatalogCard
         title="TreeSet<T>"
@@ -268,7 +268,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         badge="O(log n) bounds"
         description="Sorted unique-value set composed over TreeMap with O(log n) bounds and range queries."
         href="/api/classes/treeset/"
-        accent="sky"
+        accent="violet"
     />
     <CatalogCard
         title="TrieMap<V>"
@@ -276,7 +276,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         badge="O(m) prefix"
         description="Prefix tree with O(m) lookup, automatic branch pruning, prefixKeys(), and longestPrefixOf()."
         href="/api/classes/triemap/"
-        accent="sky"
+        accent="violet"
     />
     <CatalogCard
         title="Graph<V, E>"
@@ -284,7 +284,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         badge="BFS / Dijkstra"
         description="Directed/undirected weighted graph plus standalone bfs, dfs, topologicalSort, and dijkstra."
         href="/api/classes/graph/"
-        accent="sky"
+        accent="violet"
     />
 </CardGrid>
 

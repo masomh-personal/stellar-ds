@@ -91,6 +91,7 @@ html {
     --stellar-code-frame-bg: #222328;
     --stellar-code-border: rgba(255, 255, 255, 0.12);
     --stellar-green: #95d5b2;
+    --stellar-violet: #c4b5fd;
     --stellar-surface: #282a30;
     --stellar-surface-hover: #30323a;
     --stellar-toc-active-bg: rgba(142, 202, 230, 0.14);
@@ -141,6 +142,7 @@ html {
     --stellar-code-frame-bg: #eef0f5;
     --stellar-code-border: rgba(24, 25, 29, 0.12);
     --stellar-green: #286e52;
+    --stellar-violet: #6d48b6;
     --stellar-surface: #ffffff;
     --stellar-surface-hover: #f7f8fb;
     --stellar-toc-active-bg: rgba(46, 106, 142, 0.1);
@@ -314,6 +316,10 @@ main h1#_top:not(.stellar-hero-title) {
     justify-content: flex-start !important;
     padding: 0.25rem 2.5rem 0.45rem 0.65rem !important;
     min-height: 2rem;
+}
+
+.expressive-code .frame:not(.has-title):not(.is-terminal) .header {
+    display: none !important;
 }
 
 .expressive-code .frame .header::before,
@@ -666,15 +672,11 @@ body {
 .stellar-metric::before {
     content: "";
     position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 2px;
-    background: linear-gradient(
-        90deg,
-        var(--metric-accent, var(--stellar-brand-accent)),
-        transparent 80%
-    );
-    opacity: 0.7;
+    inset-block: 0;
+    left: 0;
+    width: 3px;
+    background-color: var(--metric-accent, var(--stellar-brand-accent));
+    opacity: 0.55;
     transition: opacity 180ms ease;
 }
 
@@ -684,14 +686,22 @@ body {
 
 .stellar-metric--sky {
     --metric-accent: var(--stellar-brand-accent);
+    --card-accent: var(--stellar-brand-accent);
 }
 
 .stellar-metric--emerald {
     --metric-accent: var(--stellar-green);
+    --card-accent: var(--stellar-green);
 }
 
 .stellar-metric--amber {
     --metric-accent: var(--stellar-inline-code-color);
+    --card-accent: var(--stellar-inline-code-color);
+}
+
+.stellar-metric--violet {
+    --metric-accent: var(--stellar-violet);
+    --card-accent: var(--stellar-violet);
 }
 
 .stellar-metric-value {
@@ -1556,6 +1566,10 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     --card-accent: var(--stellar-inline-code-color);
 }
 
+.stellar-accent--violet {
+    --card-accent: var(--stellar-violet);
+}
+
 /* Reusable FeatureCard (non-clickable info cards) */
 .stellar-feature-card {
     position: relative;
@@ -1563,17 +1577,17 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    padding: 1.35rem 1.4rem;
+    padding: 1.35rem 1.4rem 1.35rem 1.55rem;
     margin-top: 0 !important;
 }
 
 .stellar-feature-card::before {
     content: "";
     position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--card-accent), transparent 75%);
+    inset-block: 0;
+    left: 0;
+    width: 3px;
+    background-color: var(--card-accent);
     opacity: 0.85;
 }
 
@@ -1624,7 +1638,7 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1.15rem 1.25rem;
+    padding: 1.15rem 1.25rem 1.15rem 1.35rem;
     margin-top: 0 !important;
     text-decoration: none !important;
 }
@@ -1632,16 +1646,16 @@ starlight-tabs [role="tab"][aria-selected="true"] {
 .stellar-catalog-card::before {
     content: "";
     position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--card-accent), transparent 75%);
+    inset-block: 0;
+    left: 0;
+    width: 3px;
+    background-color: var(--card-accent);
     opacity: 0;
     transition: opacity 180ms ease;
 }
 
 .stellar-catalog-card:hover::before {
-    opacity: 0.95;
+    opacity: 1;
 }
 
 .stellar-catalog-top {
