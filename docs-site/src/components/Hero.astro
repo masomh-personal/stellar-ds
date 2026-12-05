@@ -29,7 +29,12 @@ const { tagline, actions = [] } = data.hero ?? {};
                                 {href}
                                 {variant}
                                 icon={icon?.name}
-                                class:list={[className]}
+                                class:list={[
+                                    "stellar-btn",
+                                    variant === "minimal" &&
+                                        "stellar-btn--tertiary",
+                                    className,
+                                ]}
                                 {...attrs}
                             >
                                 {text}

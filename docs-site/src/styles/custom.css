@@ -306,20 +306,112 @@ main h1#_top:not(.stellar-hero-title) {
     font-weight: 700;
 }
 
-/* Squircle buttons instead of pills */
+/* ============================================
+   Buttons — Cohesive with hamadeh.dev Button.tsx
+   Primary = Sky, Secondary = Emerald, Tertiary = Amber
+   ============================================ */
 .sl-link-button {
-    border-radius: 0.65rem;
+    position: relative;
+    border-radius: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    font-family: var(--font-brand);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    gap: 0.45rem;
+    transition:
+        color 200ms ease-out,
+        background-color 200ms ease-out,
+        border-color 200ms ease-out,
+        box-shadow 200ms ease-out,
+        transform 200ms ease-out;
+}
+
+.sl-link-button:hover {
+    transform: translateY(-1px);
+}
+
+.sl-link-button:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.sl-link-button:focus-visible {
+    outline: 2px solid var(--stellar-brand-accent);
+    outline-offset: 2px;
 }
 
 .sl-link-button.primary {
-    background-color: var(--sl-color-accent);
-    border-color: var(--sl-color-accent);
+    background-color: #2e6a8e;
+    border: 1px solid rgba(142, 202, 230, 0.45);
     color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 3px rgba(0, 0, 0, 0.36);
 }
 
 .sl-link-button.primary:hover {
     background-color: #265a79;
-    border-color: #265a79;
+    border-color: rgba(142, 202, 230, 0.8);
+    color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 0 0 1px rgba(142, 202, 230, 0.24),
+        0 0 20px -2px rgba(142, 202, 230, 0.42),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.sl-link-button.secondary {
+    background-color: #286e52;
+    border: 1px solid rgba(149, 213, 178, 0.45);
+    color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 3px rgba(0, 0, 0, 0.36);
+}
+
+.sl-link-button.secondary:hover {
+    background-color: #205b43;
+    border-color: rgba(149, 213, 178, 0.8);
+    color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 0 0 1px rgba(149, 213, 178, 0.24),
+        0 0 20px -2px rgba(149, 213, 178, 0.42),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.sl-link-button.stellar-btn--tertiary {
+    background-color: #9a5b13;
+    border: 1px solid rgba(242, 197, 124, 0.45);
+    color: #ffffff;
+    padding-inline: 1.25rem;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 3px rgba(0, 0, 0, 0.36);
+}
+
+.sl-link-button.stellar-btn--tertiary:hover {
+    background-color: #824c0f;
+    border-color: rgba(242, 197, 124, 0.8);
+    color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 0 0 1px rgba(242, 197, 124, 0.24),
+        0 0 20px -2px rgba(242, 197, 124, 0.42),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sl-link-button {
+        transition: none;
+    }
+
+    .sl-link-button:hover,
+    .sl-link-button:active {
+        transform: none;
+    }
 }
 
 /* Subtle glassmorphic header mirroring hamadeh.dev */
@@ -782,23 +874,35 @@ body {
     width: 100%;
     padding: 0.5rem 0.75rem;
     border-radius: 0.45rem;
-    border: 1px solid var(--stellar-toc-active-border);
-    background-color: var(--stellar-toc-active-bg);
-    color: var(--stellar-toc-active-text);
-    font-family: var(--font-heading);
-    font-size: 0.8rem;
+    border: 1px solid rgba(142, 202, 230, 0.45);
+    background-color: #2e6a8e;
+    color: #ffffff;
+    font-family: var(--font-brand);
+    font-size: 0.78rem;
     font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
     text-decoration: none;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 3px rgba(0, 0, 0, 0.3);
     transition:
-        background-color 150ms ease,
-        border-color 150ms ease,
-        color 150ms ease;
+        background-color 200ms ease-out,
+        border-color 200ms ease-out,
+        box-shadow 200ms ease-out,
+        transform 200ms ease-out;
 }
 
 .stellar-portfolio-cta:hover {
-    background-color: var(--sl-color-accent);
-    border-color: var(--sl-color-accent);
+    transform: translateY(-1px);
+    background-color: #265a79;
+    border-color: rgba(142, 202, 230, 0.8);
     color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 0 0 1px rgba(142, 202, 230, 0.24),
+        0 0 18px -2px rgba(142, 202, 230, 0.4),
+        0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .stellar-portfolio-arrow {
