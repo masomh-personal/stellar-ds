@@ -2195,6 +2195,10 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     min-width: 34rem;
 }
 
+.stellar-bench-table .stellar-complexity-row td {
+    vertical-align: middle;
+}
+
 .stellar-bench-table th.stellar-bench-num,
 .stellar-bench-table td.stellar-bench-num {
     text-align: right;
