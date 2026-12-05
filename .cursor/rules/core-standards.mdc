@@ -28,6 +28,7 @@ Zero-dependency, pure-ESM, TypeScript-native data structures library (`src/`), w
 - Run `env bun run check` after meaningful edits. Before releases, also run `env bun audit`, `npx --yes publint`, and `env bun run build` in `docs-site/`.
 - Never revert unrelated user changes. Avoid destructive git operations unless explicitly approved.
 - Do not commit, push, publish to npm, or open PRs without explicit approval.
+- When committing multiple files (related or unrelated), split changes into logical, cohesive conventional commits with clear messages rather than bundling everything into one large catch-all commit.
 - Pin GitHub Actions runners to `runs-on: ubuntu-24.04` (never `ubuntu-latest`).
 - Keep `docs/spec.md`, `README.md`, and `CHANGELOG.md` in sync with API and tooling changes.
 - Never add Cursor or AI attribution (trailers, "Made with Cursor", "Generated with Cursor", co-authored-by) to commits, PRs, docs, or code.
