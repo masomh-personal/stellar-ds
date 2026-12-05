@@ -5,6 +5,26 @@
 @import "@fontsource/baloo-2/latin-700.css";
 
 @font-face {
+    font-family: "Baloo 2 Digits";
+    src: url("@fontsource/baloo-2/files/baloo-2-latin-600-normal.woff2")
+        format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0030-0039;
+}
+
+@font-face {
+    font-family: "Baloo 2 Digits";
+    src: url("@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2")
+        format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0030-0039;
+}
+
+@font-face {
     font-family: "Hasklig";
     src: url("./fonts/Hasklig-Regular.woff2") format("woff2");
     font-weight: 400;
@@ -55,7 +75,9 @@ html {
     --sl-font-mono:
         "Hasklig", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
         monospace;
-    --font-heading: "Noto Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-heading:
+        "Baloo 2 Digits", "Noto Sans Variable", ui-sans-serif, system-ui,
+        sans-serif;
     --font-brand: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
 
     /* Dark Mode (Default) — matches hamadeh.dev Soft Graphite */
