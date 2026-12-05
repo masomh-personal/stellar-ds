@@ -131,7 +131,7 @@
         "build": "rm -rf dist && tsc -p tsconfig.build.json",
         "typecheck": "tsc --noEmit",
         "test": "bun test",
-        "lint": "oxlint --deny-warnings src test scripts benchmarks",
+        "lint": "oxlint --deny-warnings src test examples scripts benchmarks",
         "format": "oxfmt --write .",
         "format:check": "oxfmt --check .",
         "smoke:node": "node scripts/smoke-node.mjs",
@@ -140,7 +140,8 @@
         "docs:dev": "bun run --cwd docs-site dev",
         "docs:build": "bun run --cwd docs-site build",
         "docs:preview": "bun run --cwd docs-site preview",
-        "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size"
+        "docs:verify-examples": "node scripts/verify-docs-examples.mjs",
+        "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size && bun run docs:verify-examples"
     },
     "dependencies": {},
     "devDependencies": {
