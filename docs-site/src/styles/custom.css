@@ -868,6 +868,22 @@ body {
 .stellar-toc-list[data-depth="0"] {
     position: relative;
     border-left: 1.5px solid var(--stellar-tree-rail);
+    transition: border-color 150ms ease;
+}
+
+.stellar-toc-list:not([data-depth="0"]) {
+    position: relative;
+    margin-left: 1rem;
+    border-left: 1.5px solid var(--stellar-tree-rail);
+    transition: border-color 150ms ease;
+}
+
+.stellar-toc-list:has(a[aria-current="true"]) {
+    border-left-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 42%,
+        transparent
+    );
 }
 
 .stellar-toc-list > li + li,
@@ -879,15 +895,21 @@ body {
     position: relative;
     display: block;
     border: 0;
-    padding-block: 0.34rem;
+    padding-block: 0.32rem;
     padding-inline-end: 0.5rem;
-    padding-inline-start: calc(0.85rem * var(--toc-depth, 0) + 1rem);
+    padding-inline-start: 0.9rem;
     font-size: 0.84rem;
     font-weight: 450;
     line-height: 1.4;
     color: var(--sl-color-gray-3);
     text-decoration: none;
     transition: color 150ms ease;
+}
+
+/* Highlight parent section heading when one of its nested children is active */
+.stellar-toc-list > li:has(ul a[aria-current="true"]) > .stellar-toc-link {
+    color: var(--sl-color-white);
+    font-weight: 550;
 }
 
 /* Constellation orb centered directly on the right TOC vertical rail */
