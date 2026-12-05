@@ -9,6 +9,7 @@ export default defineConfig({
             title: "stellar-ds",
             description:
                 "Zero-dependency, pure-ESM, TypeScript-native data structures.",
+            pagination: false,
             favicon: "/favicon.svg",
             head: [
                 {
