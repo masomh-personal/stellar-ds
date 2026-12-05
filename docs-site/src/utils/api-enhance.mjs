@@ -111,8 +111,15 @@ function enhanceMembersSection(sectionHtml, accent) {
         const h3Wrapper = h3Match[0];
         let body = chunk.slice(h3Wrapper.length).trim();
 
-        // Remove redundant `Get Signature` h4 wrapper inside accessors
-        body = body.replace(GET_SIG_RE, "");
+        // Remove redundant `Get Signature` h4 wrapper inside accessors and
+        // promote child h5 headings (e.g. `Returns`) to h4 so heading levels
+        // stay sequential (h3 -> h4) for accessibility.
+        if (GET_SIG_RE.test(body)) {
+            body = body
+                .replace(GET_SIG_RE, "")
+                .replace(/\blevel-h5\b/g, "level-h4")
+                .replace(/<(\/?)h5(\b[^>]*)>/gi, "<$1h4$2>");
+        }
 
         // Extract `Defined in: <a ...>file:line</a>` and promote to card header
         let sourceChip = "";
