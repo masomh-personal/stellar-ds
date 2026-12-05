@@ -72,6 +72,9 @@ describe("BitSet", () => {
             expect(() => new BitSet(2 ** 30 + 1)).toThrow(
                 /BitSet initialBits must be a non-negative integer/
             );
+            expect(() => new BitSet("64" as unknown as number)).toThrow(
+                TypeError
+            );
 
             const bs = new BitSet(64);
             expect(bs.bitLength).toBe(64);
@@ -79,9 +82,16 @@ describe("BitSet", () => {
             expect(() => bs.set(-1)).toThrow(RangeError);
             expect(() => bs.set(1.2)).toThrow(RangeError);
             expect(() => bs.set(2 ** 30)).toThrow(RangeError);
+            expect(() => bs.set("1" as unknown as number)).toThrow(TypeError);
             expect(() => bs.unset(-1)).toThrow(RangeError);
+            expect(() => bs.unset(null as unknown as number)).toThrow(
+                TypeError
+            );
             expect(() => bs.toggle(Number.POSITIVE_INFINITY)).toThrow(
                 RangeError
+            );
+            expect(() => bs.toggle("2" as unknown as number)).toThrow(
+                TypeError
             );
 
             expect(() => bs.union({} as BitSet)).toThrow(TypeError);
@@ -99,14 +109,22 @@ describe("BitSet", () => {
             );
         });
 
-        test("equals ignores trailing zero words from different capacities", () => {
+        test("equals ignores trailing zero words from different capacities and detects differing bits", () => {
             const small = BitSet.from([1, 5]);
             const large = new BitSet(256);
             large.set(1).set(5).set(200).unset(200);
 
-            const expected = true;
-            const result = small.equals(large);
-            expect(result).toBe(expected);
+            expect(small.equals(large)).toBe(true);
+            expect(large.equals(small)).toBe(true);
+
+            // Same cardinality, differing bits
+            expect(BitSet.from([1, 5]).equals(BitSet.from([1, 6]))).toBe(false);
+            // Difference where lhs has strictly more words than rhs
+            expect(
+                BitSet.from([1, 100, 200])
+                    .difference(BitSet.from([1]))
+                    .toArray()
+            ).toEqual([100, 200]);
         });
 
         test("idempotent set/unset do not change size or invalidate iterators, and self-ops hold", () => {

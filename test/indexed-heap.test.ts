@@ -85,6 +85,48 @@ describe("IndexedBinaryHeap", () => {
             ];
             expect(result).toEqual(expected);
             expect(pq.isEmpty).toBe(true);
+
+            // NaN total order and bigint priority support
+            const nanPq = IndexedBinaryHeap.min([
+                ["nan", Number.NaN],
+                ["inf", Infinity],
+                ["one", 1],
+            ]);
+            expect(nanPq.pop()).toEqual(["one", 1]);
+            expect(nanPq.pop()).toEqual(["inf", Infinity]);
+            const last = nanPq.pop();
+            expect(last?.[0]).toBe("nan");
+            expect(Number.isNaN(last?.[1])).toBe(true);
+
+            const bigPq = IndexedBinaryHeap.max([
+                ["a", 1n],
+                ["b", 3n],
+                ["c", 2n],
+            ]);
+            expect(bigPq.pop()).toEqual(["b", 3n]);
+
+            // Custom comparator with static min() and max() factories
+            const byScore = (
+                a: { score: number },
+                b: { score: number }
+            ): number => a.score - b.score;
+            const customMin = IndexedBinaryHeap.min<string, { score: number }>(
+                byScore,
+                [
+                    ["low", { score: 1 }],
+                    ["high", { score: 9 }],
+                ]
+            );
+            expect(customMin.pop()).toEqual(["low", { score: 1 }]);
+
+            const customMax = IndexedBinaryHeap.max<string, { score: number }>(
+                byScore,
+                [
+                    ["low", { score: 1 }],
+                    ["high", { score: 9 }],
+                ]
+            );
+            expect(customMax.pop()).toEqual(["high", { score: 9 }]);
         });
 
         test("clear resets heap and allows reuse", () => {

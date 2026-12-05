@@ -37,8 +37,13 @@ describe("Graph", () => {
             const resultEdges = [...g.edges()];
             expect(resultEdges).toEqual(expectedEdges);
 
+            expect(g.removeEdge("a", "b")).toBe(true);
+            expect(g.hasEdge("b", "a")).toBe(false);
+            expect(g.edgeCount).toBe(1);
+
             expect(g.removeVertex("b")).toBe(true);
             expect(g.edgeCount).toBe(0);
+            expect([...g.neighbors("missing")]).toEqual([]);
         });
 
         test("bfs and dfs traverse reachable vertices in expected order", () => {
@@ -113,7 +118,7 @@ describe("Graph", () => {
             expect(dijkstra(g, "x").size).toBe(0);
         });
 
-        test("topologicalSort rejects undirected graphs and dijkstra rejects negative weights", () => {
+        test("topologicalSort rejects undirected graphs and dijkstra rejects negative weights (including edges to settled vertices)", () => {
             const undirected = Graph.undirected<string>();
             undirected.addEdge("a", "b", 1);
             expect(() => topologicalSort(undirected)).toThrow(RangeError);
@@ -122,6 +127,11 @@ describe("Graph", () => {
             neg.addEdge("a", "b", -1);
             expect(() => dijkstra(neg, "a")).toThrow(RangeError);
 
+            // Negative edge pointing back to already-settled source must still throw!
+            const negCycle = Graph.directed<string, number>();
+            negCycle.addEdge("a", "b", 1).addEdge("b", "a", -2);
+            expect(() => dijkstra(negCycle, "a")).toThrow(RangeError);
+
             const nanGraph = Graph.directed<string, number>();
             nanGraph.addEdge("a", "b", Number.NaN);
             expect(() => dijkstra(nanGraph, "a")).toThrow(RangeError);
@@ -129,6 +139,38 @@ describe("Graph", () => {
             const infGraph = Graph.directed<string, number>();
             infGraph.addEdge("a", "b", Number.POSITIVE_INFINITY);
             expect(() => dijkstra(infGraph, "a")).toThrow(RangeError);
+
+            // TypeError boundary validation for options and algorithms
+            expect(
+                () => new Graph({ directed: "yes" as unknown as boolean })
+            ).toThrow(TypeError);
+            expect(() => new Graph(null as unknown as object)).toThrow(
+                TypeError
+            );
+            expect(() => bfs({} as unknown as Graph<string>, "a")).toThrow(
+                TypeError
+            );
+            expect(() => dfs({} as unknown as Graph<string>, "a")).toThrow(
+                TypeError
+            );
+            expect(() =>
+                topologicalSort({} as unknown as Graph<string>)
+            ).toThrow(TypeError);
+            expect(() => dijkstra({} as unknown as Graph<string>, "a")).toThrow(
+                TypeError
+            );
+            const g = Graph.directed<string, number>().addEdge("a", "b", 1);
+            expect(() =>
+                dijkstra(g, "a", "not-fn" as unknown as (w: number) => number)
+            ).toThrow(TypeError);
+            const badWeight = Graph.directed<string, string>().addEdge(
+                "a",
+                "b",
+                "ten"
+            );
+            expect(() =>
+                dijkstra(badWeight, "a", (w) => w as unknown as number)
+            ).toThrow(TypeError);
         });
 
         test("handles self-loops, edge weight overwrites, zero weights, disconnected components, and custom edge metadata", () => {
@@ -181,9 +223,16 @@ describe("Graph", () => {
             expect(paths.get("db")?.distance).toBe(12);
         });
 
-        test("clear resets graph and throws on concurrent modification", () => {
+        test("clear resets graph, allows edge-weight overwrites during iteration, and fails fast on structural mutations and traversals", () => {
             const g = Graph.directed<string>();
-            g.addEdge("a", "b").addEdge("b", "c");
+            g.addEdge("a", "b", 1).addEdge("b", "c", 2);
+
+            // Overwriting existing edge weight is non-structural and allowed during iteration
+            for (const e of g.edges()) {
+                g.addEdge(e.from, e.to, e.weight * 10);
+            }
+            expect(g.getEdge("a", "b")).toBe(10);
+            expect(g.getEdge("b", "c")).toBe(20);
 
             expect(() => {
                 for (const v of g) {
@@ -208,6 +257,51 @@ describe("Graph", () => {
                     }
                 }
             }).toThrow(/Graph was modified during iteration/);
+
+            // bfs and dfs fail fast when graph is mutated before or during traversal
+            const gTrav = Graph.directed<string>()
+                .addEdge("a", "b")
+                .addEdge("b", "c");
+            const bfsBefore = bfs(gTrav, "a");
+            gTrav.addVertex("x");
+            expect(() => bfsBefore.next()).toThrow(
+                /Graph was modified during traversal/
+            );
+
+            const dfsBefore = dfs(gTrav, "a");
+            gTrav.addVertex("y");
+            expect(() => dfsBefore.next()).toThrow(
+                /Graph was modified during traversal/
+            );
+
+            expect(() => {
+                for (const v of bfs(gTrav, "a")) {
+                    if (v === "a") {
+                        gTrav.addEdge("b", "z");
+                    }
+                }
+            }).toThrow(/Graph was modified during traversal/);
+
+            expect(() => {
+                for (const v of dfs(gTrav, "a")) {
+                    if (v === "a") {
+                        gTrav.removeVertex("b");
+                    }
+                }
+            }).toThrow(/Graph was modified during traversal/);
+
+            // Self-loop degree invariants in both directed and undirected modes
+            const dirLoop = Graph.directed<string>().addEdge("s", "s", 1);
+            expect(dirLoop.inDegree("s")).toBe(1);
+            expect(dirLoop.outDegree("s")).toBe(1);
+            expect(dirLoop.removeVertex("s")).toBe(true);
+            expect(dirLoop.edgeCount).toBe(0);
+
+            const undirLoop = Graph.undirected<string>().addEdge("s", "s", 1);
+            expect(undirLoop.inDegree("s")).toBe(1);
+            expect(undirLoop.outDegree("s")).toBe(1);
+            expect(undirLoop.removeVertex("s")).toBe(true);
+            expect(undirLoop.edgeCount).toBe(0);
 
             g.clear();
             expect(g.isEmpty).toBe(true);

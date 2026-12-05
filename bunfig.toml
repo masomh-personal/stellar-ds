@@ -1,2 +1,6 @@
 [test]
 preload = ["./test/preload.ts"]
+coverage = true
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["test/**"]
+coverageThreshold = { lines = 0.98, functions = 1.0 }

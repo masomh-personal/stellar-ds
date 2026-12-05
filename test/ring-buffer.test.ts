@@ -81,7 +81,10 @@ describe("RingBuffer", () => {
             expect(rb.isFull).toBe(false);
         });
 
-        test("validates capacity and throws descriptive RangeError", () => {
+        test("validates capacity with TypeError and RangeError split", () => {
+            expect(() => new RingBuffer("3" as unknown as number)).toThrow(
+                TypeError
+            );
             expect(() => new RingBuffer(0)).toThrow(RangeError);
             expect(() => new RingBuffer(-3)).toThrow(RangeError);
             expect(() => new RingBuffer(2.5)).toThrow(RangeError);
@@ -94,15 +97,23 @@ describe("RingBuffer", () => {
             );
         });
 
-        test("supports capacity of 1 cleanly", () => {
+        test("supports capacity of 1 and popBack after overwrite cleanly", () => {
             const rb = new RingBuffer<string>(1);
             rb.push("first").push("second");
 
             const expected = ["second"];
             const result = rb.toArray();
             expect(result).toEqual(expected);
-            expect(rb.popFront()).toBe("second");
+            expect(rb.popBack()).toBe("second");
             expect(rb.isEmpty).toBe(true);
+
+            // Multi-element overwrite followed by popBack wraparound
+            const rb3 = new RingBuffer<number>(3);
+            rb3.push(1).push(2).push(3).push(4).push(5); // head wrapped to index 2 -> [3, 4, 5]
+            expect(rb3.popBack()).toBe(5);
+            expect(rb3.popBack()).toBe(4);
+            expect(rb3.popBack()).toBe(3);
+            expect(rb3.popBack()).toBe(undefined);
         });
 
         test("supports undefined as an explicit stored value", () => {

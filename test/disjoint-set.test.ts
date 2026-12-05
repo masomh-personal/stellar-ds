@@ -124,8 +124,19 @@ describe("DisjointSet", () => {
             expect(result).toEqual(expected);
         });
 
-        test("throws on concurrent modification during iteration", () => {
+        test("allows union of existing elements during iteration, but throws on structural additions", () => {
             const ds = DisjointSet.from([1, 2, 3]);
+
+            const seen: number[] = [];
+            for (const item of ds) {
+                seen.push(item);
+                if (item === 1) {
+                    ds.union(1, 2);
+                }
+            }
+            const expected = [1, 2, 3];
+            expect(seen).toEqual(expected);
+            expect(ds.connected(1, 2)).toBe(true);
 
             expect(() => {
                 for (const item of ds) {
@@ -138,7 +149,7 @@ describe("DisjointSet", () => {
             expect(() => {
                 for (const item of ds) {
                     if (item === 1) {
-                        ds.union(1, 2);
+                        ds.union(1, 99);
                     }
                 }
             }).toThrow(/DisjointSet was modified during iteration/);

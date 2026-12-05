@@ -52,6 +52,9 @@ describe("LFUCache", () => {
             expect(() => new LFUCache(0)).toThrow(RangeError);
             expect(() => new LFUCache(-1)).toThrow(RangeError);
             expect(() => new LFUCache(1.5)).toThrow(RangeError);
+            expect(() => new LFUCache("2" as unknown as number)).toThrow(
+                TypeError
+            );
 
             const cache = new LFUCache<string, number>(2);
             const expected = [undefined, undefined, 0, undefined, false];
@@ -64,6 +67,8 @@ describe("LFUCache", () => {
             ];
             expect(result).toEqual(expected);
             expect(cache.isEmpty).toBe(true);
+            expect(cache.isFull).toBe(false);
+            expect(cache.capacity).toBe(2);
         });
 
         test("supports undefined as an explicit cached value", () => {
@@ -100,7 +105,7 @@ describe("LFUCache", () => {
             expect(cache.evict()).toEqual(["high", 2]);
         });
 
-        test("clear resets cache and throws on concurrent modification", () => {
+        test("clear resets cache, allows value/get updates during iteration, and throws on structural changes", () => {
             const cache = LFUCache.from(
                 [
                     ["a", 1],
@@ -108,6 +113,18 @@ describe("LFUCache", () => {
                 ],
                 2
             );
+
+            // Value replacement and get() do not change key set or insertion order
+            for (const [k, v] of cache) {
+                cache.get(k);
+                cache.set(k, v * 10);
+            }
+            expect(cache.toArray()).toEqual([
+                ["a", 10],
+                ["b", 20],
+            ]);
+            expect([...cache.keys()]).toEqual(["a", "b"]);
+            expect([...cache.values()]).toEqual([10, 20]);
 
             expect(() => {
                 for (const [k] of cache) {
@@ -121,6 +138,32 @@ describe("LFUCache", () => {
             expect(cache.isEmpty).toBe(true);
             cache.set("z", 9);
             expect(cache.toArray()).toEqual([["z", 9]]);
+        });
+
+        test("maintains O(1) bucket eviction and LRU tie-breaking across large distinct frequency gaps", () => {
+            const count = 200;
+            const cache = new LFUCache<number, number>(count);
+            for (let i = 0; i < count; i++) {
+                cache.set(i, i);
+                for (let f = 0; f < i; f++) {
+                    cache.get(i);
+                }
+            }
+            // Key i has frequency i + 1. Delete every even key from lowest upward.
+            for (let i = 0; i < count; i += 2) {
+                expect(cache.delete(i)).toBe(true);
+            }
+            // Remaining odd keys must evict strictly in ascending frequency order.
+            const evictedKeys: number[] = [];
+            while (!cache.isEmpty) {
+                const pair = cache.evict();
+                evictedKeys.push((pair as [number, number])[0]);
+            }
+            const expectedKeys = Array.from(
+                { length: count / 2 },
+                (_, idx) => idx * 2 + 1
+            );
+            expect(evictedKeys).toEqual(expectedKeys);
         });
     });
 

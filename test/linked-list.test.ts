@@ -52,11 +52,16 @@ describe("DoublyLinkedList", () => {
             expect(list.head).toBe(c);
             expect(list.tail).toBe(b);
 
+            list.moveToBack(c);
+            expect(list.toArray()).toEqual(["a", "b", "c"]);
+            expect(list.head).toBe(a);
+            expect(list.tail).toBe(c);
+
             list.moveToBack(a);
-            const expectedAfterBack = ["c", "b", "a"];
+            const expectedAfterBack = ["b", "c", "a"];
             const afterBackResult = list.toArray();
             expect(afterBackResult).toEqual(expectedAfterBack);
-            expect(list.head).toBe(c);
+            expect(list.head).toBe(b);
             expect(list.tail).toBe(a);
         });
 
@@ -115,14 +120,12 @@ describe("DoublyLinkedList", () => {
             expect(list.isEmpty).toBe(true);
         });
 
-        test("ListNode cannot be constructed directly", () => {
-            expect(
-                () =>
-                    new ListNode<number>(
-                        1,
-                        new DoublyLinkedList<number>(),
-                        Symbol("fake")
-                    )
+        test("ListNode cannot be constructed directly at runtime", () => {
+            expect(() =>
+                Reflect.construct(
+                    ListNode as unknown as new (...args: unknown[]) => unknown,
+                    [1, new DoublyLinkedList<number>(), Symbol("fake")]
+                )
             ).toThrow(TypeError);
         });
 
@@ -181,12 +184,24 @@ describe("DoublyLinkedList", () => {
             expect(result).toEqual(expected);
         });
 
-        test("throws Error when modified during iteration", () => {
+        test("throws Error when modified during iteration (including current-node removal)", () => {
             const list = DoublyLinkedList.from([1, 2, 3]);
             expect(() => {
                 for (const value of list) {
                     if (value === 1) {
                         list.pushBack(4);
+                    }
+                }
+            }).toThrow("DoublyLinkedList was modified during iteration");
+
+            // Removing the current node must throw instead of silently exiting early
+            const list2 = new DoublyLinkedList<number>();
+            const n1 = list2.pushBack(1);
+            list2.pushBack(2);
+            expect(() => {
+                for (const value of list2) {
+                    if (value === 1) {
+                        list2.remove(n1);
                     }
                 }
             }).toThrow("DoublyLinkedList was modified during iteration");

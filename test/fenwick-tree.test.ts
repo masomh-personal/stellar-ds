@@ -32,14 +32,18 @@ describe("FenwickTree", () => {
     });
 
     describe("Edge Cases", () => {
-        test("validates length and index bounds", () => {
+        test("validates length, finite values, and index bounds with TypeError/RangeError split", () => {
             expect(() => new FenwickTree(-1)).toThrow(RangeError);
             expect(() => new FenwickTree(1.5)).toThrow(RangeError);
+            expect(() => new FenwickTree("3" as unknown as number)).toThrow(
+                TypeError
+            );
 
             const empty = new FenwickTree(0);
             expect(empty.isEmpty).toBe(true);
             expect(empty.at(0)).toBe(undefined);
             expect(() => empty.prefixSum(0)).toThrow(RangeError);
+            expect(() => empty.prefixSum(0)).toThrow(/empty structure/);
 
             const ft = new FenwickTree(3);
             expect(ft.at(-1)).toBe(undefined);
@@ -48,20 +52,50 @@ describe("FenwickTree", () => {
             expect(() => ft.add(-1, 1)).toThrow(RangeError);
             expect(() => ft.set(3, 1)).toThrow(RangeError);
             expect(() => ft.rangeSum(0, 3)).toThrow(RangeError);
+            expect(() => ft.add("0" as unknown as number, 1)).toThrow(
+                TypeError
+            );
+            expect(() => ft.add(0, "1" as unknown as number)).toThrow(
+                TypeError
+            );
+            expect(() => ft.add(0, Number.NaN)).toThrow(RangeError);
+            expect(() => ft.add(0, Number.POSITIVE_INFINITY)).toThrow(
+                RangeError
+            );
+            expect(() => ft.set(0, Number.NEGATIVE_INFINITY)).toThrow(
+                RangeError
+            );
+            expect(() => FenwickTree.from([1, Number.NaN])).toThrow(RangeError);
+            expect(() =>
+                FenwickTree.from([1, "2" as unknown as number])
+            ).toThrow(TypeError);
         });
 
-        test("clear zeroes values and throws on concurrent modification", () => {
+        test("set avoids floating-point drift on large-to-small overwrites", () => {
+            const ft = new FenwickTree(2);
+            ft.set(0, 1e17);
+            ft.set(0, 1);
+
+            const expected = 1;
+            const result = ft.at(0);
+            expect(result).toBe(expected);
+        });
+
+        test("clear zeroes values while preserving length, and live updates during iteration are observed", () => {
             const ft = FenwickTree.from([5, 6, 7]);
 
-            expect(() => {
-                for (const v of ft) {
-                    if (v === 5) {
-                        ft.add(1, 2);
-                    }
+            const seen: number[] = [];
+            for (const v of ft) {
+                seen.push(v);
+                if (v === 5) {
+                    ft.add(1, 2);
                 }
-            }).toThrow(/FenwickTree was modified during iteration/);
+            }
+            const expectedSeen = [5, 8, 7];
+            expect(seen).toEqual(expectedSeen);
 
             ft.clear();
+            expect(ft.size).toBe(3);
             expect(ft.toArray()).toEqual([0, 0, 0]);
             expect(ft.prefixSum(2)).toBe(0);
         });

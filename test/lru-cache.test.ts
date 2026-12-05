@@ -116,7 +116,10 @@ describe("LRUCache", () => {
             expect(cache.isFull).toBe(false);
         });
 
-        test("validates capacity and throws descriptive RangeError", () => {
+        test("validates capacity with TypeError and RangeError split", () => {
+            expect(() => new LRUCache("2" as unknown as number)).toThrow(
+                TypeError
+            );
             expect(() => new LRUCache(0)).toThrow(RangeError);
             expect(() => new LRUCache(-5)).toThrow(RangeError);
             expect(() => new LRUCache(1.5)).toThrow(RangeError);

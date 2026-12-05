@@ -31,13 +31,28 @@ describe("compare", () => {
     });
 
     describe("Edge Cases", () => {
-        test("defaultCompare handles Infinity, -Infinity, and negative zero safely", () => {
-            const expected = [-1, 0, 0, 0];
+        test("defaultCompare orders bigint values ascending", () => {
+            const expected = [-1, 1, 0];
+            const result = [
+                defaultCompare(-10n, 10n),
+                defaultCompare(9007199254740993n, 9007199254740992n),
+                defaultCompare(0n, 0n),
+            ];
+            expect(result).toEqual(expected);
+        });
+
+        test("defaultCompare handles Infinity, -Infinity, negative zero, and NaN total ordering", () => {
+            const expected = [-1, 0, 0, 0, 0, 1, -1, 1, -1];
             const result = [
                 defaultCompare(-Infinity, Infinity),
                 defaultCompare(Infinity, Infinity),
                 defaultCompare(-Infinity, -Infinity),
                 defaultCompare(-0, 0),
+                defaultCompare(Number.NaN, Number.NaN),
+                defaultCompare(Number.NaN, Infinity),
+                defaultCompare(Infinity, Number.NaN),
+                defaultCompare(Number.NaN, -Infinity),
+                defaultCompare(-Infinity, Number.NaN),
             ];
             expect(result).toEqual(expected);
         });

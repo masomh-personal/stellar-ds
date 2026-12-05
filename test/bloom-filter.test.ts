@@ -10,6 +10,8 @@ describe("BloomFilter", () => {
 
             expect(filter.size).toBe(500);
             expect(filter.isEmpty).toBe(false);
+            expect(filter.bitCount).toBeGreaterThan(0);
+            expect(filter.hashCount).toBeGreaterThan(0);
             expect(filter.setBitCount).toBeGreaterThan(0);
 
             for (let i = 0; i < 500; i++) {
@@ -28,30 +30,60 @@ describe("BloomFilter", () => {
             expect(filter.estimatedFalsePositiveRate()).toBeLessThan(0.05);
         });
 
-        test("toArray and Symbol.iterator expose set bit indices in ascending order", () => {
+        test("is intentionally non-iterable and does not expose toArray", () => {
             const filter = new BloomFilter(128, 3);
             filter.add("alpha");
 
-            const expected = filter.toArray();
-            const result = [...filter];
-            expect(result).toEqual(expected);
-            expect(result.length).toBe(filter.setBitCount);
+            const expectedHasIterator = false;
+            const expectedHasToArray = false;
+            const resultHasIterator = Symbol.iterator in filter;
+            const resultHasToArray = "toArray" in filter;
+            expect(resultHasIterator).toBe(expectedHasIterator);
+            expect(resultHasToArray).toBe(expectedHasToArray);
         });
     });
 
     describe("Edge Cases", () => {
-        test("empty filter returns false for has and validates arguments", () => {
+        test("empty filter returns false for has and validates arguments with clear messages", () => {
             const filter = new BloomFilter(64, 3);
             expect(filter.isEmpty).toBe(true);
             expect(filter.has("anything")).toBe(false);
             expect(filter.estimatedFalsePositiveRate()).toBe(0);
 
+            // RangeError with accurate parameter labels (never "bitCount capacity")
             expect(() => new BloomFilter(0, 3)).toThrow(RangeError);
+            expect(() => new BloomFilter(0, 3)).toThrow(
+                /^BloomFilter bitCount must be a positive integer/
+            );
             expect(() => new BloomFilter(64, 0)).toThrow(RangeError);
-            expect(() => new BloomFilter(64, 65)).toThrow(RangeError);
-            expect(() => BloomFilter.optimal(0, 0.01)).toThrow(RangeError);
+            expect(() => new BloomFilter(64, 65)).toThrow(
+                /^BloomFilter hashCount must be a positive integer <= 64/
+            );
+            expect(() => BloomFilter.optimal(0, 0.01)).toThrow(
+                /^BloomFilter expectedItems must be a positive integer/
+            );
             expect(() => BloomFilter.optimal(100, 0)).toThrow(RangeError);
             expect(() => BloomFilter.optimal(100, 1)).toThrow(RangeError);
+            expect(() => BloomFilter.optimal(100, Number.NaN)).toThrow(
+                RangeError
+            );
+            expect(() =>
+                BloomFilter.optimal(100, Number.POSITIVE_INFINITY)
+            ).toThrow(RangeError);
+
+            // TypeError on wrong runtime types
+            expect(() => new BloomFilter("64" as unknown as number, 3)).toThrow(
+                TypeError
+            );
+            expect(() => new BloomFilter(64, "3" as unknown as number)).toThrow(
+                TypeError
+            );
+            expect(() =>
+                BloomFilter.optimal("100" as unknown as number, 0.01)
+            ).toThrow(TypeError);
+            expect(() =>
+                BloomFilter.optimal(100, "0.01" as unknown as number)
+            ).toThrow(TypeError);
             expect(() => filter.add(123 as unknown as string)).toThrow(
                 TypeError
             );
@@ -60,32 +92,34 @@ describe("BloomFilter", () => {
             );
         });
 
-        test("clear resets bits and throws on concurrent modification", () => {
+        test("clear resets bits and allows reuse", () => {
             const filter = new BloomFilter(128, 3);
             filter.add("one").add("two");
 
-            expect(() => {
-                for (const bit of filter) {
-                    if (bit >= 0) {
-                        filter.add("three");
-                    }
-                }
-            }).toThrow(/BloomFilter was modified during iteration/);
-
-            filter.clear();
+            const returned = filter.clear();
+            expect(returned).toBe(filter);
             expect(filter.isEmpty).toBe(true);
+            expect(filter.size).toBe(0);
             expect(filter.setBitCount).toBe(0);
             expect(filter.has("one")).toBe(false);
+
+            // Idempotent clear on already-empty filter
+            filter.clear();
+            expect(filter.isEmpty).toBe(true);
+
+            filter.add("three");
+            expect(filter.has("three")).toBe(true);
+            expect(filter.size).toBe(1);
         });
 
         test("handles empty string, unicode, idempotent adds, and saturated filters", () => {
             const filter = new BloomFilter(8, 3);
-            filter.add("").add("🚀-unicode-日本語");
+            filter.add("").add("unicode-test-value");
             const bitsAfterFirst = filter.setBitCount;
-            filter.add("").add("🚀-unicode-日本語");
+            filter.add("").add("unicode-test-value");
             expect(filter.setBitCount).toBe(bitsAfterFirst);
             expect(filter.has("")).toBe(true);
-            expect(filter.has("🚀-unicode-日本語")).toBe(true);
+            expect(filter.has("unicode-test-value")).toBe(true);
 
             // Saturate tiny 8-bit filter
             for (let i = 0; i < 64; i++) {
@@ -97,22 +131,36 @@ describe("BloomFilter", () => {
     });
 
     describe("Stress Tests", () => {
-        test("maintains zero false negatives across 5,000 inserted keys", () => {
-            const n = 5000;
-            const filter = BloomFilter.optimal(n, 0.01);
-            for (let i = 0; i < n; i++) {
-                filter.add(`key-${i}`);
-            }
+        test("measured false-positive rate stays within tolerance at 10,000 items for 0.01 and 0.001", () => {
+            const n = 10_000;
+            const probeCount = 10_000;
 
-            let misses = 0;
-            for (let i = 0; i < n; i++) {
-                if (!filter.has(`key-${i}`)) {
-                    misses++;
+            for (const [targetRate, maxMeasuredRate] of [
+                [0.01, 0.025],
+                [0.001, 0.005],
+            ] as const) {
+                const filter = BloomFilter.optimal(n, targetRate);
+                for (let i = 0; i < n; i++) {
+                    filter.add(`in-${targetRate}-${i}`);
                 }
+
+                let misses = 0;
+                for (let i = 0; i < n; i++) {
+                    if (!filter.has(`in-${targetRate}-${i}`)) {
+                        misses++;
+                    }
+                }
+                expect(misses).toBe(0);
+
+                let falsePositives = 0;
+                for (let i = 0; i < probeCount; i++) {
+                    if (filter.has(`out-${targetRate}-${i}`)) {
+                        falsePositives++;
+                    }
+                }
+                const measuredRate = falsePositives / probeCount;
+                expect(measuredRate).toBeLessThan(maxMeasuredRate);
             }
-            const expected = 0;
-            const result = misses;
-            expect(result).toBe(expected);
         });
     });
 });

@@ -52,11 +52,15 @@ describe("Queue", () => {
             expect(queue.isEmpty).toBe(true);
         });
 
-        test("validates initialCapacity with Queue-specific RangeError", () => {
+        test("validates initialCapacity with Queue-specific TypeError and RangeError", () => {
+            expect(() => new Queue("8" as unknown as number)).toThrow(
+                TypeError
+            );
             expect(() => new Queue(-5)).toThrow(
                 /Queue initialCapacity must be a non-negative integer/
             );
             expect(() => new Queue(2.2)).toThrow(RangeError);
+            expect(new Queue(32).isEmpty).toBe(true);
         });
 
         test("supports undefined as an explicit queued element", () => {

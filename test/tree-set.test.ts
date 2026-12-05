@@ -29,6 +29,12 @@ describe("TreeSet", () => {
                         123 as unknown as (a: number, b: number) => number
                     )
             ).toThrow(TypeError);
+            expect(() =>
+                TreeSet.from(
+                    [1, 2],
+                    null as unknown as (a: number, b: number) => number
+                )
+            ).toThrow(TypeError);
 
             const set = TreeSet.from<number>([]);
             expect(set.isEmpty).toBe(true);
@@ -36,6 +42,27 @@ describe("TreeSet", () => {
             expect(set.max()).toBe(undefined);
             expect(set.floor(1)).toBe(undefined);
             expect(set.ceil(1)).toBe(undefined);
+        });
+
+        test("handles NaN, -0/+0, bigint, and boundary floor/ceil/range queries", () => {
+            const nums = TreeSet.from([
+                Number.NaN,
+                1,
+                -0,
+                0,
+                Number.NaN,
+                Infinity,
+            ]);
+            expect(nums.size).toBe(4);
+            expect(Number.isNaN(nums.max())).toBe(true);
+            expect(nums.has(Number.NaN)).toBe(true);
+
+            const bigs = TreeSet.from([3n, 1n, 2n]);
+            expect(bigs.toArray()).toEqual([1n, 2n, 3n]);
+            expect(bigs.floor(0n)).toBe(undefined);
+            expect(bigs.ceil(4n)).toBe(undefined);
+            expect([...bigs.range(3n, 1n)]).toEqual([]);
+            expect([...bigs.range(2n, 2n)]).toEqual([2n]);
         });
 
         test("throws TreeSet-specific error on concurrent modification", () => {

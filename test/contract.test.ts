@@ -1,0 +1,579 @@
+import { BitSet } from "../src/bit-set.js";
+import { Deque } from "../src/deque.js";
+import { DisjointSet } from "../src/disjoint-set.js";
+import { FenwickTree } from "../src/fenwick-tree.js";
+import { Graph } from "../src/graph.js";
+import { BinaryHeap } from "../src/heap.js";
+import { IndexedBinaryHeap } from "../src/indexed-heap.js";
+import { LFUCache } from "../src/lfu-cache.js";
+import { DoublyLinkedList } from "../src/linked-list.js";
+import { LRUCache } from "../src/lru-cache.js";
+import { Queue } from "../src/queue.js";
+import { RingBuffer } from "../src/ring-buffer.js";
+import { SegmentTree } from "../src/segment-tree.js";
+import { Stack } from "../src/stack.js";
+import { TreeMap } from "../src/tree-map.js";
+import { TreeSet } from "../src/tree-set.js";
+import { TrieMap } from "../src/trie.js";
+
+interface IterableStructure {
+    readonly size: number;
+    readonly isEmpty: boolean;
+    clear(): unknown;
+    toArray(): unknown[];
+    [Symbol.iterator](): IterableIterator<unknown>;
+}
+
+interface ExtraIteratorSpec<S> {
+    readonly label: string;
+    readonly create: (s: S) => IterableIterator<unknown>;
+    readonly expectedError: RegExp;
+}
+
+interface StructureDescriptor<S extends IterableStructure> {
+    readonly name: string;
+    readonly createEmpty: () => S;
+    readonly createSample: () => S;
+    readonly insert: (s: S) => void;
+    readonly removeCurrent: (s: S, firstItem: unknown) => void;
+    readonly valueUpdate?: (s: S) => void;
+    readonly failFast: boolean;
+    readonly fixedLength?: boolean;
+    readonly extraIterators?: readonly ExtraIteratorSpec<S>[];
+}
+
+function makeDescriptor<S extends IterableStructure>(
+    d: StructureDescriptor<S>
+): StructureDescriptor<IterableStructure> {
+    return d as unknown as StructureDescriptor<IterableStructure>;
+}
+
+const STRUCTURES: readonly StructureDescriptor<IterableStructure>[] = [
+    makeDescriptor({
+        name: "Stack",
+        createEmpty: () => new Stack<number>(),
+        createSample: () => Stack.from([1, 2, 3]),
+        insert: (s) => {
+            s.push(99);
+        },
+        removeCurrent: (s) => {
+            s.pop();
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "Deque",
+        createEmpty: () => new Deque<number>(),
+        createSample: () => Deque.from([1, 2, 3]),
+        insert: (s) => {
+            s.pushBack(99);
+        },
+        removeCurrent: (s) => {
+            s.popFront();
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "Queue",
+        createEmpty: () => new Queue<number>(),
+        createSample: () => Queue.from([1, 2, 3]),
+        insert: (s) => {
+            s.enqueue(99);
+        },
+        removeCurrent: (s) => {
+            s.dequeue();
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "DoublyLinkedList",
+        createEmpty: () => new DoublyLinkedList<number>(),
+        createSample: () => DoublyLinkedList.from([1, 2, 3]),
+        insert: (s) => {
+            s.pushBack(99);
+        },
+        removeCurrent: (s) => {
+            if (s.head !== undefined) {
+                s.remove(s.head);
+            }
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "BinaryHeap",
+        createEmpty: () => BinaryHeap.min(),
+        createSample: () => BinaryHeap.min([3, 1, 2]),
+        insert: (s) => {
+            s.push(99);
+        },
+        removeCurrent: (s) => {
+            s.pop();
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "drain()",
+                create: (s) => s.drain(),
+                expectedError: /BinaryHeap was modified during drain\(\)/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "IndexedBinaryHeap",
+        createEmpty: () => IndexedBinaryHeap.min<string, number>(),
+        createSample: () =>
+            IndexedBinaryHeap.min([
+                ["a", 1],
+                ["b", 2],
+                ["c", 3],
+            ]),
+        insert: (s) => {
+            s.set("z", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [string, number];
+            s.delete(k);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "drain()",
+                create: (s) => s.drain(),
+                expectedError:
+                    /IndexedBinaryHeap was modified during drain\(\)/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "LRUCache",
+        createEmpty: () => new LRUCache<string, number>(4),
+        createSample: () =>
+            LRUCache.from(
+                [
+                    ["a", 1],
+                    ["b", 2],
+                    ["c", 3],
+                ],
+                4
+            ),
+        insert: (s) => {
+            s.set("z", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [string, number];
+            s.delete(k);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "keys()",
+                create: (s) => s.keys(),
+                expectedError: /LRUCache was modified during iteration/,
+            },
+            {
+                label: "values()",
+                create: (s) => s.values(),
+                expectedError: /LRUCache was modified during iteration/,
+            },
+            {
+                label: "entries()",
+                create: (s) => s.entries(),
+                expectedError: /LRUCache was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "LFUCache",
+        createEmpty: () => new LFUCache<string, number>(4),
+        createSample: () =>
+            LFUCache.from(
+                [
+                    ["a", 1],
+                    ["b", 2],
+                    ["c", 3],
+                ],
+                4
+            ),
+        insert: (s) => {
+            s.set("z", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [string, number];
+            s.delete(k);
+        },
+        valueUpdate: (s) => {
+            s.get("a");
+            s.set("a", 100);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "keys()",
+                create: (s) => s.keys(),
+                expectedError: /LFUCache was modified during iteration/,
+            },
+            {
+                label: "values()",
+                create: (s) => s.values(),
+                expectedError: /LFUCache was modified during iteration/,
+            },
+            {
+                label: "entries()",
+                create: (s) => s.entries(),
+                expectedError: /LFUCache was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "DisjointSet",
+        createEmpty: () => new DisjointSet<number>(),
+        createSample: () => DisjointSet.from([1, 2, 3]),
+        insert: (s) => {
+            s.add(99);
+        },
+        removeCurrent: (s) => {
+            s.clear();
+        },
+        valueUpdate: (s) => {
+            s.union(1, 2);
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "RingBuffer",
+        createEmpty: () => new RingBuffer<number>(4),
+        createSample: () => RingBuffer.from([1, 2, 3], 4),
+        insert: (s) => {
+            s.push(99);
+        },
+        removeCurrent: (s) => {
+            s.popFront();
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "BitSet",
+        createEmpty: () => new BitSet(),
+        createSample: () => BitSet.from([1, 32, 65]),
+        insert: (s) => {
+            s.set(99);
+        },
+        removeCurrent: (s, first) => {
+            s.unset(first as number);
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "TrieMap",
+        createEmpty: () => new TrieMap<number>(),
+        createSample: () =>
+            TrieMap.from([
+                ["a", 1],
+                ["ab", 2],
+                ["abc", 3],
+            ]),
+        insert: (s) => {
+            s.set("zzz", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [string, number];
+            s.delete(k);
+        },
+        valueUpdate: (s) => {
+            s.set("a", 100);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "keys()",
+                create: (s) => s.keys(),
+                expectedError: /TrieMap was modified during iteration/,
+            },
+            {
+                label: "values()",
+                create: (s) => s.values(),
+                expectedError: /TrieMap was modified during iteration/,
+            },
+            {
+                label: "prefixEntries()",
+                create: (s) => s.prefixEntries("a"),
+                expectedError: /TrieMap was modified during iteration/,
+            },
+            {
+                label: "prefixKeys()",
+                create: (s) => s.prefixKeys("a"),
+                expectedError: /TrieMap was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "Graph",
+        createEmpty: () => Graph.directed<string, number>(),
+        createSample: () =>
+            Graph.directed<string, number>()
+                .addEdge("a", "b", 1)
+                .addEdge("a", "c", 2)
+                .addEdge("b", "c", 3),
+        insert: (s) => {
+            s.addVertex("z");
+        },
+        removeCurrent: (s, first) => {
+            s.removeVertex(first as string);
+        },
+        valueUpdate: (s) => {
+            s.addEdge("a", "b", 99);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "vertices()",
+                create: (s) => s.vertices(),
+                expectedError: /Graph was modified during iteration/,
+            },
+            {
+                label: "edges()",
+                create: (s) => s.edges(),
+                expectedError: /Graph was modified during iteration/,
+            },
+            {
+                label: "neighbors()",
+                create: (s) => s.neighbors("a"),
+                expectedError: /Graph was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "TreeMap",
+        createEmpty: () => TreeMap.from<number, string>([]),
+        createSample: () =>
+            TreeMap.from([
+                [1, "a"],
+                [2, "b"],
+                [3, "c"],
+            ]),
+        insert: (s) => {
+            s.set(99, "z");
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [number, string];
+            s.delete(k);
+        },
+        valueUpdate: (s) => {
+            s.set(1, "A");
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "keys()",
+                create: (s) => s.keys(),
+                expectedError: /TreeMap was modified during iteration/,
+            },
+            {
+                label: "values()",
+                create: (s) => s.values(),
+                expectedError: /TreeMap was modified during iteration/,
+            },
+            {
+                label: "range()",
+                create: (s) => s.range(1, 3),
+                expectedError: /TreeMap was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "TreeSet",
+        createEmpty: () => TreeSet.from<number>([]),
+        createSample: () => TreeSet.from([1, 2, 3]),
+        insert: (s) => {
+            s.add(99);
+        },
+        removeCurrent: (s, first) => {
+            s.delete(first as number);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "range()",
+                create: (s) => s.range(1, 3),
+                expectedError: /TreeSet was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "FenwickTree",
+        createEmpty: () => new FenwickTree(0),
+        createSample: () => FenwickTree.from([1, 2, 3]),
+        insert: (s) => {
+            s.add(0, 1);
+        },
+        removeCurrent: (s) => {
+            s.set(0, 0);
+        },
+        valueUpdate: (s) => {
+            s.add(0, 10);
+        },
+        failFast: false,
+        fixedLength: true,
+    }),
+    makeDescriptor({
+        name: "SegmentTree",
+        createEmpty: () => SegmentTree.sum([]),
+        createSample: () => SegmentTree.sum([1, 2, 3]),
+        insert: (s) => {
+            s.set(0, 10);
+        },
+        removeCurrent: (s) => {
+            s.set(0, 0);
+        },
+        valueUpdate: (s) => {
+            s.set(0, 10);
+        },
+        failFast: false,
+        fixedLength: true,
+    }),
+];
+
+describe("Library Contract Suite", () => {
+    describe("Basics", () => {
+        for (const desc of STRUCTURES) {
+            test(`${desc.name}: empty state, clear() chaining/reuse, and fresh toArray() copy`, () => {
+                const empty = desc.createEmpty();
+                expect(empty.size).toBe(0);
+                expect(empty.isEmpty).toBe(true);
+                expect(empty.toArray()).toEqual([]);
+                expect([...empty]).toEqual([]);
+                expect(empty.clear()).toBe(empty);
+
+                const sample = desc.createSample();
+                const expectedIter = [...sample];
+                const copy = sample.toArray();
+                expect(copy).toEqual(expectedIter);
+                expect(sample.size).toBe(expectedIter.length);
+                expect(sample.isEmpty).toBe(false);
+
+                // Mutating toArray() result must not affect the structure
+                copy.push("mutated");
+                expect(sample.toArray()).toEqual(expectedIter);
+
+                const returned = sample.clear();
+                expect(returned).toBe(sample);
+                if (desc.fixedLength) {
+                    expect(sample.size).toBe(expectedIter.length);
+                    expect(sample.toArray()).toEqual([0, 0, 0]);
+                } else {
+                    expect(sample.size).toBe(0);
+                    expect(sample.isEmpty).toBe(true);
+                    expect(sample.toArray()).toEqual([]);
+                    desc.insert(sample);
+                    expect(sample.size).toBe(1);
+                }
+            });
+        }
+    });
+
+    describe("Edge Cases", () => {
+        for (const desc of STRUCTURES) {
+            if (!desc.failFast) {
+                test(`${desc.name}: fixed-length live updates during iteration do not throw`, () => {
+                    const s = desc.createSample();
+                    const seen: unknown[] = [];
+                    for (const item of s) {
+                        seen.push(item);
+                        desc.valueUpdate?.(s);
+                    }
+                    expect(seen.length).toBe(s.size);
+                });
+                continue;
+            }
+
+            test(`${desc.name}: full fail-fast matrix across all iterators`, () => {
+                const expectedDefaultError = new RegExp(
+                    `${desc.name} was modified during iteration`
+                );
+
+                // 1. Mutation before first .next()
+                const s1 = desc.createSample();
+                const it1 = s1[Symbol.iterator]();
+                desc.insert(s1);
+                expect(() => it1.next()).toThrow(expectedDefaultError);
+
+                // 2. Mutation mid-iteration
+                const s2 = desc.createSample();
+                expect(() => {
+                    let count = 0;
+                    for (const _ of s2) {
+                        if (count === 0) {
+                            desc.insert(s2);
+                        }
+                        count++;
+                    }
+                }).toThrow(expectedDefaultError);
+
+                // 3. Mutation on the last element (without break)
+                const s3 = desc.createSample();
+                const total = s3.size;
+                expect(() => {
+                    let count = 0;
+                    for (const _ of s3) {
+                        count++;
+                        if (count === total) {
+                            desc.insert(s3);
+                        }
+                    }
+                }).toThrow(expectedDefaultError);
+
+                // 4. Deleting the current element mid-iteration
+                const s4 = desc.createSample();
+                expect(() => {
+                    for (const item of s4) {
+                        desc.removeCurrent(s4, item);
+                    }
+                }).toThrow(expectedDefaultError);
+
+                // 5. clear() mid-iteration
+                const s5 = desc.createSample();
+                expect(() => {
+                    for (const _ of s5) {
+                        s5.clear();
+                    }
+                }).toThrow(expectedDefaultError);
+
+                // 6. Mutate then break must NOT throw
+                const s6 = desc.createSample();
+                let visitedBeforeBreak = 0;
+                for (const _ of s6) {
+                    visitedBeforeBreak++;
+                    desc.insert(s6);
+                    break;
+                }
+                expect(visitedBeforeBreak).toBe(1);
+
+                // 7. Value-only update must NOT throw
+                if (desc.valueUpdate !== undefined) {
+                    const s7 = desc.createSample();
+                    const seen: unknown[] = [];
+                    for (const item of s7) {
+                        seen.push(item);
+                        desc.valueUpdate(s7);
+                    }
+                    expect(seen.length).toBe(s7.size);
+                }
+
+                // 8. Every extra iterator fails fast on pre-.next() and mid-iteration mutations
+                for (const extra of desc.extraIterators ?? []) {
+                    const se1 = desc.createSample();
+                    const eit1 = extra.create(se1);
+                    desc.insert(se1);
+                    expect(() => eit1.next()).toThrow(extra.expectedError);
+
+                    const se2 = desc.createSample();
+                    expect(() => {
+                        for (const _ of extra.create(se2)) {
+                            desc.insert(se2);
+                        }
+                    }).toThrow(extra.expectedError);
+                }
+            });
+        }
+    });
+});

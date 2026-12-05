@@ -56,6 +56,7 @@ describe("SegmentTree", () => {
             expect(empty.isEmpty).toBe(true);
             expect(empty.at(0)).toBe(undefined);
             expect(() => empty.query(0, 0)).toThrow(RangeError);
+            expect(() => empty.query(0, 0)).toThrow(/empty structure/);
 
             const tree = SegmentTree.sum([1, 2, 3]);
             expect(tree.query(2, 1)).toBe(0);
@@ -63,20 +64,41 @@ describe("SegmentTree", () => {
             expect(tree.at(3)).toBe(undefined);
             expect(() => tree.set(-1, 5)).toThrow(RangeError);
             expect(() => tree.query(0, 3)).toThrow(RangeError);
+            expect(() => tree.set("0" as unknown as number, 5)).toThrow(
+                TypeError
+            );
+            expect(() => tree.query("0" as unknown as number, 2)).toThrow(
+                TypeError
+            );
         });
 
-        test("clear resets to identity and throws on concurrent modification", () => {
+        test("min and max propagate NaN consistently regardless of operand order", () => {
+            const minA = SegmentTree.min([Number.NaN, 5, 1]);
+            const minB = SegmentTree.min([1, 5, Number.NaN]);
+            expect(Number.isNaN(minA.query(0, 2))).toBe(true);
+            expect(Number.isNaN(minB.query(0, 2))).toBe(true);
+
+            const maxA = SegmentTree.max([Number.NaN, 5, 1]);
+            const maxB = SegmentTree.max([1, 5, Number.NaN]);
+            expect(Number.isNaN(maxA.query(0, 2))).toBe(true);
+            expect(Number.isNaN(maxB.query(0, 2))).toBe(true);
+        });
+
+        test("clear resets to identity while preserving length, and live updates during iteration are observed", () => {
             const tree = SegmentTree.sum([1, 2, 3]);
 
-            expect(() => {
-                for (const v of tree) {
-                    if (v === 1) {
-                        tree.set(0, 10);
-                    }
+            const seen: number[] = [];
+            for (const v of tree) {
+                seen.push(v);
+                if (v === 1) {
+                    tree.set(1, 20);
                 }
-            }).toThrow(/SegmentTree was modified during iteration/);
+            }
+            const expectedSeen = [1, 20, 3];
+            expect(seen).toEqual(expectedSeen);
 
             tree.clear();
+            expect(tree.size).toBe(3);
             expect(tree.toArray()).toEqual([0, 0, 0]);
             expect(tree.query(0, 2)).toBe(0);
         });

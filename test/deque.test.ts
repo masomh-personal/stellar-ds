@@ -67,7 +67,10 @@ describe("Deque", () => {
             expect(deque.isEmpty).toBe(true);
         });
 
-        test("validates initialCapacity and throws descriptive RangeError", () => {
+        test("validates initialCapacity with TypeError and RangeError split", () => {
+            expect(() => new Deque("16" as unknown as number)).toThrow(
+                TypeError
+            );
             expect(() => new Deque(-1)).toThrow(RangeError);
             expect(() => new Deque(1.5)).toThrow(RangeError);
             expect(() => new Deque(Number.NaN)).toThrow(RangeError);
@@ -79,6 +82,32 @@ describe("Deque", () => {
             );
             expect(new Deque(0).isEmpty).toBe(true);
             expect(new Deque(50).isEmpty).toBe(true);
+        });
+
+        test("handles grow/shrink hysteresis across 16/32/64 boundaries with pushFront wraparound", () => {
+            const deque = new Deque<number>(16);
+            // Grow past 16 -> 32 -> 64 -> 128 via alternating front/back pushes
+            for (let i = 0; i < 70; i++) {
+                if (i % 2 === 0) {
+                    deque.pushFront(i);
+                } else {
+                    deque.pushBack(i);
+                }
+            }
+            const snapshot = deque.toArray();
+            expect(snapshot.length).toBe(70);
+            // Drain down past 32 -> 16 -> 8 (triggering multiple hysteresis shrinks)
+            for (let i = 0; i < 65; i++) {
+                expect(deque.popFront()).toBe(snapshot[i]);
+            }
+            expect(deque.toArray()).toEqual(snapshot.slice(65));
+            // Grow back again via pushFront to confirm ring integrity after shrinks
+            for (let i = 0; i < 35; i++) {
+                deque.pushFront(1000 + i);
+            }
+            expect(deque.size).toBe(40);
+            expect(deque.peekFront()).toBe(1034);
+            expect(deque.peekBack()).toBe(snapshot[69]);
         });
 
         test("wraps around ring buffer boundaries and preserves order across resize", () => {

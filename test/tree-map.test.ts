@@ -77,6 +77,12 @@ describe("TreeMap", () => {
                         "bad" as unknown as (a: number, b: number) => number
                     )
             ).toThrow(TypeError);
+            expect(() =>
+                TreeMap.from(
+                    [[1, "a"]],
+                    null as unknown as (a: number, b: number) => number
+                )
+            ).toThrow(TypeError);
 
             const map = TreeMap.from<number, string>([]);
             const expected = [
@@ -112,12 +118,29 @@ describe("TreeMap", () => {
             expect(map.min()).toEqual([1, undefined]);
         });
 
-        test("clear resets map and throws on concurrent modification", () => {
+        test("clear resets map, allows value replacement during iteration, and throws on structural changes", () => {
             const map = TreeMap.from([
                 [1, "a"],
                 [2, "b"],
                 [3, "c"],
             ]);
+
+            for (const [k, v] of map) {
+                map.set(k, v.toUpperCase());
+            }
+            expect([...map.keys()]).toEqual([1, 2, 3]);
+            expect([...map.values()]).toEqual(["A", "B", "C"]);
+
+            // Deleting the current node must throw instead of silently terminating
+            expect(() => {
+                for (const [k] of map) {
+                    if (k === 1) {
+                        map.delete(1);
+                    }
+                }
+            }).toThrow(/TreeMap was modified during iteration/);
+
+            map.set(1, "A");
 
             expect(() => {
                 for (const [k] of map) {
@@ -147,6 +170,31 @@ describe("TreeMap", () => {
             expect(map.isEmpty).toBe(true);
             map.set(10, "ten");
             expect(map.toArray()).toEqual([[10, "ten"]]);
+        });
+
+        test("orders NaN, -0/+0, and bigint keys cleanly via defaultCompare", () => {
+            const numMap = TreeMap.from([
+                [Number.NaN, "nan1"],
+                [Infinity, "inf"],
+                [-0, "zero"],
+                [-Infinity, "neginf"],
+            ]);
+            numMap.set(Number.NaN, "nan2");
+            numMap.set(0, "poszero");
+
+            expect(numMap.size).toBe(4);
+            expect(numMap.get(Number.NaN)).toBe("nan2");
+            expect(numMap.get(-0)).toBe("poszero");
+            expect(numMap.max()?.[1]).toBe("nan2");
+
+            const bigMap = TreeMap.from([
+                [30n, "c"],
+                [10n, "a"],
+                [20n, "b"],
+            ]);
+            expect([...bigMap.keys()]).toEqual([10n, 20n, 30n]);
+            expect(bigMap.floor(25n)).toEqual([20n, "b"]);
+            expect(bigMap.ceil(15n)).toEqual([20n, "b"]);
         });
 
         test("handles inverted range, single-point range, custom comparators, and repeated root deletion", () => {

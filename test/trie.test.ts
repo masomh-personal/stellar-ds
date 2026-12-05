@@ -100,6 +100,13 @@ describe("TrieMap", () => {
             expect(() => trie.longestPrefixOf(0 as unknown as string)).toThrow(
                 TypeError
             );
+            // Eager argument validation (must throw before .next() is called)
+            expect(() => trie.prefixEntries(123 as unknown as string)).toThrow(
+                /TrieMap\.prefixEntries\(\)/
+            );
+            expect(() => trie.prefixKeys(null as unknown as string)).toThrow(
+                /TrieMap\.prefixKeys\(\)/
+            );
         });
 
         test("supports undefined as an explicit stored value", () => {
@@ -162,12 +169,18 @@ describe("TrieMap", () => {
             expect(result).toEqual(expected);
         });
 
-        test("throws on concurrent modification during iteration", () => {
+        test("allows value updates during iteration, exposes direct keys/values, and throws on structural changes", () => {
             const trie = TrieMap.from([
                 ["a", 1],
                 ["ab", 2],
                 ["abc", 3],
             ]);
+
+            for (const [key, val] of trie) {
+                trie.set(key, val * 10);
+            }
+            expect([...trie.keys()]).toEqual(["a", "ab", "abc"]);
+            expect([...trie.values()]).toEqual([10, 20, 30]);
 
             expect(() => {
                 for (const [key] of trie) {

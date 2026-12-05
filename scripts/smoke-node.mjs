@@ -33,7 +33,7 @@ import { RingBuffer } from "../dist/ring-buffer.js";
 import { BitSet } from "../dist/bit-set.js";
 import { TrieMap } from "../dist/trie.js";
 import { IndexedBinaryHeap } from "../dist/indexed-heap.js";
-import { Graph, dijkstra, topologicalSort } from "../dist/graph.js";
+import { Graph, bfs, dfs, dijkstra, topologicalSort } from "../dist/graph.js";
 import { TreeMap } from "../dist/tree-map.js";
 import { TreeSet } from "../dist/tree-set.js";
 import { BloomFilter } from "../dist/bloom-filter.js";
@@ -62,8 +62,11 @@ assert.equal(RootSegmentTree, SegmentTree);
 assert.equal(RootLFUCache, LFUCache);
 assert.equal(rootDefaultCompare, defaultCompare);
 
-// compare
+// compare (including bigint and NaN total order)
 assert.equal(defaultCompare(1, 2), -1);
+assert.equal(defaultCompare(1n, 2n), -1);
+assert.equal(defaultCompare(Number.POSITIVE_INFINITY, Number.NaN), -1);
+assert.equal(defaultCompare(Number.NaN, Number.NaN), 0);
 assert.equal(reverseCompare(defaultCompare)(1, 2), 1);
 
 // Stack
@@ -92,9 +95,10 @@ assert.deepEqual(list.toArray(), ["b", "a"]);
 assert.equal(list.remove(a), "a");
 assert.equal(list.size, 1);
 
-// BinaryHeap
+// BinaryHeap (number and bigint)
 const heap = BinaryHeap.min([4, 1, 3, 2]);
 assert.deepEqual([...heap.drain()], [1, 2, 3, 4]);
+assert.deepEqual([...BinaryHeap.min([3n, 1n, 2n]).drain()], [1n, 2n, 3n]);
 
 // LRUCache
 const cache = new LRUCache(2);
@@ -107,9 +111,13 @@ assert.deepEqual(cache.toArray(), [
     ["c", 3],
 ]);
 
-// DisjointSet
+// DisjointSet (non-structural union allowed during iteration)
 const ds = DisjointSet.from(["a", "b", "c"]);
-assert.equal(ds.union("a", "b"), true);
+for (const item of ds) {
+    if (item === "a") {
+        ds.union("a", "b");
+    }
+}
 assert.equal(ds.connected("a", "b"), true);
 assert.equal(ds.componentCount, 2);
 
@@ -123,12 +131,15 @@ const bitsA = BitSet.from([0, 31, 32]);
 const bitsB = BitSet.from([31, 64]);
 assert.deepEqual(bitsA.intersection(bitsB).toArray(), [31]);
 
-// TrieMap
+// TrieMap (value updates allowed during iteration)
 const trie = TrieMap.from([
     ["/api", "api"],
     ["/api/users", "users"],
 ]);
-assert.deepEqual(trie.longestPrefixOf("/api/users/1"), ["/api/users", "users"]);
+for (const [k, v] of trie) {
+    trie.set(k, v.toUpperCase());
+}
+assert.deepEqual(trie.longestPrefixOf("/api/users/1"), ["/api/users", "USERS"]);
 
 // IndexedBinaryHeap
 const pq = IndexedBinaryHeap.min([
@@ -138,39 +149,55 @@ const pq = IndexedBinaryHeap.min([
 pq.set("a", 1);
 assert.deepEqual(pq.pop(), ["a", 1]);
 
-// Graph
+// Graph (including negative-cycle check and fail-fast bfs/dfs)
 const graph = Graph.directed();
 graph.addEdge("a", "b", 2).addEdge("b", "c", 3);
 assert.deepEqual(topologicalSort(graph), ["a", "b", "c"]);
 assert.equal(dijkstra(graph, "a").get("c")?.distance, 5);
+assert.deepEqual([...bfs(graph, "a")], ["a", "b", "c"]);
+assert.deepEqual([...dfs(graph, "a")], ["a", "b", "c"]);
+const negCycle = Graph.directed().addEdge("a", "b", 1).addEdge("b", "a", -2);
+assert.throws(() => dijkstra(negCycle, "a"), RangeError);
 
-// TreeMap & TreeSet
+// TreeMap & TreeSet (value update during iteration + NaN ordering)
 const treeMap = TreeMap.from([
     [20, "b"],
     [10, "a"],
     [30, "c"],
 ]);
-assert.deepEqual(treeMap.floor(25), [20, "b"]);
-const treeSet = TreeSet.from([3, 1, 2]);
-assert.deepEqual(treeSet.toArray(), [1, 2, 3]);
+for (const [k, v] of treeMap) {
+    treeMap.set(k, v.toUpperCase());
+}
+assert.deepEqual(treeMap.floor(25), [20, "B"]);
+const treeSet = TreeSet.from([Number.NaN, 3, 1, 2, Number.NaN]);
+assert.equal(treeSet.size, 4);
+assert.equal(Number.isNaN(treeSet.max()), true);
 
-// BloomFilter
+// BloomFilter (non-iterable, no toArray)
 const bloom = BloomFilter.optimal(100, 0.01);
 bloom.add("stellar-ds");
 assert.equal(bloom.has("stellar-ds"), true);
+assert.equal(Symbol.iterator in bloom, false);
+assert.equal("toArray" in bloom, false);
 
-// FenwickTree
+// FenwickTree (precision on set + live iteration)
 const ft = FenwickTree.from([1, 2, 3, 4]);
 ft.add(1, 5);
 assert.equal(ft.rangeSum(1, 3), 14);
+ft.set(0, 1e17);
+ft.set(0, 1);
+assert.equal(ft.at(0), 1);
 
 // SegmentTree
 const seg = SegmentTree.max([4, 9, 2, 7]);
 assert.equal(seg.query(0, 3), 9);
 
-// LFUCache
+// LFUCache (O(1) frequency list + value update during iteration)
 const lfu = new LFUCache(2);
 lfu.set("hot", 1).set("cold", 2);
+for (const [k, v] of lfu) {
+    lfu.set(k, v + 10);
+}
 lfu.get("hot");
 lfu.set("new", 3);
 assert.equal(lfu.has("hot"), true);

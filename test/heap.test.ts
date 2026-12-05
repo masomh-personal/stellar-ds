@@ -165,20 +165,32 @@ describe("BinaryHeap", () => {
             expect(heap.peek()).toBe(99);
         });
 
-        test("handles duplicate, negative, and Infinity values cleanly", () => {
+        test("handles duplicate, negative, Infinity, NaN, and bigint values cleanly", () => {
             const heap = BinaryHeap.min([
                 0,
                 -5,
                 Infinity,
+                Number.NaN,
                 -Infinity,
                 -5,
                 0,
                 Infinity,
             ]);
 
-            const expected = [-Infinity, -5, -5, 0, 0, Infinity, Infinity];
             const result = [...heap.drain()];
-            expect(result).toEqual(expected);
+            expect(result.slice(0, 7)).toEqual([
+                -Infinity,
+                -5,
+                -5,
+                0,
+                0,
+                Infinity,
+                Infinity,
+            ]);
+            expect(Number.isNaN(result[7])).toBe(true);
+
+            const bigHeap = BinaryHeap.min([3n, 1n, 2n]);
+            expect([...bigHeap.drain()]).toEqual([1n, 2n, 3n]);
         });
 
         test("supports undefined as an explicit element with a custom comparator", () => {
