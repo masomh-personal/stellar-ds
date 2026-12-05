@@ -1,4 +1,4 @@
-import { assertPositiveCapacity } from "./internal/capacity.js";
+import { assertPositiveInt } from "./internal/validation.js";
 
 /**
  * Fixed-capacity circular ring buffer that overwrites the oldest element when full.
@@ -22,8 +22,8 @@ import { assertPositiveCapacity } from "./internal/capacity.js";
  * ```
  */
 export class RingBuffer<T> {
-    #buffer: (T | undefined)[];
-    #capacity: number;
+    readonly #buffer: (T | undefined)[];
+    readonly #capacity: number;
     #head = 0;
     #size = 0;
     #version = 0;
@@ -34,10 +34,11 @@ export class RingBuffer<T> {
      * Time complexity: O(capacity).
      *
      * @param capacity - Fixed maximum number of elements (positive integer `<= 1073741824`).
+     * @throws {TypeError} If `capacity` is not a number.
      * @throws {RangeError} If `capacity` is not a positive integer `<= 1073741824`.
      */
     constructor(capacity: number) {
-        assertPositiveCapacity(capacity, "RingBuffer");
+        assertPositiveInt(capacity, "RingBuffer capacity");
         this.#capacity = capacity;
         this.#buffer = new Array<T | undefined>(capacity);
     }
@@ -54,6 +55,7 @@ export class RingBuffer<T> {
      * @param items - Iterable of initial elements.
      * @param capacity - Fixed maximum number of elements.
      * @returns A new `RingBuffer`.
+     * @throws {TypeError} If `capacity` is not a number.
      * @throws {RangeError} If `capacity` is not a positive integer `<= 1073741824`.
      */
     static from<T>(items: Iterable<T>, capacity: number): RingBuffer<T> {
@@ -260,16 +262,22 @@ export class RingBuffer<T> {
      *
      * @throws {Error} If the buffer is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("RingBuffer was modified during iteration");
+        }
         const len = this.#size;
         const cap = this.#capacity;
         let idx = this.#head;
         for (let i = 0; i < len; i++) {
+            yield this.#buffer[idx] as T;
             if (this.#version !== expectedVersion) {
                 throw new Error("RingBuffer was modified during iteration");
             }
-            yield this.#buffer[idx] as T;
             idx = idx + 1 === cap ? 0 : idx + 1;
         }
     }

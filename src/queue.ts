@@ -1,5 +1,5 @@
 import { Deque } from "./deque.js";
-import { resolveInitialCapacity } from "./internal/capacity.js";
+import { resolveInitialCapacity } from "./internal/validation.js";
 
 /**
  * First-In, First-Out (FIFO) queue composed over {@link Deque}.
@@ -29,11 +29,16 @@ export class Queue<T> {
      * Time complexity: O(1).
      *
      * @param initialCapacity - Optional initial capacity hint (rounded up to a power of 2, minimum 16).
+     * @throws {TypeError} If `initialCapacity` is defined and not a number.
      * @throws {RangeError} If `initialCapacity` is not a finite non-negative integer `<= 1073741824`.
      */
     constructor(initialCapacity?: number) {
-        const capacity = resolveInitialCapacity(initialCapacity, "Queue");
-        this.#deque = new Deque<T>(capacity);
+        if (initialCapacity === undefined) {
+            this.#deque = new Deque<T>();
+        } else {
+            const capacity = resolveInitialCapacity(initialCapacity, "Queue");
+            this.#deque = new Deque<T>(capacity);
+        }
     }
 
     /**
@@ -144,14 +149,19 @@ export class Queue<T> {
      *
      * @throws {Error} If the queue is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
-        const len = this.#deque.size;
-        for (let i = 0; i < len; i++) {
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("Queue was modified during iteration");
+        }
+        for (const item of this.#deque) {
+            yield item;
             if (this.#version !== expectedVersion) {
                 throw new Error("Queue was modified during iteration");
             }
-            yield this.#deque.at(i) as T;
         }
     }
 }

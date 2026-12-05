@@ -20,7 +20,7 @@ import { Stack } from "./stack.js";
  */
 export interface GraphOptions {
     /** Whether edges are directed (`true` by default). */
-    readonly directed?: boolean;
+    readonly directed?: boolean | undefined;
 }
 
 /**
@@ -72,6 +72,16 @@ export interface ShortestPathEntry<V> {
     readonly previous: V | undefined;
 }
 
+let getGraphVersion!: <V, E>(graph: Graph<V, E>) => number;
+
+function assertGraph(graph: unknown, fnName: string): void {
+    if (!(graph instanceof Graph)) {
+        throw new TypeError(
+            `${fnName}() expects a Graph instance, received ${typeof graph}`
+        );
+    }
+}
+
 /**
  * Directed or undirected weighted graph backed by adjacency maps.
  *
@@ -94,10 +104,14 @@ export interface ShortestPathEntry<V> {
  * ```
  */
 export class Graph<V, E = number> {
-    #adj: Map<V, Map<V, E>> = new Map<V, Map<V, E>>();
-    #directed: boolean;
+    readonly #adj: Map<V, Map<V, E>> = new Map<V, Map<V, E>>();
+    readonly #directed: boolean;
     #edgeCount = 0;
     #version = 0;
+
+    static {
+        getGraphVersion = <U, W>(graph: Graph<U, W>): number => graph.#version;
+    }
 
     /**
      * Creates a new empty `Graph`.
@@ -105,8 +119,24 @@ export class Graph<V, E = number> {
      * Time complexity: O(1).
      *
      * @param options - Optional graph configuration (`{ directed: true }` by default).
+     * @throws {TypeError} If `options` is not an object or `options.directed` is defined and not a boolean.
      */
     constructor(options?: GraphOptions) {
+        if (options !== undefined) {
+            if (typeof options !== "object" || options === null) {
+                throw new TypeError(
+                    `Graph options must be an object, received ${options === null ? "null" : typeof options}`
+                );
+            }
+            if (
+                options.directed !== undefined &&
+                typeof options.directed !== "boolean"
+            ) {
+                throw new TypeError(
+                    `Graph options.directed must be a boolean, received ${typeof options.directed}`
+                );
+            }
+        }
         this.#directed = options?.directed ?? true;
     }
 
@@ -229,20 +259,29 @@ export class Graph<V, E = number> {
     }
 
     /**
-     * Adds or updates an edge from `from` to `to` with optional `weight`
-     * (defaults to `1` when omitted for numeric-weighted graphs).
+     * Adds or updates an edge from `from` to `to`.
      *
-     * Automatically adds `from` and `to` vertices if not yet present.
-     * For undirected graphs, updates both directions.
+     * When `E` accepts `number`, `weight` is optional and defaults to `1`. For
+     * non-numeric edge data types, `weight` is required.
+     *
+     * Automatically adds `from` and `to` vertices if not yet present. For
+     * undirected graphs, updates both directions. Overwriting the weight of an
+     * existing edge does not structurally mutate the graph or invalidate active
+     * iterators.
      *
      * Time complexity: O(1).
      *
      * @param from - Source vertex.
      * @param to - Target vertex.
-     * @param weight - Optional edge weight/data (defaults to `1 as E`).
+     * @param args - Edge weight/data (optional when `number` is assignable to `E`, defaults to `1`).
      * @returns `this` for method chaining.
      */
-    addEdge(from: V, to: V, weight: E = 1 as E): this {
+    addEdge(
+        from: V,
+        to: V,
+        ...args: number extends E ? [weight?: E] : [weight: E]
+    ): this {
+        const weight = args.length === 0 ? (1 as E) : (args[0] as E);
         this.addVertex(from);
         this.addVertex(to);
 
@@ -257,8 +296,8 @@ export class Graph<V, E = number> {
 
         if (!existed) {
             this.#edgeCount++;
+            this.#version++;
         }
-        this.#version++;
         return this;
     }
 
@@ -356,20 +395,10 @@ export class Graph<V, E = number> {
      * Time complexity: O(deg(v)).
      *
      * @param vertex - Source vertex.
-     * @throws {Error} If the graph is modified during iteration.
+     * @throws {Error} If the graph is structurally modified during iteration.
      */
-    *neighbors(vertex: V): IterableIterator<[V, E]> {
-        const expectedVersion = this.#version;
-        const map = this.#adj.get(vertex);
-        if (map === undefined) {
-            return;
-        }
-        for (const entry of map.entries()) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("Graph was modified during iteration");
-            }
-            yield entry;
-        }
+    neighbors(vertex: V): IterableIterator<[V, E]> {
+        return this.#iterateNeighbors(vertex, this.#version);
     }
 
     /**
@@ -377,16 +406,10 @@ export class Graph<V, E = number> {
      *
      * Time complexity: O(V).
      *
-     * @throws {Error} If the graph is modified during iteration.
+     * @throws {Error} If the graph is structurally modified during iteration.
      */
-    *vertices(): IterableIterator<V> {
-        const expectedVersion = this.#version;
-        for (const vertex of this.#adj.keys()) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("Graph was modified during iteration");
-            }
-            yield vertex;
-        }
+    vertices(): IterableIterator<V> {
+        return this.#iterateVertices(this.#version);
     }
 
     /**
@@ -395,23 +418,10 @@ export class Graph<V, E = number> {
      *
      * Time complexity: O(V + E).
      *
-     * @throws {Error} If the graph is modified during iteration.
+     * @throws {Error} If the graph is structurally modified during iteration.
      */
-    *edges(): IterableIterator<GraphEdge<V, E>> {
-        const expectedVersion = this.#version;
-        const seen = this.#directed ? undefined : new Set<V>();
-        for (const [from, map] of this.#adj.entries()) {
-            for (const [to, weight] of map.entries()) {
-                if (this.#version !== expectedVersion) {
-                    throw new Error("Graph was modified during iteration");
-                }
-                if (seen !== undefined && seen.has(to)) {
-                    continue;
-                }
-                yield { from, to, weight };
-            }
-            seen?.add(from);
-        }
+    edges(): IterableIterator<GraphEdge<V, E>> {
+        return this.#iterateEdges(this.#version);
     }
 
     /**
@@ -446,10 +456,90 @@ export class Graph<V, E = number> {
      *
      * Time complexity: O(V).
      *
-     * @throws {Error} If the graph is modified during iteration.
+     * @throws {Error} If the graph is structurally modified during iteration.
      */
     [Symbol.iterator](): IterableIterator<V> {
         return this.vertices();
+    }
+
+    *#iterateNeighbors(
+        vertex: V,
+        expectedVersion: number
+    ): IterableIterator<[V, E]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("Graph was modified during iteration");
+        }
+        const map = this.#adj.get(vertex);
+        if (map === undefined) {
+            return;
+        }
+        for (const entry of map.entries()) {
+            yield entry;
+            if (this.#version !== expectedVersion) {
+                throw new Error("Graph was modified during iteration");
+            }
+        }
+    }
+
+    *#iterateVertices(expectedVersion: number): IterableIterator<V> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("Graph was modified during iteration");
+        }
+        for (const vertex of this.#adj.keys()) {
+            yield vertex;
+            if (this.#version !== expectedVersion) {
+                throw new Error("Graph was modified during iteration");
+            }
+        }
+    }
+
+    *#iterateEdges(expectedVersion: number): IterableIterator<GraphEdge<V, E>> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("Graph was modified during iteration");
+        }
+        const seen = this.#directed ? undefined : new Set<V>();
+        for (const [from, map] of this.#adj.entries()) {
+            for (const [to, weight] of map.entries()) {
+                if (seen !== undefined && seen.has(to)) {
+                    continue;
+                }
+                yield { from, to, weight };
+                if (this.#version !== expectedVersion) {
+                    throw new Error("Graph was modified during iteration");
+                }
+            }
+            seen?.add(from);
+        }
+    }
+}
+
+function* bfsIterate<V, E>(
+    graph: Graph<V, E>,
+    start: V,
+    expectedVersion: number
+): IterableIterator<V> {
+    if (getGraphVersion(graph) !== expectedVersion) {
+        throw new Error("Graph was modified during traversal");
+    }
+    if (!graph.hasVertex(start)) {
+        return;
+    }
+    const visited = new Set<V>([start]);
+    const queue = new Queue<V>();
+    queue.enqueue(start);
+
+    while (!queue.isEmpty) {
+        const current = queue.dequeue() as V;
+        yield current;
+        if (getGraphVersion(graph) !== expectedVersion) {
+            throw new Error("Graph was modified during traversal");
+        }
+        for (const [neighbor] of graph.neighbors(current)) {
+            if (!visited.has(neighbor)) {
+                visited.add(neighbor);
+                queue.enqueue(neighbor);
+            }
+        }
     }
 }
 
@@ -464,7 +554,9 @@ export class Graph<V, E = number> {
  * @typeParam E - Edge weight type.
  * @param graph - Graph to traverse.
  * @param start - Starting vertex (yields nothing if absent).
- * @returns Generator yielding visited vertices in BFS order.
+ * @returns Iterator yielding visited vertices in BFS order.
+ * @throws {TypeError} If `graph` is not a `Graph` instance.
+ * @throws {Error} If `graph` is structurally modified during traversal.
  *
  * @example
  * ```ts
@@ -477,50 +569,19 @@ export class Graph<V, E = number> {
  * [...bfs(g, "a")]; // ["a", "b", "c", "d"]
  * ```
  */
-export function* bfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
-    if (!graph.hasVertex(start)) {
-        return;
-    }
-    const visited = new Set<V>([start]);
-    const queue = new Queue<V>();
-    queue.enqueue(start);
-
-    while (!queue.isEmpty) {
-        const current = queue.dequeue() as V;
-        yield current;
-        for (const [neighbor] of graph.neighbors(current)) {
-            if (!visited.has(neighbor)) {
-                visited.add(neighbor);
-                queue.enqueue(neighbor);
-            }
-        }
-    }
+export function bfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
+    assertGraph(graph, "bfs");
+    return bfsIterate(graph, start, getGraphVersion(graph));
 }
 
-/**
- * Iterative depth-first search starting from `start` using an explicit
- * {@link Stack} so deep graphs never overflow the call stack.
- *
- * Time complexity: O(V + E).
- *
- * @typeParam V - Vertex type.
- * @typeParam E - Edge weight type.
- * @param graph - Graph to traverse.
- * @param start - Starting vertex (yields nothing if absent).
- * @returns Generator yielding visited vertices in DFS order.
- *
- * @example
- * ```ts
- * import { Graph, dfs } from "stellar-ds/graph";
- *
- * const g = Graph.directed<string>()
- *     .addEdge("a", "b")
- *     .addEdge("a", "c")
- *     .addEdge("b", "d");
- * [...dfs(g, "a")]; // ["a", "b", "d", "c"]
- * ```
- */
-export function* dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
+function* dfsIterate<V, E>(
+    graph: Graph<V, E>,
+    start: V,
+    expectedVersion: number
+): IterableIterator<V> {
+    if (getGraphVersion(graph) !== expectedVersion) {
+        throw new Error("Graph was modified during traversal");
+    }
     if (!graph.hasVertex(start)) {
         return;
     }
@@ -534,6 +595,9 @@ export function* dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
         }
         visited.add(current);
         yield current;
+        if (getGraphVersion(graph) !== expectedVersion) {
+            throw new Error("Graph was modified during traversal");
+        }
 
         const neighbors: V[] = [];
         for (const [neighbor] of graph.neighbors(current)) {
@@ -548,6 +612,36 @@ export function* dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
 }
 
 /**
+ * Iterative depth-first search starting from `start` using an explicit
+ * {@link Stack} so deep graphs never overflow the call stack.
+ *
+ * Time complexity: O(V + E).
+ *
+ * @typeParam V - Vertex type.
+ * @typeParam E - Edge weight type.
+ * @param graph - Graph to traverse.
+ * @param start - Starting vertex (yields nothing if absent).
+ * @returns Iterator yielding visited vertices in DFS order.
+ * @throws {TypeError} If `graph` is not a `Graph` instance.
+ * @throws {Error} If `graph` is structurally modified during traversal.
+ *
+ * @example
+ * ```ts
+ * import { Graph, dfs } from "stellar-ds/graph";
+ *
+ * const g = Graph.directed<string>()
+ *     .addEdge("a", "b")
+ *     .addEdge("a", "c")
+ *     .addEdge("b", "d");
+ * [...dfs(g, "a")]; // ["a", "b", "d", "c"]
+ * ```
+ */
+export function dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
+    assertGraph(graph, "dfs");
+    return dfsIterate(graph, start, getGraphVersion(graph));
+}
+
+/**
  * Computes a topological ordering of a directed acyclic graph (DAG) using
  * Kahn's algorithm, or returns `undefined` if a cycle is detected.
  *
@@ -557,6 +651,7 @@ export function* dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
  * @typeParam E - Edge weight type.
  * @param graph - Directed graph to sort.
  * @returns Vertices in topological order, or `undefined` if cyclic.
+ * @throws {TypeError} If `graph` is not a `Graph` instance.
  * @throws {RangeError} If `graph` is undirected.
  *
  * @example
@@ -570,6 +665,7 @@ export function* dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
  * ```
  */
 export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
+    assertGraph(graph, "topologicalSort");
     if (!graph.isDirected) {
         throw new RangeError(
             "topologicalSort() requires a directed Graph, received an undirected Graph"
@@ -580,8 +676,10 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
     for (const vertex of graph.vertices()) {
         inDegrees.set(vertex, 0);
     }
-    for (const { to } of graph.edges()) {
-        inDegrees.set(to, (inDegrees.get(to) ?? 0) + 1);
+    for (const vertex of inDegrees.keys()) {
+        for (const [neighbor] of graph.neighbors(vertex)) {
+            inDegrees.set(neighbor, (inDegrees.get(neighbor) as number) + 1);
+        }
     }
 
     const ready = new Queue<V>();
@@ -618,8 +716,9 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
  * @typeParam E - Edge weight type.
  * @param graph - Graph to search.
  * @param start - Source vertex.
- * @param getWeight - Optional numeric weight extractor when `E` is not `number`.
+ * @param getWeight - Numeric weight extractor (optional for `Graph<V, number>`, required for custom edge types).
  * @returns Map of reachable vertices to their shortest distance and predecessor.
+ * @throws {TypeError} If `graph` is not a `Graph` instance, `getWeight` is defined and not a function, or an edge weight is not a number.
  * @throws {RangeError} If any traversed edge weight is negative or non-finite.
  *
  * @example
@@ -633,11 +732,28 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
  * dijkstra(g, "edge", (w) => w.ms).get("db"); // { distance: 20, previous: "api" }
  * ```
  */
-export function dijkstra<V, E = number>(
+export function dijkstra<V>(
+    graph: Graph<V, number>,
+    start: V,
+    getWeight?: (edgeWeight: number) => number
+): Map<V, ShortestPathEntry<V>>;
+export function dijkstra<V, E>(
+    graph: Graph<V, E>,
+    start: V,
+    getWeight: (edgeWeight: E) => number
+): Map<V, ShortestPathEntry<V>>;
+export function dijkstra<V, E>(
     graph: Graph<V, E>,
     start: V,
     getWeight?: (edgeWeight: E) => number
 ): Map<V, ShortestPathEntry<V>> {
+    assertGraph(graph, "dijkstra");
+    if (getWeight !== undefined && typeof getWeight !== "function") {
+        throw new TypeError(
+            `dijkstra() getWeight must be a function, received ${typeof getWeight}`
+        );
+    }
+
     const result = new Map<V, ShortestPathEntry<V>>();
     if (!graph.hasVertex(start)) {
         return result;
@@ -655,21 +771,22 @@ export function dijkstra<V, E = number>(
         });
 
         for (const [neighbor, rawWeight] of graph.neighbors(current)) {
-            if (result.has(neighbor)) {
-                continue;
-            }
             const weight =
                 getWeight !== undefined
                     ? getWeight(rawWeight)
                     : (rawWeight as unknown as number);
-            if (
-                typeof weight !== "number" ||
-                !Number.isFinite(weight) ||
-                weight < 0
-            ) {
+            if (typeof weight !== "number") {
+                throw new TypeError(
+                    `dijkstra() edge weight must be a number, received ${typeof weight}`
+                );
+            }
+            if (!Number.isFinite(weight) || weight < 0) {
                 throw new RangeError(
                     `dijkstra() requires finite non-negative edge weights, received ${String(weight)}`
                 );
+            }
+            if (result.has(neighbor)) {
+                continue;
             }
             const candidate = currentDist + weight;
             const best = dist.get(neighbor);

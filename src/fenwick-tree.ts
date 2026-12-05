@@ -1,37 +1,17 @@
-import { MAX_RING_BUFFER_CAPACITY } from "./internal/capacity.js";
-
-function assertLength(length: number): void {
-    if (
-        typeof length !== "number" ||
-        !Number.isInteger(length) ||
-        length < 0 ||
-        length > MAX_RING_BUFFER_CAPACITY
-    ) {
-        throw new RangeError(
-            `FenwickTree length must be a non-negative integer <= ${MAX_RING_BUFFER_CAPACITY}, received ${String(length)}`
-        );
-    }
-}
-
-function assertIndex(index: number, size: number, method: string): void {
-    if (
-        typeof index !== "number" ||
-        !Number.isInteger(index) ||
-        index < 0 ||
-        index >= size
-    ) {
-        throw new RangeError(
-            `FenwickTree.${method}() index must be an integer in [0, ${size - 1}], received ${String(index)}`
-        );
-    }
-}
+import {
+    assertFiniteNumber,
+    assertIndex,
+    assertNonNegativeInt,
+} from "./internal/validation.js";
 
 /**
  * Fenwick tree (Binary Indexed Tree) supporting O(log n) point updates and
  * O(log n) prefix/range sum queries in O(n) space.
  *
  * Ideal for live leaderboards, real-time analytics rollups, order-book
- * cumulative volume, and weighted random sampling.
+ * cumulative volume, and weighted random sampling. Because its length is fixed
+ * after construction, iteration reads live values and does not throw on point
+ * updates.
  *
  * @example
  * ```ts
@@ -44,9 +24,8 @@ function assertIndex(index: number, size: number, method: string): void {
  * ```
  */
 export class FenwickTree {
-    #tree: Float64Array;
-    #values: Float64Array;
-    #version = 0;
+    readonly #tree: Float64Array;
+    readonly #values: Float64Array;
 
     /**
      * Creates a zero-initialized `FenwickTree` of `length` elements.
@@ -54,21 +33,24 @@ export class FenwickTree {
      * Time complexity: O(length).
      *
      * @param length - Fixed number of elements (non-negative integer `<= 1073741824`).
+     * @throws {TypeError} If `length` is not a number.
      * @throws {RangeError} If `length` is not a non-negative integer `<= 1073741824`.
      */
     constructor(length: number) {
-        assertLength(length);
+        assertNonNegativeInt(length, "FenwickTree length");
         this.#values = new Float64Array(length);
         this.#tree = new Float64Array(length + 1);
     }
 
     /**
-     * Builds a `FenwickTree` from an iterable of numbers in O(n) time.
+     * Builds a `FenwickTree` from an iterable of finite numbers in O(n) time.
      *
      * Time complexity: O(n).
      *
-     * @param values - Iterable of numeric values.
+     * @param values - Iterable of finite numeric values.
      * @returns A new `FenwickTree`.
+     * @throws {TypeError} If any element is not a number.
+     * @throws {RangeError} If any element is `NaN` or `±Infinity`, or length exceeds `1073741824`.
      */
     static from(values: Iterable<number>): FenwickTree {
         const arr = Array.from(values);
@@ -76,6 +58,7 @@ export class FenwickTree {
         const len = arr.length;
         for (let i = 0; i < len; i++) {
             const v = arr[i] as number;
+            assertFiniteNumber(v, "FenwickTree.from() value");
             ft.#values[i] = v;
             const idx = i + 1;
             ft.#tree[idx] = (ft.#tree[idx] as number) + v;
@@ -131,35 +114,40 @@ export class FenwickTree {
      * Time complexity: O(log n).
      *
      * @param index - Zero-based index in `[0, size - 1]`.
-     * @param delta - Numeric delta to add.
+     * @param delta - Finite numeric delta to add.
      * @returns `this` for method chaining.
-     * @throws {RangeError} If `index` is out of bounds.
+     * @throws {TypeError} If `index` or `delta` is not a number.
+     * @throws {RangeError} If `index` is out of bounds or `delta` is not finite.
      */
     add(index: number, delta: number): this {
-        assertIndex(index, this.#values.length, "add");
+        assertIndex(index, this.#values.length, "FenwickTree.add()");
+        assertFiniteNumber(delta, "FenwickTree.add() delta");
         this.#values[index] = (this.#values[index] as number) + delta;
-        const len = this.#values.length;
-        for (let i = index + 1; i <= len; i += i & -i) {
-            this.#tree[i] = (this.#tree[i] as number) + delta;
-        }
-        this.#version++;
+        this.#propagate(index, delta);
         return this;
     }
 
     /**
      * Replaces the element at `index` with `value`.
      *
+     * Stores `value` directly in the backing values array to avoid
+     * `old + (value - old)` floating-point rounding drift.
+     *
      * Time complexity: O(log n).
      *
      * @param index - Zero-based index in `[0, size - 1]`.
-     * @param value - New numeric value.
+     * @param value - New finite numeric value.
      * @returns `this` for method chaining.
-     * @throws {RangeError} If `index` is out of bounds.
+     * @throws {TypeError} If `index` or `value` is not a number.
+     * @throws {RangeError} If `index` is out of bounds or `value` is not finite.
      */
     set(index: number, value: number): this {
-        assertIndex(index, this.#values.length, "set");
+        assertIndex(index, this.#values.length, "FenwickTree.set()");
+        assertFiniteNumber(value, "FenwickTree.set() value");
         const delta = value - (this.#values[index] as number);
-        return this.add(index, delta);
+        this.#values[index] = value;
+        this.#propagate(index, delta);
+        return this;
     }
 
     /**
@@ -169,15 +157,12 @@ export class FenwickTree {
      *
      * @param index - Zero-based inclusive upper bound in `[0, size - 1]`.
      * @returns Sum of elements from `0` through `index`.
+     * @throws {TypeError} If `index` is not a number.
      * @throws {RangeError} If `index` is out of bounds.
      */
     prefixSum(index: number): number {
-        assertIndex(index, this.#values.length, "prefixSum");
-        let sum = 0;
-        for (let i = index + 1; i > 0; i -= i & -i) {
-            sum += this.#tree[i] as number;
-        }
-        return sum;
+        assertIndex(index, this.#values.length, "FenwickTree.prefixSum()");
+        return this.#prefixSum(index);
     }
 
     /**
@@ -189,21 +174,25 @@ export class FenwickTree {
      * @param left - Zero-based inclusive lower bound.
      * @param right - Zero-based inclusive upper bound.
      * @returns Sum of elements in `[left, right]`.
+     * @throws {TypeError} If `left` or `right` is not a number.
      * @throws {RangeError} If `left` or `right` is out of bounds.
      */
     rangeSum(left: number, right: number): number {
-        assertIndex(left, this.#values.length, "rangeSum");
-        assertIndex(right, this.#values.length, "rangeSum");
+        assertIndex(left, this.#values.length, "FenwickTree.rangeSum()");
+        assertIndex(right, this.#values.length, "FenwickTree.rangeSum()");
         if (left > right) {
             return 0;
         }
         return left === 0
-            ? this.prefixSum(right)
-            : this.prefixSum(right) - this.prefixSum(left - 1);
+            ? this.#prefixSum(right)
+            : this.#prefixSum(right) - this.#prefixSum(left - 1);
     }
 
     /**
-     * Resets all elements to `0` while keeping the fixed `size`.
+     * Resets all elements to `0` while keeping the fixed `size` unchanged.
+     *
+     * Because `FenwickTree` is a fixed-length structure, `clear()` zeroes every
+     * slot rather than shrinking `size` to `0`.
      *
      * Time complexity: O(n).
      *
@@ -213,7 +202,6 @@ export class FenwickTree {
         if (this.#values.length > 0) {
             this.#values.fill(0);
             this.#tree.fill(0);
-            this.#version++;
         }
         return this;
     }
@@ -230,20 +218,29 @@ export class FenwickTree {
     }
 
     /**
-     * Iterates over all element values from index `0` to `size - 1`.
+     * Iterates over all live element values from index `0` to `size - 1`.
      *
      * Time complexity: O(n).
-     *
-     * @throws {Error} If the tree is modified during iteration.
      */
     *[Symbol.iterator](): IterableIterator<number> {
-        const expectedVersion = this.#version;
         const len = this.#values.length;
         for (let i = 0; i < len; i++) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("FenwickTree was modified during iteration");
-            }
             yield this.#values[i] as number;
         }
+    }
+
+    #propagate(index: number, delta: number): void {
+        const len = this.#values.length;
+        for (let i = index + 1; i <= len; i += i & -i) {
+            this.#tree[i] = (this.#tree[i] as number) + delta;
+        }
+    }
+
+    #prefixSum(index: number): number {
+        let sum = 0;
+        for (let i = index + 1; i > 0; i -= i & -i) {
+            sum += this.#tree[i] as number;
+        }
+        return sum;
     }
 }

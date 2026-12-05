@@ -1,5 +1,9 @@
 import { BitSet } from "./bit-set.js";
-import { assertPositiveCapacity } from "./internal/capacity.js";
+import {
+    assertFiniteNumber,
+    assertPositiveInt,
+    assertString,
+} from "./internal/validation.js";
 
 function fnv1a32(value: string, seed: number): number {
     let hash = seed >>> 0;
@@ -20,14 +24,6 @@ function murmix32(value: string): number {
     return (h ^ (h >>> 16)) >>> 0;
 }
 
-function assertStringValue(value: unknown, method: string): void {
-    if (typeof value !== "string") {
-        throw new TypeError(
-            `BloomFilter.${method}() expects a string value, received ${typeof value}`
-        );
-    }
-}
-
 /**
  * Space-efficient probabilistic membership filter backed by {@link BitSet}.
  *
@@ -35,6 +31,10 @@ function assertStringValue(value: unknown, method: string): void {
  * membership in O(k) time with zero false negatives and a tunable false
  * positive rate. Ideal for cache-penetration guards, crawler URL deduplication,
  * and blocklist pre-filtering.
+ *
+ * Because a Bloom filter hashes inputs irreversibly and does not store the
+ * original strings, it is intentionally non-iterable and does not expose
+ * `[Symbol.iterator]` or `toArray`.
  *
  * @example
  * ```ts
@@ -48,11 +48,10 @@ function assertStringValue(value: unknown, method: string): void {
  * ```
  */
 export class BloomFilter {
-    #bits: BitSet;
-    #bitCount: number;
-    #hashCount: number;
+    readonly #bits: BitSet;
+    readonly #bitCount: number;
+    readonly #hashCount: number;
     #size = 0;
-    #version = 0;
 
     /**
      * Creates a new `BloomFilter` with `bitCount` bits and `hashCount` hash functions.
@@ -61,11 +60,12 @@ export class BloomFilter {
      *
      * @param bitCount - Number of bits in the filter (positive integer `<= 1073741824`).
      * @param hashCount - Number of hash probes per element (positive integer `<= 64`).
+     * @throws {TypeError} If `bitCount` or `hashCount` is not a number.
      * @throws {RangeError} If `bitCount` or `hashCount` is out of range.
      */
     constructor(bitCount: number, hashCount: number) {
-        assertPositiveCapacity(bitCount, "BloomFilter bitCount");
-        assertPositiveCapacity(hashCount, "BloomFilter hashCount", 64);
+        assertPositiveInt(bitCount, "BloomFilter bitCount");
+        assertPositiveInt(hashCount, "BloomFilter hashCount", 64);
         this.#bitCount = bitCount;
         this.#hashCount = hashCount;
         this.#bits = new BitSet(bitCount);
@@ -84,21 +84,18 @@ export class BloomFilter {
      * @param expectedItems - Expected number of distinct items to insert (positive integer).
      * @param falsePositiveRate - Desired false-positive probability in `(0, 1)` (default `0.01`).
      * @returns Optimally sized `BloomFilter`.
+     * @throws {TypeError} If `expectedItems` or `falsePositiveRate` is not a number.
      * @throws {RangeError} If `expectedItems` is not a positive integer or `falsePositiveRate` is not in `(0, 1)`.
      */
     static optimal(
         expectedItems: number,
         falsePositiveRate = 0.01
     ): BloomFilter {
-        assertPositiveCapacity(expectedItems, "BloomFilter expectedItems");
-        if (
-            typeof falsePositiveRate !== "number" ||
-            !Number.isFinite(falsePositiveRate) ||
-            falsePositiveRate <= 0 ||
-            falsePositiveRate >= 1
-        ) {
+        assertPositiveInt(expectedItems, "BloomFilter expectedItems");
+        assertFiniteNumber(falsePositiveRate, "BloomFilter falsePositiveRate");
+        if (falsePositiveRate <= 0 || falsePositiveRate >= 1) {
             throw new RangeError(
-                `BloomFilter falsePositiveRate must be a finite number in (0, 1), received ${String(falsePositiveRate)}`
+                `BloomFilter falsePositiveRate must be in (0, 1), received ${String(falsePositiveRate)}`
             );
         }
         const ln2 = Math.LN2;
@@ -170,16 +167,9 @@ export class BloomFilter {
      * @throws {TypeError} If `value` is not a string.
      */
     add(value: string): this {
-        assertStringValue(value, "add");
-        const h1 = fnv1a32(value, 0x811c9dc5);
-        const h2 = murmix32(value) | 1; // Odd step ensures full coverage when bitCount is even
-        const m = this.#bitCount;
-        for (let i = 0; i < this.#hashCount; i++) {
-            const index = ((h1 + Math.imul(i, h2)) >>> 0) % m;
-            this.#bits.set(index);
-        }
+        assertString(value, "BloomFilter.add() value");
+        this.#probe(value, true);
         this.#size++;
-        this.#version++;
         return this;
     }
 
@@ -196,20 +186,11 @@ export class BloomFilter {
      * @throws {TypeError} If `value` is not a string.
      */
     has(value: string): boolean {
-        assertStringValue(value, "has");
+        assertString(value, "BloomFilter.has() value");
         if (this.#size === 0) {
             return false;
         }
-        const h1 = fnv1a32(value, 0x811c9dc5);
-        const h2 = murmix32(value) | 1;
-        const m = this.#bitCount;
-        for (let i = 0; i < this.#hashCount; i++) {
-            const index = ((h1 + Math.imul(i, h2)) >>> 0) % m;
-            if (!this.#bits.has(index)) {
-                return false;
-            }
-        }
-        return true;
+        return this.#probe(value, false);
     }
 
     /**
@@ -235,41 +216,22 @@ export class BloomFilter {
         if (this.#size > 0 || !this.#bits.isEmpty) {
             this.#bits.clear();
             this.#size = 0;
-            this.#version++;
         }
         return this;
     }
 
-    /**
-     * Returns an ascending array of all currently set bit indices.
-     *
-     * Time complexity: O(bitCount / 32 + setBitCount).
-     *
-     * @returns Sorted array of set bit indices.
-     */
-    toArray(): number[] {
-        return this.#bits.toArray();
-    }
-
-    /**
-     * Iterates over all currently set bit indices in ascending order.
-     *
-     * Time complexity: O(bitCount / 32 + setBitCount).
-     *
-     * @throws {Error} If the filter is modified during iteration.
-     */
-    *[Symbol.iterator](): IterableIterator<number> {
-        const expectedVersion = this.#version;
-        const iter = this.#bits[Symbol.iterator]();
-        while (true) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("BloomFilter was modified during iteration");
+    #probe(value: string, write: boolean): boolean {
+        const h1 = fnv1a32(value, 0x811c9dc5);
+        const h2 = murmix32(value) | 1; // Odd step ensures full coverage when bitCount is even
+        const m = this.#bitCount;
+        for (let i = 0; i < this.#hashCount; i++) {
+            const index = ((h1 + Math.imul(i, h2)) >>> 0) % m;
+            if (write) {
+                this.#bits.set(index);
+            } else if (!this.#bits.has(index)) {
+                return false;
             }
-            const step = iter.next();
-            if (step.done) {
-                return;
-            }
-            yield step.value;
         }
+        return true;
     }
 }

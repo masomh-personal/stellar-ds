@@ -4,6 +4,7 @@ import {
     type Comparable,
     type Comparator,
 } from "./compare.js";
+import { assertComparator } from "./internal/validation.js";
 
 /**
  * Indexed binary heap (indexed priority queue) mapping unique keys to
@@ -28,9 +29,9 @@ import {
  * ```
  */
 export class IndexedBinaryHeap<K, V> {
-    #heap: [K, V][] = [];
-    #indexByKey: Map<K, number> = new Map<K, number>();
-    #compare: Comparator<V>;
+    readonly #heap: [K, V][] = [];
+    readonly #indexByKey: Map<K, number> = new Map<K, number>();
+    readonly #compare: Comparator<V>;
     #version = 0;
 
     /**
@@ -48,11 +49,7 @@ export class IndexedBinaryHeap<K, V> {
         compare: Comparator<V>,
         initialEntries?: Iterable<readonly [K, V]>
     ) {
-        if (typeof compare !== "function") {
-            throw new TypeError(
-                `IndexedBinaryHeap requires a comparator function, received ${typeof compare}`
-            );
-        }
+        assertComparator(compare, "IndexedBinaryHeap");
         this.#compare = compare;
         if (initialEntries !== undefined) {
             for (const [key, value] of initialEntries) {
@@ -75,6 +72,15 @@ export class IndexedBinaryHeap<K, V> {
      *
      * Time complexity: O(n) when `initialEntries` is provided, O(1) otherwise.
      */
+    static min<K>(
+        initialEntries?: Iterable<readonly [K, number]>
+    ): IndexedBinaryHeap<K, number>;
+    static min<K>(
+        initialEntries: Iterable<readonly [K, string]>
+    ): IndexedBinaryHeap<K, string>;
+    static min<K>(
+        initialEntries: Iterable<readonly [K, bigint]>
+    ): IndexedBinaryHeap<K, bigint>;
     static min<K, V extends Comparable = number>(
         initialEntries?: Iterable<readonly [K, V]>
     ): IndexedBinaryHeap<K, V>;
@@ -103,6 +109,15 @@ export class IndexedBinaryHeap<K, V> {
      *
      * Time complexity: O(n) when `initialEntries` is provided, O(1) otherwise.
      */
+    static max<K>(
+        initialEntries?: Iterable<readonly [K, number]>
+    ): IndexedBinaryHeap<K, number>;
+    static max<K>(
+        initialEntries: Iterable<readonly [K, string]>
+    ): IndexedBinaryHeap<K, string>;
+    static max<K>(
+        initialEntries: Iterable<readonly [K, bigint]>
+    ): IndexedBinaryHeap<K, bigint>;
     static max<K, V extends Comparable = number>(
         initialEntries?: Iterable<readonly [K, V]>
     ): IndexedBinaryHeap<K, V>;
@@ -324,12 +339,7 @@ export class IndexedBinaryHeap<K, V> {
      * @returns Sorted array of `[key, value]` tuples.
      */
     toSortedArray(): [K, V][] {
-        const copy = new IndexedBinaryHeap<K, V>(this.#compare, this.#heap);
-        const result: [K, V][] = [];
-        while (!copy.isEmpty) {
-            result.push(copy.pop() as [K, V]);
-        }
-        return result;
+        return this.toArray().sort((a, b) => this.#compare(a[1], b[1]));
     }
 
     /**
@@ -339,18 +349,8 @@ export class IndexedBinaryHeap<K, V> {
      *
      * @throws {Error} If the heap is modified externally during `drain()`.
      */
-    *drain(): Generator<[K, V], void, undefined> {
-        let expectedVersion = this.#version;
-        while (this.#heap.length > 0) {
-            if (this.#version !== expectedVersion) {
-                throw new Error(
-                    "IndexedBinaryHeap was modified during drain()"
-                );
-            }
-            const entry = this.pop() as [K, V];
-            expectedVersion = this.#version;
-            yield entry;
-        }
+    drain(): IterableIterator<[K, V]> {
+        return this.#drain(this.#version);
     }
 
     /**
@@ -360,16 +360,40 @@ export class IndexedBinaryHeap<K, V> {
      *
      * @throws {Error} If the heap is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<[K, V]> {
-        const expectedVersion = this.#version;
-        for (let i = 0; i < this.#heap.length; i++) {
+    [Symbol.iterator](): IterableIterator<[K, V]> {
+        return this.#iterate(this.#version);
+    }
+
+    *#drain(expectedVersion: number): IterableIterator<[K, V]> {
+        let version = expectedVersion;
+        if (this.#version !== version) {
+            throw new Error("IndexedBinaryHeap was modified during drain()");
+        }
+        while (this.#heap.length > 0) {
+            const entry = this.pop() as [K, V];
+            version = this.#version;
+            yield entry;
+            if (this.#version !== version) {
+                throw new Error(
+                    "IndexedBinaryHeap was modified during drain()"
+                );
+            }
+        }
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<[K, V]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("IndexedBinaryHeap was modified during iteration");
+        }
+        const len = this.#heap.length;
+        for (let i = 0; i < len; i++) {
+            const entry = this.#heap[i] as [K, V];
+            yield [entry[0], entry[1]];
             if (this.#version !== expectedVersion) {
                 throw new Error(
                     "IndexedBinaryHeap was modified during iteration"
                 );
             }
-            const entry = this.#heap[i] as [K, V];
-            yield [entry[0], entry[1]];
         }
     }
 

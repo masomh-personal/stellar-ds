@@ -1,4 +1,5 @@
 import { defaultCompare, type Comparable, type Comparator } from "./compare.js";
+import { assertComparator } from "./internal/validation.js";
 
 const BLACK = 0;
 const RED = 1;
@@ -44,7 +45,7 @@ function isRed<K, V>(node: RBNode<K, V> | undefined): boolean {
  */
 export class TreeMap<K, V> {
     #root: RBNode<K, V> | undefined = undefined;
-    #compare: Comparator<K>;
+    readonly #compare: Comparator<K>;
     #size = 0;
     #version = 0;
 
@@ -61,11 +62,7 @@ export class TreeMap<K, V> {
         compare: Comparator<K>,
         initialEntries?: Iterable<readonly [K, V]>
     ) {
-        if (typeof compare !== "function") {
-            throw new TypeError(
-                `TreeMap requires a comparator function, received ${typeof compare}`
-            );
-        }
+        assertComparator(compare, "TreeMap");
         this.#compare = compare;
         if (initialEntries !== undefined) {
             for (const [key, value] of initialEntries) {
@@ -76,13 +73,14 @@ export class TreeMap<K, V> {
 
     /**
      * Creates a `TreeMap` populated from `[key, value]` entries.
-     * Defaults to {@link defaultCompare} when keys are `number | string`.
+     * Defaults to {@link defaultCompare} when keys are `number | string | bigint`.
      *
      * Time complexity: O(n log n).
      */
     static from<V>(entries: Iterable<readonly [number, V]>): TreeMap<number, V>;
     static from<V>(entries: Iterable<readonly [string, V]>): TreeMap<string, V>;
-    static from<K extends Comparable, V>(
+    static from<V>(entries: Iterable<readonly [bigint, V]>): TreeMap<bigint, V>;
+    static from<K extends Comparable = number, V = unknown>(
         entries: Iterable<readonly [K, V]>
     ): TreeMap<K, V>;
     static from<K, V>(
@@ -93,7 +91,10 @@ export class TreeMap<K, V> {
         entries: Iterable<readonly [K, V]>,
         compare?: Comparator<K>
     ): TreeMap<K, V> {
-        const cmp = compare ?? (defaultCompare as unknown as Comparator<K>);
+        const cmp =
+            compare === undefined
+                ? (defaultCompare as unknown as Comparator<K>)
+                : compare;
         return new TreeMap<K, V>(cmp, entries);
     }
 
@@ -142,6 +143,9 @@ export class TreeMap<K, V> {
     /**
      * Inserts or updates `key` with `value`.
      *
+     * Updating the value of an existing key does not structurally mutate the
+     * tree or invalidate active iterators.
+     *
      * Time complexity: O(log n).
      *
      * @param key - Key to insert or update.
@@ -158,7 +162,6 @@ export class TreeMap<K, V> {
             lastCmp = this.#compare(key, current.key);
             if (lastCmp === 0) {
                 current.value = value;
-                this.#version++;
                 return this;
             }
             current = lastCmp < 0 ? current.left : current.right;
@@ -309,21 +312,8 @@ export class TreeMap<K, V> {
      * @param key - Lower bound key.
      */
     ceil(key: K): [K, V] | undefined {
-        let current = this.#root;
-        let best: RBNode<K, V> | undefined = undefined;
-        while (current !== undefined) {
-            const cmp = this.#compare(key, current.key);
-            if (cmp === 0) {
-                return [current.key, current.value];
-            }
-            if (cmp < 0) {
-                best = current;
-                current = current.left;
-            } else {
-                current = current.right;
-            }
-        }
-        return best === undefined ? undefined : [best.key, best.value];
+        const node = this.#lowerBoundNode(key);
+        return node === undefined ? undefined : [node.key, node.value];
     }
 
     /**
@@ -334,21 +324,10 @@ export class TreeMap<K, V> {
      *
      * @param low - Inclusive lower bound key.
      * @param high - Inclusive upper bound key.
-     * @throws {Error} If the map is modified during iteration.
+     * @throws {Error} If the map is structurally modified during iteration.
      */
-    *range(low: K, high: K): IterableIterator<[K, V]> {
-        if (this.#compare(low, high) > 0 || this.#root === undefined) {
-            return;
-        }
-        const expectedVersion = this.#version;
-        let current = this.#lowerBoundNode(low);
-        while (current !== undefined && this.#compare(current.key, high) <= 0) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("TreeMap was modified during iteration");
-            }
-            yield [current.key, current.value];
-            current = this.#successor(current);
-        }
+    range(low: K, high: K): IterableIterator<[K, V]> {
+        return this.#iterateRange(low, high, this.#version);
     }
 
     /**
@@ -372,12 +351,10 @@ export class TreeMap<K, V> {
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the map is modified during iteration.
+     * @throws {Error} If the map is structurally modified during iteration.
      */
-    *keys(): IterableIterator<K> {
-        for (const [key] of this.entries()) {
-            yield key;
-        }
+    keys(): IterableIterator<K> {
+        return this.#iterateKeys(this.#version);
     }
 
     /**
@@ -385,12 +362,10 @@ export class TreeMap<K, V> {
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the map is modified during iteration.
+     * @throws {Error} If the map is structurally modified during iteration.
      */
-    *values(): IterableIterator<V> {
-        for (const [, value] of this.entries()) {
-            yield value;
-        }
+    values(): IterableIterator<V> {
+        return this.#iterateValues(this.#version);
     }
 
     /**
@@ -398,19 +373,10 @@ export class TreeMap<K, V> {
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the map is modified during iteration.
+     * @throws {Error} If the map is structurally modified during iteration.
      */
-    *entries(): IterableIterator<[K, V]> {
-        const expectedVersion = this.#version;
-        let current =
-            this.#root === undefined ? undefined : this.#minNode(this.#root);
-        while (current !== undefined) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("TreeMap was modified during iteration");
-            }
-            yield [current.key, current.value];
-            current = this.#successor(current);
-        }
+    entries(): IterableIterator<[K, V]> {
+        return this.#iterateEntries(this.#version);
     }
 
     /**
@@ -429,10 +395,76 @@ export class TreeMap<K, V> {
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the map is modified during iteration.
+     * @throws {Error} If the map is structurally modified during iteration.
      */
     [Symbol.iterator](): IterableIterator<[K, V]> {
         return this.entries();
+    }
+
+    *#iterateRange(
+        low: K,
+        high: K,
+        expectedVersion: number
+    ): IterableIterator<[K, V]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TreeMap was modified during iteration");
+        }
+        if (this.#compare(low, high) > 0 || this.#root === undefined) {
+            return;
+        }
+        let current = this.#lowerBoundNode(low);
+        while (current !== undefined && this.#compare(current.key, high) <= 0) {
+            yield [current.key, current.value];
+            if (this.#version !== expectedVersion) {
+                throw new Error("TreeMap was modified during iteration");
+            }
+            current = this.#successor(current);
+        }
+    }
+
+    *#iterateEntries(expectedVersion: number): IterableIterator<[K, V]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TreeMap was modified during iteration");
+        }
+        let current =
+            this.#root === undefined ? undefined : this.#minNode(this.#root);
+        while (current !== undefined) {
+            yield [current.key, current.value];
+            if (this.#version !== expectedVersion) {
+                throw new Error("TreeMap was modified during iteration");
+            }
+            current = this.#successor(current);
+        }
+    }
+
+    *#iterateKeys(expectedVersion: number): IterableIterator<K> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TreeMap was modified during iteration");
+        }
+        let current =
+            this.#root === undefined ? undefined : this.#minNode(this.#root);
+        while (current !== undefined) {
+            yield current.key;
+            if (this.#version !== expectedVersion) {
+                throw new Error("TreeMap was modified during iteration");
+            }
+            current = this.#successor(current);
+        }
+    }
+
+    *#iterateValues(expectedVersion: number): IterableIterator<V> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TreeMap was modified during iteration");
+        }
+        let current =
+            this.#root === undefined ? undefined : this.#minNode(this.#root);
+        while (current !== undefined) {
+            yield current.value;
+            if (this.#version !== expectedVersion) {
+                throw new Error("TreeMap was modified during iteration");
+            }
+            current = this.#successor(current);
+        }
     }
 
     #findNode(key: K): RBNode<K, V> | undefined {

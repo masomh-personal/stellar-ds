@@ -1,4 +1,5 @@
 import { defaultCompare, type Comparable, type Comparator } from "./compare.js";
+import { assertComparator } from "./internal/validation.js";
 import { TreeMap } from "./tree-map.js";
 
 /**
@@ -21,7 +22,7 @@ import { TreeMap } from "./tree-map.js";
  * ```
  */
 export class TreeSet<T> {
-    #map: TreeMap<T, undefined>;
+    readonly #map: TreeMap<T, undefined>;
     #version = 0;
 
     /**
@@ -34,11 +35,7 @@ export class TreeSet<T> {
      * @throws {TypeError} If `compare` is not a function.
      */
     constructor(compare: Comparator<T>, initialItems?: Iterable<T>) {
-        if (typeof compare !== "function") {
-            throw new TypeError(
-                `TreeSet requires a comparator function, received ${typeof compare}`
-            );
-        }
+        assertComparator(compare, "TreeSet");
         this.#map = new TreeMap<T, undefined>(compare);
         if (initialItems !== undefined) {
             for (const item of initialItems) {
@@ -49,16 +46,20 @@ export class TreeSet<T> {
 
     /**
      * Creates a `TreeSet` populated from `items`.
-     * Defaults to {@link defaultCompare} when elements are `number | string`.
+     * Defaults to {@link defaultCompare} when elements are `number | string | bigint`.
      *
      * Time complexity: O(n log n).
      */
     static from(items: Iterable<number>): TreeSet<number>;
     static from(items: Iterable<string>): TreeSet<string>;
-    static from<T extends Comparable>(items: Iterable<T>): TreeSet<T>;
+    static from(items: Iterable<bigint>): TreeSet<bigint>;
+    static from<T extends Comparable = number>(items: Iterable<T>): TreeSet<T>;
     static from<T>(items: Iterable<T>, compare: Comparator<T>): TreeSet<T>;
     static from<T>(items: Iterable<T>, compare?: Comparator<T>): TreeSet<T> {
-        const cmp = compare ?? (defaultCompare as unknown as Comparator<T>);
+        const cmp =
+            compare === undefined
+                ? (defaultCompare as unknown as Comparator<T>)
+                : compare;
         return new TreeSet<T>(cmp, items);
     }
 
@@ -101,8 +102,9 @@ export class TreeSet<T> {
      * @returns `this` for method chaining.
      */
     add(value: T): this {
-        if (!this.#map.has(value)) {
-            this.#map.set(value, undefined);
+        const prevSize = this.#map.size;
+        this.#map.set(value, undefined);
+        if (this.#map.size !== prevSize) {
             this.#version++;
         }
         return this;
@@ -177,19 +179,8 @@ export class TreeSet<T> {
      * @param high - Inclusive upper bound.
      * @throws {Error} If the set is modified during iteration.
      */
-    *range(low: T, high: T): IterableIterator<T> {
-        const expectedVersion = this.#version;
-        const iter = this.#map.range(low, high);
-        while (true) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("TreeSet was modified during iteration");
-            }
-            const step = iter.next();
-            if (step.done) {
-                return;
-            }
-            yield step.value[0];
-        }
+    range(low: T, high: T): IterableIterator<T> {
+        return this.#iterateRange(low, high, this.#version);
     }
 
     /**
@@ -225,18 +216,35 @@ export class TreeSet<T> {
      *
      * @throws {Error} If the set is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
-        const iter = this.#map.keys();
-        while (true) {
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterateRange(
+        low: T,
+        high: T,
+        expectedVersion: number
+    ): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TreeSet was modified during iteration");
+        }
+        for (const [key] of this.#map.range(low, high)) {
+            yield key;
             if (this.#version !== expectedVersion) {
                 throw new Error("TreeSet was modified during iteration");
             }
-            const step = iter.next();
-            if (step.done) {
-                return;
+        }
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TreeSet was modified during iteration");
+        }
+        for (const key of this.#map.keys()) {
+            yield key;
+            if (this.#version !== expectedVersion) {
+                throw new Error("TreeSet was modified during iteration");
             }
-            yield step.value;
         }
     }
 }

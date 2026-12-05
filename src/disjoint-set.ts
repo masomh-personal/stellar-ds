@@ -20,7 +20,7 @@
  * ```
  */
 export class DisjointSet<T> {
-    #indices: Map<T, number>;
+    readonly #indices: Map<T, number>;
     #items: T[];
     #parent: number[];
     #componentSize: number[];
@@ -42,7 +42,7 @@ export class DisjointSet<T> {
         this.#componentSize = [];
         if (initialItems !== undefined) {
             for (const item of initialItems) {
-                this.add(item);
+                this.#ensureId(item);
             }
         }
     }
@@ -97,15 +97,7 @@ export class DisjointSet<T> {
      * @returns `this` for method chaining.
      */
     add(value: T): this {
-        if (!this.#indices.has(value)) {
-            const id = this.#items.length;
-            this.#indices.set(value, id);
-            this.#items.push(value);
-            this.#parent.push(id);
-            this.#componentSize.push(1);
-            this.#components++;
-            this.#version++;
-        }
+        this.#ensureId(value);
         return this;
     }
 
@@ -143,7 +135,8 @@ export class DisjointSet<T> {
      * Merges the components containing `a` and `b`.
      *
      * If either `a` or `b` is not yet present, it is added automatically before
-     * merging.
+     * merging. Merging two already-present elements does not change membership
+     * or iteration order and does not invalidate active iterators.
      *
      * Time complexity: O(α(n)) amortized.
      *
@@ -171,7 +164,6 @@ export class DisjointSet<T> {
         }
 
         this.#components--;
-        this.#version++;
         return true;
     }
 
@@ -269,16 +261,22 @@ export class DisjointSet<T> {
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the disjoint set is modified during iteration.
+     * @throws {Error} If elements are added or cleared during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("DisjointSet was modified during iteration");
+        }
         const len = this.#items.length;
         for (let i = 0; i < len; i++) {
+            yield this.#items[i] as T;
             if (this.#version !== expectedVersion) {
                 throw new Error("DisjointSet was modified during iteration");
             }
-            yield this.#items[i] as T;
         }
     }
 

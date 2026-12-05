@@ -1,3 +1,5 @@
+import { assertString } from "./internal/validation.js";
+
 interface TrieNode<V> {
     children: Map<string, TrieNode<V>>;
     hasValue: boolean;
@@ -10,14 +12,6 @@ function createNode<V>(): TrieNode<V> {
         hasValue: false,
         value: undefined,
     };
-}
-
-function assertStringKey(key: unknown, method: string): void {
-    if (typeof key !== "string") {
-        throw new TypeError(
-            `TrieMap.${method}() expects a string key, received ${typeof key}`
-        );
-    }
 }
 
 /**
@@ -100,6 +94,9 @@ export class TrieMap<V> {
     /**
      * Inserts or updates `key` with `value`.
      *
+     * Updating the value of an existing key does not structurally mutate the
+     * trie or invalidate active iterators.
+     *
      * Time complexity: O(m) where m is `key.length`.
      *
      * @param key - String key to insert or update.
@@ -108,7 +105,7 @@ export class TrieMap<V> {
      * @throws {TypeError} If `key` is not a string.
      */
     set(key: string, value: V): this {
-        assertStringKey(key, "set");
+        assertString(key, "TrieMap.set() key");
         let node = this.#root;
         for (let i = 0; i < key.length; i++) {
             const ch = key[i] as string;
@@ -119,12 +116,12 @@ export class TrieMap<V> {
             }
             node = next;
         }
+        node.value = value;
         if (!node.hasValue) {
             node.hasValue = true;
             this.#size++;
+            this.#version++;
         }
-        node.value = value;
-        this.#version++;
         return this;
     }
 
@@ -138,7 +135,7 @@ export class TrieMap<V> {
      * @throws {TypeError} If `key` is not a string.
      */
     get(key: string): V | undefined {
-        assertStringKey(key, "get");
+        assertString(key, "TrieMap.get() key");
         const node = this.#findNode(key);
         return node !== undefined && node.hasValue ? node.value : undefined;
     }
@@ -153,7 +150,7 @@ export class TrieMap<V> {
      * @throws {TypeError} If `key` is not a string.
      */
     has(key: string): boolean {
-        assertStringKey(key, "has");
+        assertString(key, "TrieMap.has() key");
         const node = this.#findNode(key);
         return node !== undefined && node.hasValue;
     }
@@ -168,7 +165,7 @@ export class TrieMap<V> {
      * @throws {TypeError} If `prefix` is not a string.
      */
     hasPrefix(prefix: string): boolean {
-        assertStringKey(prefix, "hasPrefix");
+        assertString(prefix, "TrieMap.hasPrefix() prefix");
         if (this.#size === 0) {
             return false;
         }
@@ -185,7 +182,7 @@ export class TrieMap<V> {
      * @throws {TypeError} If `key` is not a string.
      */
     delete(key: string): boolean {
-        assertStringKey(key, "delete");
+        assertString(key, "TrieMap.delete() key");
         const path: [TrieNode<V>, string][] = [];
         let node = this.#root;
         for (let i = 0; i < key.length; i++) {
@@ -231,7 +228,7 @@ export class TrieMap<V> {
      * @throws {TypeError} If `text` is not a string.
      */
     longestPrefixOf(text: string): [string, V] | undefined {
-        assertStringKey(text, "longestPrefixOf");
+        assertString(text, "TrieMap.longestPrefixOf() text");
         let node = this.#root;
         let matchLen = node.hasValue ? 0 : -1;
         let matchValue = node.value;
@@ -262,16 +259,11 @@ export class TrieMap<V> {
      *
      * @param prefix - Prefix to filter by.
      * @throws {TypeError} If `prefix` is not a string.
-     * @throws {Error} If the trie is modified during iteration.
+     * @throws {Error} If the trie is structurally modified during iteration.
      */
-    *prefixEntries(prefix: string): IterableIterator<[string, V]> {
-        assertStringKey(prefix, "prefixEntries");
-        const expectedVersion = this.#version;
-        const startNode = this.#findNode(prefix);
-        if (startNode === undefined) {
-            return;
-        }
-        yield* this.#collect(startNode, prefix, expectedVersion);
+    prefixEntries(prefix: string): IterableIterator<[string, V]> {
+        assertString(prefix, "TrieMap.prefixEntries() prefix");
+        return this.#iteratePrefixEntries(prefix, this.#version);
     }
 
     /**
@@ -281,12 +273,11 @@ export class TrieMap<V> {
      *
      * @param prefix - Prefix to filter by.
      * @throws {TypeError} If `prefix` is not a string.
-     * @throws {Error} If the trie is modified during iteration.
+     * @throws {Error} If the trie is structurally modified during iteration.
      */
-    *prefixKeys(prefix: string): IterableIterator<string> {
-        for (const [key] of this.prefixEntries(prefix)) {
-            yield key;
-        }
+    prefixKeys(prefix: string): IterableIterator<string> {
+        assertString(prefix, "TrieMap.prefixKeys() prefix");
+        return this.#iteratePrefixKeys(prefix, this.#version);
     }
 
     /**
@@ -310,12 +301,10 @@ export class TrieMap<V> {
      *
      * Time complexity: O(total key length).
      *
-     * @throws {Error} If the trie is modified during iteration.
+     * @throws {Error} If the trie is structurally modified during iteration.
      */
-    *keys(): IterableIterator<string> {
-        for (const [key] of this.entries()) {
-            yield key;
-        }
+    keys(): IterableIterator<string> {
+        return this.#iterateKeys(this.#root, "", this.#version);
     }
 
     /**
@@ -323,12 +312,10 @@ export class TrieMap<V> {
      *
      * Time complexity: O(total key length).
      *
-     * @throws {Error} If the trie is modified during iteration.
+     * @throws {Error} If the trie is structurally modified during iteration.
      */
-    *values(): IterableIterator<V> {
-        for (const [, value] of this.entries()) {
-            yield value;
-        }
+    values(): IterableIterator<V> {
+        return this.#iterateValues(this.#root, this.#version);
     }
 
     /**
@@ -336,11 +323,10 @@ export class TrieMap<V> {
      *
      * Time complexity: O(total key length).
      *
-     * @throws {Error} If the trie is modified during iteration.
+     * @throws {Error} If the trie is structurally modified during iteration.
      */
-    *entries(): IterableIterator<[string, V]> {
-        const expectedVersion = this.#version;
-        yield* this.#collect(this.#root, "", expectedVersion);
+    entries(): IterableIterator<[string, V]> {
+        return this.#iterateEntries(this.#root, "", this.#version);
     }
 
     /**
@@ -359,7 +345,7 @@ export class TrieMap<V> {
      *
      * Time complexity: O(total key length).
      *
-     * @throws {Error} If the trie is modified during iteration.
+     * @throws {Error} If the trie is structurally modified during iteration.
      */
     [Symbol.iterator](): IterableIterator<[string, V]> {
         return this.entries();
@@ -376,26 +362,109 @@ export class TrieMap<V> {
         return node;
     }
 
-    *#collect(
+    *#iteratePrefixEntries(
+        prefix: string,
+        expectedVersion: number
+    ): IterableIterator<[string, V]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TrieMap was modified during iteration");
+        }
+        const startNode = this.#findNode(prefix);
+        if (startNode === undefined) {
+            return;
+        }
+        yield* this.#iterateEntries(startNode, prefix, expectedVersion);
+    }
+
+    *#iteratePrefixKeys(
+        prefix: string,
+        expectedVersion: number
+    ): IterableIterator<string> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TrieMap was modified during iteration");
+        }
+        const startNode = this.#findNode(prefix);
+        if (startNode === undefined) {
+            return;
+        }
+        yield* this.#iterateKeys(startNode, prefix, expectedVersion);
+    }
+
+    *#iterateEntries(
         startNode: TrieNode<V>,
         startPrefix: string,
         expectedVersion: number
     ): IterableIterator<[string, V]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TrieMap was modified during iteration");
+        }
         // Explicit stack avoids recursion limits on very long keys.
         const stack: [TrieNode<V>, string][] = [[startNode, startPrefix]];
         while (stack.length > 0) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("TrieMap was modified during iteration");
-            }
             const [node, prefix] = stack.pop() as [TrieNode<V>, string];
             if (node.hasValue) {
                 yield [prefix, node.value as V];
+                if (this.#version !== expectedVersion) {
+                    throw new Error("TrieMap was modified during iteration");
+                }
             }
             if (node.children.size > 0) {
                 const entries = Array.from(node.children.entries());
                 for (let i = entries.length - 1; i >= 0; i--) {
                     const [ch, child] = entries[i] as [string, TrieNode<V>];
                     stack.push([child, prefix + ch]);
+                }
+            }
+        }
+    }
+
+    *#iterateKeys(
+        startNode: TrieNode<V>,
+        startPrefix: string,
+        expectedVersion: number
+    ): IterableIterator<string> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TrieMap was modified during iteration");
+        }
+        const stack: [TrieNode<V>, string][] = [[startNode, startPrefix]];
+        while (stack.length > 0) {
+            const [node, prefix] = stack.pop() as [TrieNode<V>, string];
+            if (node.hasValue) {
+                yield prefix;
+                if (this.#version !== expectedVersion) {
+                    throw new Error("TrieMap was modified during iteration");
+                }
+            }
+            if (node.children.size > 0) {
+                const entries = Array.from(node.children.entries());
+                for (let i = entries.length - 1; i >= 0; i--) {
+                    const [ch, child] = entries[i] as [string, TrieNode<V>];
+                    stack.push([child, prefix + ch]);
+                }
+            }
+        }
+    }
+
+    *#iterateValues(
+        startNode: TrieNode<V>,
+        expectedVersion: number
+    ): IterableIterator<V> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("TrieMap was modified during iteration");
+        }
+        const stack: TrieNode<V>[] = [startNode];
+        while (stack.length > 0) {
+            const node = stack.pop() as TrieNode<V>;
+            if (node.hasValue) {
+                yield node.value as V;
+                if (this.#version !== expectedVersion) {
+                    throw new Error("TrieMap was modified during iteration");
+                }
+            }
+            if (node.children.size > 0) {
+                const children = Array.from(node.children.values());
+                for (let i = children.length - 1; i >= 0; i--) {
+                    stack.push(children[i] as TrieNode<V>);
                 }
             }
         }

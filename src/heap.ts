@@ -4,6 +4,7 @@ import {
     type Comparable,
     type Comparator,
 } from "./compare.js";
+import { assertComparator } from "./internal/validation.js";
 
 /**
  * Binary heap (priority queue) supporting arbitrary ordering via a {@link Comparator}.
@@ -41,11 +42,7 @@ export class BinaryHeap<T> {
      * @throws {TypeError} If `compare` is not a function.
      */
     constructor(compare: Comparator<T>, initialItems?: Iterable<T>) {
-        if (typeof compare !== "function") {
-            throw new TypeError(
-                `BinaryHeap requires a comparator function, received ${typeof compare}`
-            );
-        }
+        assertComparator(compare, "BinaryHeap");
         this.#compare = compare;
 
         if (initialItems !== undefined) {
@@ -59,56 +56,65 @@ export class BinaryHeap<T> {
     /**
      * Creates a min-heap where the smallest element sits at the root.
      *
-     * Defaults to {@link defaultCompare} (supports `number` and `string`) when
-     * no custom comparator is provided.
+     * Defaults to {@link defaultCompare} (supports `number`, `string`, and
+     * `bigint`) when no custom comparator is provided.
      *
      * Time complexity: O(n) when initialized from an iterable, O(1) otherwise.
      */
     static min(initialItems?: Iterable<number>): BinaryHeap<number>;
-    static min(initialItems?: Iterable<string>): BinaryHeap<string>;
-    static min<T extends Comparable>(initialItems?: Iterable<T>): BinaryHeap<T>;
+    static min(initialItems: Iterable<string>): BinaryHeap<string>;
+    static min(initialItems: Iterable<bigint>): BinaryHeap<bigint>;
+    static min<T extends Comparable = number>(
+        initialItems?: Iterable<T>
+    ): BinaryHeap<T>;
     static min<T>(
         compare: Comparator<T>,
         initialItems?: Iterable<T>
     ): BinaryHeap<T>;
     static min<T>(
-        compareOrItems?: Comparator<T> | Iterable<Comparable>,
+        compareOrItems?: Comparator<T> | Iterable<T>,
         initialItems?: Iterable<T>
-    ): BinaryHeap<T> | BinaryHeap<Comparable> {
+    ): BinaryHeap<T> {
         if (typeof compareOrItems === "function") {
             return new BinaryHeap<T>(compareOrItems, initialItems);
         }
-        return new BinaryHeap<Comparable>(defaultCompare, compareOrItems);
+        return new BinaryHeap<T>(
+            defaultCompare as unknown as Comparator<T>,
+            compareOrItems
+        );
     }
 
     /**
      * Creates a max-heap where the largest element sits at the root.
      *
-     * Defaults to `reverseCompare(defaultCompare)` (supports `number` and `string`)
-     * when no custom comparator is provided. When a custom comparator is provided,
-     * its order is inverted via {@link reverseCompare}.
+     * Defaults to `reverseCompare(defaultCompare)` (supports `number`, `string`,
+     * and `bigint`) when no custom comparator is provided. When a custom
+     * comparator is provided, its order is inverted via {@link reverseCompare}.
      *
      * Time complexity: O(n) when initialized from an iterable, O(1) otherwise.
      */
     static max(initialItems?: Iterable<number>): BinaryHeap<number>;
-    static max(initialItems?: Iterable<string>): BinaryHeap<string>;
-    static max<T extends Comparable>(initialItems?: Iterable<T>): BinaryHeap<T>;
+    static max(initialItems: Iterable<string>): BinaryHeap<string>;
+    static max(initialItems: Iterable<bigint>): BinaryHeap<bigint>;
+    static max<T extends Comparable = number>(
+        initialItems?: Iterable<T>
+    ): BinaryHeap<T>;
     static max<T>(
         compare: Comparator<T>,
         initialItems?: Iterable<T>
     ): BinaryHeap<T>;
     static max<T>(
-        compareOrItems?: Comparator<T> | Iterable<Comparable>,
+        compareOrItems?: Comparator<T> | Iterable<T>,
         initialItems?: Iterable<T>
-    ): BinaryHeap<T> | BinaryHeap<Comparable> {
+    ): BinaryHeap<T> {
         if (typeof compareOrItems === "function") {
             return new BinaryHeap<T>(
                 reverseCompare(compareOrItems),
                 initialItems
             );
         }
-        return new BinaryHeap<Comparable>(
-            reverseCompare(defaultCompare),
+        return new BinaryHeap<T>(
+            reverseCompare(defaultCompare) as unknown as Comparator<T>,
             compareOrItems
         );
     }
@@ -257,15 +263,7 @@ export class BinaryHeap<T> {
      * @returns New array of elements sorted by heap priority.
      */
     toSortedArray(): T[] {
-        const clone = new BinaryHeap<T>(this.#compare, this.#items);
-        const sorted = new Array<T>(clone.size);
-        let index = 0;
-
-        while (!clone.isEmpty) {
-            sorted[index++] = clone.pop() as T;
-        }
-
-        return sorted;
+        return this.#items.slice().sort(this.#compare);
     }
 
     /**
@@ -275,16 +273,8 @@ export class BinaryHeap<T> {
      *
      * @throws {Error} If the heap is modified externally while draining.
      */
-    *drain(): Generator<T, void, undefined> {
-        let expectedVersion = this.#version;
-        while (this.#items.length > 0) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("BinaryHeap was modified during drain()");
-            }
-            const next = this.pop() as T;
-            expectedVersion = this.#version;
-            yield next;
-        }
+    drain(): IterableIterator<T> {
+        return this.#drain(this.#version);
     }
 
     /**
@@ -298,14 +288,35 @@ export class BinaryHeap<T> {
      *
      * @throws {Error} If the heap is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#drain(expectedVersion: number): IterableIterator<T> {
+        let version = expectedVersion;
+        if (this.#version !== version) {
+            throw new Error("BinaryHeap was modified during drain()");
+        }
+        while (this.#items.length > 0) {
+            const next = this.pop() as T;
+            version = this.#version;
+            yield next;
+            if (this.#version !== version) {
+                throw new Error("BinaryHeap was modified during drain()");
+            }
+        }
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("BinaryHeap was modified during iteration");
+        }
         const len = this.#items.length;
         for (let i = 0; i < len; i++) {
+            yield this.#items[i] as T;
             if (this.#version !== expectedVersion) {
                 throw new Error("BinaryHeap was modified during iteration");
             }
-            yield this.#items[i] as T;
         }
     }
 

@@ -1,15 +1,21 @@
-import { assertPositiveCapacity } from "./internal/capacity.js";
+import { assertPositiveInt } from "./internal/validation.js";
 import { DoublyLinkedList, type ListNode } from "./linked-list.js";
 
+interface FrequencyBucket<K, V> {
+    readonly freq: number;
+    readonly items: DoublyLinkedList<LFUEntry<K, V>>;
+}
+
 interface LFUEntry<K, V> {
-    key: K;
+    readonly key: K;
     value: V;
-    freq: number;
+    bucketNode: ListNode<FrequencyBucket<K, V>>;
 }
 
 /**
- * Least-Frequently-Used (LFU) cache with O(1) `get`, `set`, `delete`, and
- * eviction, composed over {@link DoublyLinkedList} frequency buckets.
+ * Least-Frequently-Used (LFU) cache with worst-case O(1) `get`, `set`,
+ * `delete`, `evict`, and `clear`, composed over a {@link DoublyLinkedList} of
+ * ascending frequency buckets.
  *
  * Evicts the entry with the lowest access frequency, breaking ties by evicting
  * the least-recently-used entry within that frequency bucket. Ideal for hot-key
@@ -32,10 +38,9 @@ interface LFUEntry<K, V> {
  * ```
  */
 export class LFUCache<K, V> {
-    #nodes: Map<K, ListNode<LFUEntry<K, V>>> = new Map();
-    #buckets: Map<number, DoublyLinkedList<LFUEntry<K, V>>> = new Map();
-    #capacity: number;
-    #minFreq = 0;
+    readonly #nodes: Map<K, ListNode<LFUEntry<K, V>>> = new Map();
+    #freqList: DoublyLinkedList<FrequencyBucket<K, V>> = new DoublyLinkedList();
+    readonly #capacity: number;
     #version = 0;
 
     /**
@@ -44,10 +49,11 @@ export class LFUCache<K, V> {
      * Time complexity: O(1).
      *
      * @param capacity - Maximum number of entries to retain (positive integer `<= 1073741824`).
+     * @throws {TypeError} If `capacity` is not a number.
      * @throws {RangeError} If `capacity` is not a positive integer `<= 1073741824`.
      */
     constructor(capacity: number) {
-        assertPositiveCapacity(capacity, "LFUCache");
+        assertPositiveInt(capacity, "LFUCache capacity");
         this.#capacity = capacity;
     }
 
@@ -61,6 +67,7 @@ export class LFUCache<K, V> {
      * @param entries - Iterable of `[key, value]` pairs.
      * @param capacity - Maximum number of entries to retain.
      * @returns A new `LFUCache`.
+     * @throws {TypeError} If `capacity` is not a number.
      * @throws {RangeError} If `capacity` is not a positive integer `<= 1073741824`.
      */
     static from<K, V>(
@@ -144,7 +151,7 @@ export class LFUCache<K, V> {
      * @returns Positive access frequency, or `0` when absent.
      */
     frequency(key: K): number {
-        return this.#nodes.get(key)?.value.freq ?? 0;
+        return this.#nodes.get(key)?.value.bucketNode.value.freq ?? 0;
     }
 
     /**
@@ -162,7 +169,6 @@ export class LFUCache<K, V> {
             return undefined;
         }
         this.#touch(node);
-        this.#version++;
         return node.value.value;
     }
 
@@ -183,7 +189,6 @@ export class LFUCache<K, V> {
         if (existing !== undefined) {
             existing.value.value = value;
             this.#touch(existing);
-            this.#version++;
             return this;
         }
 
@@ -191,11 +196,21 @@ export class LFUCache<K, V> {
             this.#evictLowest();
         }
 
-        const entry: LFUEntry<K, V> = { key, value, freq: 1 };
-        const bucket = this.#getOrCreateBucket(1);
-        const node = bucket.pushBack(entry);
+        let firstBucketNode = this.#freqList.head;
+        if (firstBucketNode === undefined || firstBucketNode.value.freq !== 1) {
+            firstBucketNode = this.#freqList.pushFront({
+                freq: 1,
+                items: new DoublyLinkedList<LFUEntry<K, V>>(),
+            });
+        }
+
+        const entry: LFUEntry<K, V> = {
+            key,
+            value,
+            bucketNode: firstBucketNode,
+        };
+        const node = firstBucketNode.value.items.pushBack(entry);
         this.#nodes.set(key, node);
-        this.#minFreq = 1;
         this.#version++;
         return this;
     }
@@ -213,16 +228,11 @@ export class LFUCache<K, V> {
         if (node === undefined) {
             return false;
         }
-        const freq = node.value.freq;
-        const bucket = this.#buckets.get(freq) as DoublyLinkedList<
-            LFUEntry<K, V>
-        >;
-        bucket.remove(node);
-        if (bucket.isEmpty) {
-            this.#buckets.delete(freq);
-            if (this.#minFreq === freq) {
-                this.#recomputeMinFreq();
-            }
+        const bucketNode = node.value.bucketNode;
+        const bucket = bucketNode.value;
+        bucket.items.remove(node);
+        if (bucket.items.isEmpty) {
+            this.#freqList.remove(bucketNode);
         }
         this.#nodes.delete(key);
         this.#version++;
@@ -256,54 +266,43 @@ export class LFUCache<K, V> {
     clear(): this {
         if (this.#nodes.size > 0) {
             this.#nodes.clear();
-            this.#buckets.clear();
-            this.#minFreq = 0;
+            this.#freqList = new DoublyLinkedList<FrequencyBucket<K, V>>();
             this.#version++;
         }
         return this;
     }
 
     /**
-     * Iterates over all `[key, value]` entries.
+     * Iterates over all `[key, value]` entries in insertion order.
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the cache is modified during iteration.
+     * @throws {Error} If the cache is structurally modified during iteration.
      */
-    *entries(): IterableIterator<[K, V]> {
-        const expectedVersion = this.#version;
-        for (const node of this.#nodes.values()) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("LFUCache was modified during iteration");
-            }
-            yield [node.value.key, node.value.value];
-        }
+    entries(): IterableIterator<[K, V]> {
+        return this.#iterateEntries(this.#version);
     }
 
     /**
-     * Iterates over all keys in the cache.
+     * Iterates over all keys in the cache in insertion order.
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the cache is modified during iteration.
+     * @throws {Error} If the cache is structurally modified during iteration.
      */
-    *keys(): IterableIterator<K> {
-        for (const [key] of this.entries()) {
-            yield key;
-        }
+    keys(): IterableIterator<K> {
+        return this.#iterateKeys(this.#version);
     }
 
     /**
-     * Iterates over all values in the cache.
+     * Iterates over all values in the cache in insertion order.
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the cache is modified during iteration.
+     * @throws {Error} If the cache is structurally modified during iteration.
      */
-    *values(): IterableIterator<V> {
-        for (const [, value] of this.entries()) {
-            yield value;
-        }
+    values(): IterableIterator<V> {
+        return this.#iterateValues(this.#version);
     }
 
     /**
@@ -314,73 +313,100 @@ export class LFUCache<K, V> {
      * @returns Array of `[key, value]` tuples.
      */
     toArray(): [K, V][] {
-        return Array.from(this.entries());
+        const result = new Array<[K, V]>(this.#nodes.size);
+        let i = 0;
+        for (const node of this.#nodes.values()) {
+            result[i++] = [node.value.key, node.value.value];
+        }
+        return result;
     }
 
     /**
-     * Iterates over all `[key, value]` entries.
+     * Iterates over all `[key, value]` entries in insertion order.
      *
      * Time complexity: O(n).
      *
-     * @throws {Error} If the cache is modified during iteration.
+     * @throws {Error} If the cache is structurally modified during iteration.
      */
     [Symbol.iterator](): IterableIterator<[K, V]> {
         return this.entries();
     }
 
-    #getOrCreateBucket(freq: number): DoublyLinkedList<LFUEntry<K, V>> {
-        let bucket = this.#buckets.get(freq);
-        if (bucket === undefined) {
-            bucket = new DoublyLinkedList<LFUEntry<K, V>>();
-            this.#buckets.set(freq, bucket);
+    *#iterateEntries(expectedVersion: number): IterableIterator<[K, V]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("LFUCache was modified during iteration");
         }
-        return bucket;
+        for (const node of this.#nodes.values()) {
+            yield [node.value.key, node.value.value];
+            if (this.#version !== expectedVersion) {
+                throw new Error("LFUCache was modified during iteration");
+            }
+        }
+    }
+
+    *#iterateKeys(expectedVersion: number): IterableIterator<K> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("LFUCache was modified during iteration");
+        }
+        for (const key of this.#nodes.keys()) {
+            yield key;
+            if (this.#version !== expectedVersion) {
+                throw new Error("LFUCache was modified during iteration");
+            }
+        }
+    }
+
+    *#iterateValues(expectedVersion: number): IterableIterator<V> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("LFUCache was modified during iteration");
+        }
+        for (const node of this.#nodes.values()) {
+            yield node.value.value;
+            if (this.#version !== expectedVersion) {
+                throw new Error("LFUCache was modified during iteration");
+            }
+        }
     }
 
     #touch(node: ListNode<LFUEntry<K, V>>): void {
         const entry = node.value;
-        const oldFreq = entry.freq;
-        const oldBucket = this.#buckets.get(oldFreq) as DoublyLinkedList<
-            LFUEntry<K, V>
-        >;
-        oldBucket.remove(node);
-        if (oldBucket.isEmpty) {
-            this.#buckets.delete(oldFreq);
-            if (this.#minFreq === oldFreq) {
-                this.#minFreq = oldFreq + 1;
-            }
+        const bucketNode = entry.bucketNode;
+        const bucket = bucketNode.value;
+        const nextFreq = bucket.freq + 1;
+
+        bucket.items.remove(node);
+
+        let nextBucketNode = bucketNode.next;
+        if (
+            nextBucketNode === undefined ||
+            nextBucketNode.value.freq !== nextFreq
+        ) {
+            nextBucketNode = this.#freqList.insertAfter(bucketNode, {
+                freq: nextFreq,
+                items: new DoublyLinkedList<LFUEntry<K, V>>(),
+            });
         }
-        entry.freq = oldFreq + 1;
-        const nextBucket = this.#getOrCreateBucket(entry.freq);
-        const nextNode = nextBucket.pushBack(entry);
+
+        if (bucket.items.isEmpty) {
+            this.#freqList.remove(bucketNode);
+        }
+
+        entry.bucketNode = nextBucketNode;
+        const nextNode = nextBucketNode.value.items.pushBack(entry);
         this.#nodes.set(entry.key, nextNode);
     }
 
     #evictLowest(): [K, V] | undefined {
-        const bucket = this.#buckets.get(this.#minFreq);
-        if (bucket === undefined || bucket.isEmpty) {
+        const minBucketNode = this.#freqList.head;
+        if (minBucketNode === undefined) {
             return undefined;
         }
-        const evicted = bucket.popFront() as LFUEntry<K, V>;
+        const bucket = minBucketNode.value;
+        const evicted = bucket.items.popFront() as LFUEntry<K, V>;
+        if (bucket.items.isEmpty) {
+            this.#freqList.remove(minBucketNode);
+        }
         this.#nodes.delete(evicted.key);
-        if (bucket.isEmpty) {
-            this.#buckets.delete(this.#minFreq);
-            this.#recomputeMinFreq();
-        }
         return [evicted.key, evicted.value];
-    }
-
-    #recomputeMinFreq(): void {
-        if (this.#buckets.size === 0) {
-            this.#minFreq = 0;
-            return;
-        }
-        let min = Number.POSITIVE_INFINITY;
-        for (const freq of this.#buckets.keys()) {
-            if (freq < min) {
-                min = freq;
-            }
-        }
-        this.#minFreq = min;
     }
 }

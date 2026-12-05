@@ -1,24 +1,13 @@
-import { MAX_RING_BUFFER_CAPACITY } from "./internal/capacity.js";
-
-const MAX_BIT_SET_CAPACITY = MAX_RING_BUFFER_CAPACITY;
+import {
+    MAX_COLLECTION_CAPACITY,
+    assertIndex,
+    assertNonNegativeInt,
+} from "./internal/validation.js";
 
 function popcount32(x: number): number {
     let v = x - ((x >>> 1) & 0x55555555);
     v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
-    return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
-}
-
-function assertValidIndex(index: number, method: string): void {
-    if (
-        typeof index !== "number" ||
-        !Number.isInteger(index) ||
-        index < 0 ||
-        index >= MAX_BIT_SET_CAPACITY
-    ) {
-        throw new RangeError(
-            `BitSet.${method}() index must be a non-negative integer < ${MAX_BIT_SET_CAPACITY}, received ${String(index)}`
-        );
-    }
+    return Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
 }
 
 function assertBitSetInstance(
@@ -61,6 +50,7 @@ export class BitSet {
      * Time complexity: O(initialBits / 32).
      *
      * @param initialBits - Optional initial bit capacity hint (non-negative integer `<= 1073741824`).
+     * @throws {TypeError} If `initialBits` is defined and not a number.
      * @throws {RangeError} If `initialBits` is not a non-negative integer `<= 1073741824`.
      */
     constructor(initialBits?: number) {
@@ -68,16 +58,7 @@ export class BitSet {
             this.#words = new Uint32Array(0);
             return;
         }
-        if (
-            typeof initialBits !== "number" ||
-            !Number.isInteger(initialBits) ||
-            initialBits < 0 ||
-            initialBits > MAX_BIT_SET_CAPACITY
-        ) {
-            throw new RangeError(
-                `BitSet initialBits must be a non-negative integer <= ${MAX_BIT_SET_CAPACITY}, received ${String(initialBits)}`
-            );
-        }
+        assertNonNegativeInt(initialBits, "BitSet initialBits");
         const wordCount = initialBits === 0 ? 0 : ((initialBits - 1) >>> 5) + 1;
         this.#words = new Uint32Array(wordCount);
     }
@@ -89,6 +70,7 @@ export class BitSet {
      *
      * @param indices - Iterable of non-negative integer bit indices.
      * @returns A new `BitSet`.
+     * @throws {TypeError} If any index is not a number.
      * @throws {RangeError} If any index is not a non-negative integer `< 1073741824`.
      */
     static from(indices: Iterable<number>): BitSet {
@@ -140,7 +122,7 @@ export class BitSet {
         if (
             !Number.isInteger(index) ||
             index < 0 ||
-            index >= MAX_BIT_SET_CAPACITY
+            index >= MAX_COLLECTION_CAPACITY
         ) {
             return false;
         }
@@ -158,10 +140,11 @@ export class BitSet {
      *
      * @param index - Non-negative integer bit index `< 1073741824`.
      * @returns `this` for method chaining.
+     * @throws {TypeError} If `index` is not a number.
      * @throws {RangeError} If `index` is not a non-negative integer `< 1073741824`.
      */
     set(index: number): this {
-        assertValidIndex(index, "set");
+        assertIndex(index, MAX_COLLECTION_CAPACITY, "BitSet.set()");
         const wordIndex = index >>> 5;
         this.#ensureWord(wordIndex);
         const mask = 1 << (index & 31);
@@ -181,10 +164,11 @@ export class BitSet {
      *
      * @param index - Non-negative integer bit index `< 1073741824`.
      * @returns `this` for method chaining.
+     * @throws {TypeError} If `index` is not a number.
      * @throws {RangeError} If `index` is not a non-negative integer `< 1073741824`.
      */
     unset(index: number): this {
-        assertValidIndex(index, "unset");
+        assertIndex(index, MAX_COLLECTION_CAPACITY, "BitSet.unset()");
         const wordIndex = index >>> 5;
         if (wordIndex >= this.#words.length) {
             return this;
@@ -206,10 +190,11 @@ export class BitSet {
      *
      * @param index - Non-negative integer bit index `< 1073741824`.
      * @returns `this` for method chaining.
+     * @throws {TypeError} If `index` is not a number.
      * @throws {RangeError} If `index` is not a non-negative integer `< 1073741824`.
      */
     toggle(index: number): this {
-        assertValidIndex(index, "toggle");
+        assertIndex(index, MAX_COLLECTION_CAPACITY, "BitSet.toggle()");
         const wordIndex = index >>> 5;
         this.#ensureWord(wordIndex);
         const mask = 1 << (index & 31);
@@ -358,12 +343,7 @@ export class BitSet {
                 return false;
             }
         }
-        const longer = a.length >= b.length ? a : b;
-        for (let i = minLen; i < longer.length; i++) {
-            if (longer[i] !== 0) {
-                return false;
-            }
-        }
+        // Equal size + identical prefix words guarantees all trailing words are 0.
         return true;
     }
 
@@ -412,17 +392,23 @@ export class BitSet {
      *
      * @throws {Error} If the bit set is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<number> {
-        const expectedVersion = this.#version;
+    [Symbol.iterator](): IterableIterator<number> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<number> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("BitSet was modified during iteration");
+        }
         const words = this.#words;
         for (let w = 0; w < words.length; w++) {
             let word = words[w] as number;
             while (word !== 0) {
+                const lsb = word & -word;
+                yield (w << 5) + (31 - Math.clz32(lsb));
                 if (this.#version !== expectedVersion) {
                     throw new Error("BitSet was modified during iteration");
                 }
-                const lsb = word & -word;
-                yield (w << 5) + (31 - Math.clz32(lsb));
                 word ^= lsb;
             }
         }
@@ -436,11 +422,8 @@ export class BitSet {
         while (nextLength <= wordIndex) {
             nextLength *= 2;
         }
-        const maxWords = MAX_BIT_SET_CAPACITY >>> 5;
-        if (nextLength > maxWords) {
-            nextLength = maxWords;
-        }
-        const nextWords = new Uint32Array(nextLength);
+        const maxWords = MAX_COLLECTION_CAPACITY >>> 5;
+        const nextWords = new Uint32Array(Math.min(nextLength, maxWords));
         nextWords.set(this.#words);
         this.#words = nextWords;
     }

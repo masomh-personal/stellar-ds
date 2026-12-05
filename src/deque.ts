@@ -1,8 +1,8 @@
 import {
-    MAX_RING_BUFFER_CAPACITY,
     MIN_RING_BUFFER_CAPACITY,
+    nextPowerOfTwo,
     resolveInitialCapacity,
-} from "./internal/capacity.js";
+} from "./internal/validation.js";
 
 /**
  * Double-ended queue backed by a power-of-2 circular ring buffer.
@@ -36,6 +36,7 @@ export class Deque<T> {
      * Time complexity: O(1).
      *
      * @param initialCapacity - Optional initial capacity hint (rounded up to a power of 2, minimum 16).
+     * @throws {TypeError} If `initialCapacity` is defined and not a number.
      * @throws {RangeError} If `initialCapacity` is not a finite non-negative integer `<= 1073741824`.
      */
     constructor(initialCapacity?: number) {
@@ -254,27 +255,27 @@ export class Deque<T> {
      *
      * @throws {Error} If the deque is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("Deque was modified during iteration");
+        }
         const len = this.#size;
         const mask = this.#buffer.length - 1;
         const head = this.#head;
         for (let i = 0; i < len; i++) {
+            yield this.#buffer[(head + i) & mask] as T;
             if (this.#version !== expectedVersion) {
                 throw new Error("Deque was modified during iteration");
             }
-            yield this.#buffer[(head + i) & mask] as T;
         }
     }
 
     #grow(): void {
-        const currentCapacity = this.#buffer.length;
-        if (currentCapacity >= MAX_RING_BUFFER_CAPACITY) {
-            throw new RangeError(
-                `Deque capacity cannot exceed maximum capacity (${MAX_RING_BUFFER_CAPACITY})`
-            );
-        }
-        this.#resize(currentCapacity << 1);
+        this.#resize(nextPowerOfTwo(this.#buffer.length * 2));
     }
 
     #maybeShrink(): void {

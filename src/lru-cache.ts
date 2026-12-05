@@ -1,4 +1,4 @@
-import { assertPositiveCapacity } from "./internal/capacity.js";
+import { assertPositiveInt } from "./internal/validation.js";
 
 /**
  * Least-Recently-Used (LRU) cache backed by a single native `Map`.
@@ -23,8 +23,8 @@ import { assertPositiveCapacity } from "./internal/capacity.js";
  * ```
  */
 export class LRUCache<K, V> {
-    #map: Map<K, V>;
-    #capacity: number;
+    readonly #map: Map<K, V>;
+    readonly #capacity: number;
     #version = 0;
 
     /**
@@ -33,10 +33,11 @@ export class LRUCache<K, V> {
      * Time complexity: O(1).
      *
      * @param capacity - Maximum number of entries to retain (positive integer `<= 1073741824`).
+     * @throws {TypeError} If `capacity` is not a number.
      * @throws {RangeError} If `capacity` is not a positive integer `<= 1073741824`.
      */
     constructor(capacity: number) {
-        assertPositiveCapacity(capacity, "LRUCache");
+        assertPositiveInt(capacity, "LRUCache capacity");
         this.#map = new Map<K, V>();
         this.#capacity = capacity;
     }
@@ -54,6 +55,7 @@ export class LRUCache<K, V> {
      * @param entries - Iterable of `[key, value]` pairs.
      * @param capacity - Maximum number of entries to retain.
      * @returns A new `LRUCache` containing the most recent entries up to `capacity`.
+     * @throws {TypeError} If `capacity` is not a number.
      * @throws {RangeError} If `capacity` is not a positive integer `<= 1073741824`.
      */
     static from<K, V>(
@@ -138,12 +140,12 @@ export class LRUCache<K, V> {
      * @returns Cached value, or `undefined` when absent.
      */
     get(key: K): V | undefined {
-        if (!this.#map.has(key)) {
+        const value = this.#map.get(key);
+        if (value === undefined && !this.#map.has(key)) {
             return undefined;
         }
-        const value = this.#map.get(key) as V;
         this.#map.delete(key);
-        this.#map.set(key, value);
+        this.#map.set(key, value as V);
         this.#version++;
         return value;
     }
@@ -229,14 +231,8 @@ export class LRUCache<K, V> {
      *
      * @throws {Error} If the cache is modified during iteration.
      */
-    *keys(): IterableIterator<K> {
-        const expectedVersion = this.#version;
-        for (const key of this.#map.keys()) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("LRUCache was modified during iteration");
-            }
-            yield key;
-        }
+    keys(): IterableIterator<K> {
+        return this.#iterateKeys(this.#version);
     }
 
     /**
@@ -246,14 +242,8 @@ export class LRUCache<K, V> {
      *
      * @throws {Error} If the cache is modified during iteration.
      */
-    *values(): IterableIterator<V> {
-        const expectedVersion = this.#version;
-        for (const value of this.#map.values()) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("LRUCache was modified during iteration");
-            }
-            yield value;
-        }
+    values(): IterableIterator<V> {
+        return this.#iterateValues(this.#version);
     }
 
     /**
@@ -264,14 +254,8 @@ export class LRUCache<K, V> {
      *
      * @throws {Error} If the cache is modified during iteration.
      */
-    *entries(): IterableIterator<[K, V]> {
-        const expectedVersion = this.#version;
-        for (const entry of this.#map.entries()) {
-            if (this.#version !== expectedVersion) {
-                throw new Error("LRUCache was modified during iteration");
-            }
-            yield entry;
-        }
+    entries(): IterableIterator<[K, V]> {
+        return this.#iterateEntries(this.#version);
     }
 
     /**
@@ -296,5 +280,41 @@ export class LRUCache<K, V> {
      */
     [Symbol.iterator](): IterableIterator<[K, V]> {
         return this.entries();
+    }
+
+    *#iterateKeys(expectedVersion: number): IterableIterator<K> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("LRUCache was modified during iteration");
+        }
+        for (const key of this.#map.keys()) {
+            yield key;
+            if (this.#version !== expectedVersion) {
+                throw new Error("LRUCache was modified during iteration");
+            }
+        }
+    }
+
+    *#iterateValues(expectedVersion: number): IterableIterator<V> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("LRUCache was modified during iteration");
+        }
+        for (const value of this.#map.values()) {
+            yield value;
+            if (this.#version !== expectedVersion) {
+                throw new Error("LRUCache was modified during iteration");
+            }
+        }
+    }
+
+    *#iterateEntries(expectedVersion: number): IterableIterator<[K, V]> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("LRUCache was modified during iteration");
+        }
+        for (const entry of this.#map.entries()) {
+            yield entry;
+            if (this.#version !== expectedVersion) {
+                throw new Error("LRUCache was modified during iteration");
+            }
+        }
     }
 }

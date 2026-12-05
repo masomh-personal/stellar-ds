@@ -63,10 +63,7 @@ export class ListNode<T> {
         };
     }
 
-    /**
-     * @internal
-     */
-    constructor(value: T, owner: DoublyLinkedList<T>, token: symbol) {
+    private constructor(value: T, owner: DoublyLinkedList<T>, token: symbol) {
         if (token !== NODE_CONSTRUCT_TOKEN) {
             throw new TypeError(
                 "ListNode cannot be constructed directly; use DoublyLinkedList insertion methods"
@@ -476,16 +473,22 @@ export class DoublyLinkedList<T> {
      *
      * @throws {Error} If the list is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("DoublyLinkedList was modified during iteration");
+        }
         let current = this.#head;
         while (current !== undefined) {
+            yield current.value;
             if (this.#version !== expectedVersion) {
                 throw new Error(
                     "DoublyLinkedList was modified during iteration"
                 );
             }
-            yield current.value;
             current = nodeAccess.getNext(current);
         }
     }

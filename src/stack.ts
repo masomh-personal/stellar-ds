@@ -149,13 +149,19 @@ export class Stack<T> {
      *
      * @throws {Error} If the stack is modified during iteration.
      */
-    *[Symbol.iterator](): IterableIterator<T> {
-        const expectedVersion = this.#version;
+    [Symbol.iterator](): IterableIterator<T> {
+        return this.#iterate(this.#version);
+    }
+
+    *#iterate(expectedVersion: number): IterableIterator<T> {
+        if (this.#version !== expectedVersion) {
+            throw new Error("Stack was modified during iteration");
+        }
         for (let i = this.#items.length - 1; i >= 0; i--) {
+            yield this.#items[i] as T;
             if (this.#version !== expectedVersion) {
                 throw new Error("Stack was modified during iteration");
             }
-            yield this.#items[i] as T;
         }
     }
 }
