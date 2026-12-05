@@ -177,7 +177,7 @@ html {
     --sl-color-gray-1: #24252a;
     --sl-color-gray-2: #3a3d46;
     --sl-color-gray-3: #5b5e6b;
-    --sl-color-gray-4: #8d91a0;
+    --sl-color-gray-4: #717684;
     --sl-color-gray-5: #d8dbe4;
     --sl-color-gray-6: #eef0f5;
     --sl-color-gray-7: #f7f8fb;
@@ -191,6 +191,10 @@ html {
     --sl-color-accent-low: #d8eef8;
     --sl-color-accent: #2e6a8e;
     --sl-color-accent-high: #1d4a66;
+
+    --sl-color-hairline-light: rgba(24, 25, 29, 0.09);
+    --sl-color-hairline: rgba(24, 25, 29, 0.14);
+    --sl-color-hairline-shade: rgba(24, 25, 29, 0.16);
 
     --stellar-brand-text: #18191d;
     --stellar-brand-accent: #2e6a8e;
@@ -2840,7 +2844,12 @@ starlight-tabs [role="tab"][aria-selected="true"] {
 .stellar-api-cookbook-link {
     padding: 0.2rem 0.62rem;
     font-size: 0.74rem;
-    margin-left: auto;
+}
+
+@media (min-width: 40rem) {
+    .stellar-api-cookbook-link {
+        margin-left: auto;
+    }
 }
 
 .stellar-api-top-source {
@@ -3069,6 +3078,24 @@ starlight-tabs [role="tab"][aria-selected="true"] {
 }
 
 /* API Parameter & Property Tables (matching ComplexityTable standard) */
+.stellar-api-table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    border-radius: 0.65rem;
+    background-color: var(--stellar-code-bg);
+    border: 1px solid var(--sl-color-hairline);
+    margin-block: 0.75rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+.stellar-api-table-wrap table {
+    margin: 0 !important;
+    width: 100%;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+}
+
 .stellar-api-page table {
     border-radius: 0.65rem;
     background-color: var(--stellar-code-bg);

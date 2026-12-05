@@ -175,5 +175,11 @@ export function enhanceApiHtml(html) {
         }
     }
 
-    return sections.join("");
+    return sections
+        .join("")
+        .replace(
+            /<table\b[\s\S]*?<\/table>/gi,
+            (tableHtml) =>
+                `<div class="stellar-api-table-wrap">${tableHtml}</div>`
+        );
 }

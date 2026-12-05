@@ -1,9 +1,11 @@
 ---
 import { LinkButton } from "@astrojs/starlight/components";
+import { highlightBigOHtml } from "../utils/bigo.mjs";
 import BrandWordmark from "./BrandWordmark.astro";
 
 const { data } = Astro.locals.starlightRoute.entry;
 const { tagline, actions = [] } = data.hero ?? {};
+const formattedTagline = tagline ? highlightBigOHtml(tagline) : undefined;
 ---
 
 <div class="hero">
@@ -12,7 +14,9 @@ const { tagline, actions = [] } = data.hero ?? {};
             <h1 id="_top" data-page-title class="stellar-hero-title">
                 <BrandWordmark size="hero" />
             </h1>
-            {tagline && <div class="tagline" set:html={tagline} />}
+            {formattedTagline && (
+                <div class="tagline" set:html={formattedTagline} />
+            )}
         </div>
         {
             actions.length > 0 && (
