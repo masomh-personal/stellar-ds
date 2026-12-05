@@ -10,7 +10,7 @@ Every structure in `stellar-ds` follows one unified contract so switching betwee
 
 ## Shared Surface
 
-Every collection implements the same core interface:
+Every iterable collection implements the same core interface:
 
 <div class="stellar-complexity-frame not-content">
     <div class="stellar-complexity-scroll">
@@ -67,8 +67,9 @@ Every collection implements the same core interface:
                         </span>
                     </td>
                     <td class="stellar-cx-desc">
-                        Removes all elements, bumps version, and returns the
-                        instance for chaining.
+                        Removes all elements (or resets fixed-length slots to
+                        zero/identity on `FenwickTree` and `SegmentTree`) and
+                        returns the instance for chaining.
                     </td>
                 </tr>
                 <tr class="stellar-complexity-row">
@@ -87,7 +88,7 @@ Every collection implements the same core interface:
                     </td>
                     <td class="stellar-cx-desc">
                         Native iteration for loops, spread syntax, and
-                        destructuring.
+                        destructuring. Intentionally omitted on `BloomFilter`.
                     </td>
                 </tr>
                 <tr class="stellar-complexity-row">
@@ -104,6 +105,7 @@ Every collection implements the same core interface:
                     </td>
                     <td class="stellar-cx-desc">
                         Returns a fresh shallow copy in iteration order.
+                        Intentionally omitted on `BloomFilter`.
                     </td>
                 </tr>
             </tbody>
@@ -113,19 +115,24 @@ Every collection implements the same core interface:
 
 ## Comparators
 
-Ordered structures (heaps and Red-Black trees) accept a [`Comparator<T>`](/api/type-aliases/comparator/) returning a negative number, zero, or a positive number. Static factories such as `min()`, `max()`, and `from()` supply built-in defaults via [`defaultCompare`](/api/functions/defaultcompare/):
+Ordered structures (heaps and Red-Black trees) accept a pure, non-throwing [`Comparator<T>`](/api/type-aliases/comparator/) returning a negative number, zero, or a positive number. Static factories such as `min()`, `max()`, and `from()` supply built-in defaults via [`defaultCompare`](/api/functions/defaultcompare/):
 
 ```ts title="compare.ts"
-export function defaultCompare<T extends number | string>(a: T, b: T): number {
+export type Comparable = number | string | bigint;
+
+export function defaultCompare<T extends Comparable>(a: T, b: T): number {
     if (a < b) return -1;
     if (a > b) return 1;
-    return 0;
+    if (Number.isNaN(a)) return Number.isNaN(b) ? 0 : 1;
+    return Number.isNaN(b) ? -1 : 0;
 }
 ```
 
 <Aside type="tip" title="Why relational comparisons">
-    Using `<` and `>` works safely on both numbers and strings and avoids
-    subtraction edge cases such as `Infinity - Infinity === NaN`.
+    Using `<` and `>` works safely on `number`, `string`, and `bigint` without
+    subtraction overflow (`Infinity - Infinity === NaN`), while the fallback
+    branch orders `NaN` consistently after all non-`NaN` numbers (`-0` and `+0`
+    compare equal).
 </Aside>
 
 ## Error Policy
@@ -154,34 +161,40 @@ Predictable error handling keeps call sites clean and makes invalid inputs fail 
         accent="violet"
         icon="code"
     >
-        Passing a non-function comparator to a heap or a non-`ListNode` handle
-        to `DoublyLinkedList` throws an actionable `TypeError`.
+        Wrong runtime types (non-numbers for capacities or indices, non-function
+        comparators, non-strings, or non-`ListNode` handles) throw an actionable
+        `TypeError`.
     </FeatureCard>
     <FeatureCard
-        title="Invalid state throws RangeError"
+        title="Invalid values throw RangeError"
         accent="amber"
         icon="bolt"
     >
-        Negative or non-integer capacities and detached or foreign `ListNode`
-        handles fail immediately with a `RangeError`.
+        Out-of-range, non-integer, or non-finite numeric values, negative
+        `dijkstra` weights, and detached or foreign `ListNode` handles fail
+        immediately with a `RangeError`.
     </FeatureCard>
 </CardGrid>
 
 ## Fail-Fast Iteration
 
-Mutating a collection while iterating over it is a common source of silent bugs. Every structure increments a private `#version` counter on each structural change. Active iterators snapshot `#version` on creation and throw an `Error` on the next step if the collection changes mid-loop:
+Structurally mutable collections track a private `#version` counter that increments only on structural changes (inserts, removals, clears, and explicit reorders). Active iterators snapshot `#version` eagerly on invocation and verify it before entering the loop and immediately after each `yield`:
 
 ```ts title="fail-fast.ts"
 import { Deque } from "stellar-ds/deque";
 
 const deque = Deque.from([1, 2, 3]);
 for (const value of deque) {
-    // Next iteration step throws Error("Deque was modified during iteration")
+    // Next step throws Error("Deque was modified during iteration")
     deque.pushBack(4);
 }
 ```
 
-<Aside type="note" title="Mutating while iterating">
-    If you need to add or remove items while walking a collection, iterate over
-    a snapshot with `for (const item of deque.toArray())`.
+<Aside type="note" title="Value updates vs structural mutations">
+    In-place value replacements that do not change keys or iteration order
+    (existing keys on `TreeMap`, `TrieMap`, and `LFUCache`, edge-weight
+    overwrites on `Graph`, `DisjointSet.union` on existing elements, and
+    fixed-length `FenwickTree` / `SegmentTree` updates) are safe during
+    iteration. If you need to add or remove items while walking a collection,
+    iterate over a snapshot with `for (const item of deque.toArray())`.
 </Aside>

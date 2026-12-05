@@ -1,0 +1,315 @@
+---
+title: Engineering & Testing
+description: How stellar-ds applies core software engineering fundamentals, defensive design, and six-layer test verification to ship dependable data structures.
+---
+
+import { Aside, CardGrid } from "@astrojs/starlight/components";
+import FeatureCard from "../../../components/FeatureCard.astro";
+
+Data structures sit at the bottom of your application stack. When a cache leaks memory, a tree loses balance, or a shortest-path search misses a negative edge, the failure shows up far away from the bug. This guide explains the engineering principles behind `stellar-ds`, how we verify every structure, and why those choices matter to teams shipping production TypeScript.
+
+## Why These Standards Matter
+
+Picking a third-party data structures library is a risk decision. Every engineering choice in `stellar-ds` maps to a concrete outcome for teams that depend on it:
+
+<CardGrid>
+    <FeatureCard title="Zero Supply-Chain Risk" accent="sky" icon="shield">
+        Zero runtime dependencies means no transitive CVEs, no version
+        conflicts, and no surprise install bloat in production builds.
+    </FeatureCard>
+    <FeatureCard title="Predictable Tail Latency" accent="emerald" icon="bolt">
+        Every advertised O(1) or O(log n) guarantee is worst-case or amortized
+        with explicit resizing bounds, avoiding sudden latency spikes under
+        load.
+    </FeatureCard>
+    <FeatureCard title="Bugs Caught Before Runtime" accent="violet" icon="code">
+        Strict TypeScript 7 signatures and compile-time type tests turn common
+        misuses into editor errors instead of late-night incidents.
+    </FeatureCard>
+    <FeatureCard title="Lower Debugging Cost" accent="amber" icon="contract">
+        Actionable error messages, fail-fast iteration, and one shared API
+        contract cut onboarding and troubleshooting time across a team.
+    </FeatureCard>
+</CardGrid>
+
+## Software Engineering Fundamentals
+
+We treat classic software engineering principles as practical guardrails against complexity, not academic checkboxes.
+
+### Composition Over Inheritance
+
+None of the 18 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
+
+- `Queue<T>` wraps `Deque<T>` and exposes only FIFO methods (`enqueue`, `dequeue`, `peek`) so callers cannot accidentally treat a queue like a random-access buffer.
+- `TreeSet<T>` wraps `TreeMap<T, undefined>` so Red-Black balancing code lives in one place.
+- `BloomFilter` wraps `BitSet` for compact bit storage rather than re-implementing `Uint32Array` math.
+- `LFUCache<K, V>` composes a `DoublyLinkedList` of ascending frequency buckets, each holding a `DoublyLinkedList` of entries, giving true worst-case O(1) eviction and deletion even across large frequency gaps.
+
+### Explicit Boundaries & Single Responsibility
+
+Each module owns one job. Shared input validation lives in one internal module (`src/internal/validation.ts`) instead of being copy-pasted across 18 classes. Ordering logic lives in `src/compare.ts` and is injected into ordered structures via an explicit `Comparator<T>` argument in constructors, with convenient defaults on static factories (`BinaryHeap.min()`, `TreeMap.from()`).
+
+When a shared interface rule does not fit a structure honestly, we document the boundary rather than faking compliance:
+
+- `BloomFilter` hashes keys irreversibly and does not store original strings, so it intentionally omits `[Symbol.iterator]()` and `toArray()`.
+- `FenwickTree` and `SegmentTree` have fixed lengths after construction, so `clear()` resets every slot to `0` or `identity` without shrinking `size`.
+
+### Keep It Simple & Iterative
+
+Recursive traversals look concise on a whiteboard and crash in production with `RangeError: Maximum call stack size exceeded` on deep inputs. Every traversal in `stellar-ds` (Red-Black tree walks, `TrieMap` prefix scans, `DisjointSet` path compression, and graph `dfs`) is iterative, verified against 5,000-character trie keys and 100,000-vertex chains.
+
+## Runtime & TypeScript Discipline
+
+### Strict TypeScript 7 From Day One
+
+The entire codebase compiles under `strict`, `isolatedDeclarations`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes`. Every public signature has explicit parameter and return types.
+
+That strictness catches real caller mistakes at compile time:
+
+```ts title="sound-types.ts"
+import { Graph, dijkstra } from "stellar-ds/graph";
+
+// Numeric graphs default edge weight to 1 and need no weight extractor.
+const hops = Graph.directed<string, number>();
+hops.addEdge("a", "b");
+dijkstra(hops, "a");
+
+// Custom edge metadata requires both an edge payload and a weight extractor.
+const net = Graph.directed<string, { latencyMs: number }>();
+net.addEdge("a", "b", { latencyMs: 12 });
+// net.addEdge("a", "b");          // Compile error: missing weight argument
+// dijkstra(net, "a");             // Compile error: missing getWeight function
+dijkstra(net, "a", (edge) => edge.latencyMs);
+```
+
+### Engine-Friendly Internals
+
+All internal state uses native `#private` fields initialized in consistent constructor order so V8 and JavaScriptCore keep object shapes monomorphic. Removed slots are cleared to `undefined` (never `delete`) so objects stay fast and references become eligible for garbage collection immediately. Backing arrays in `SegmentTree` initialize unused slot `0` to avoid holey array deoptimizations.
+
+### Actionable Errors & Structural Fail-Fast Checks
+
+Public entrypoints separate wrong runtime types (`TypeError`) from invalid numeric values or state (`RangeError`), always naming the context, expected rule, and received value. Empty reads (`pop`, `peek`, `dequeue`, `at`, `get`) return `undefined` and never throw.
+
+Iterators follow structural-only (`modCount`) fail-fast semantics:
+
+1. Calling an iterator method validates arguments and snapshots `#version` immediately, before `.next()` runs.
+2. Each step verifies `#version` before entering the loop and immediately after every `yield`.
+3. Structural mutations (insert, remove, clear, reorder) throw `Error("<ClassName> was modified during iteration")`, catching pre-iteration edits, mid-loop `clear()`, current-node deletion, and final-element edits.
+4. In-place value updates that preserve keys and iteration order (existing keys on `TreeMap`, `TrieMap`, `LFUCache`, edge-weight overwrites on `Graph`, and `DisjointSet.union` on existing elements) remain safe inside loops.
+
+<Aside type="tip" title="Real Bugs Caught by Hardening">
+    Applying these standards uncovered and fixed subtle edge-case defects before
+    release: an O(n) frequency scan in `LFUCache` on bucket deletion (rewritten
+    to O(1)), negative edges targeting already-settled vertices in `dijkstra()`,
+    floating-point rounding drift in `FenwickTree.set()` after large values,
+    inconsistent `NaN` ordering in `defaultCompare` and `SegmentTree.min/max`,
+    and silent early exits when deleting the current node during iteration.
+</Aside>
+
+## Six-Layer Verification Strategy
+
+Passing a few happy-path unit tests does not prove a data structure is safe for production. `stellar-ds` runs six distinct layers of deterministic verification on every check (zero `Math.random()` calls; every randomized test uses a fixed seed so any failure reproduces identically on every machine).
+
+<div class="stellar-complexity-frame not-content">
+    <div class="stellar-complexity-scroll">
+        <table class="stellar-complexity-table">
+            <thead>
+                <tr>
+                    <th scope="col">Layer</th>
+                    <th scope="col">Suite</th>
+                    <th scope="col">How It Works</th>
+                    <th scope="col">What It Catches</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">
+                            1. Unit &amp; Error Matrix
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">
+                            test/*.test.ts + error-boundaries
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Grouped into Basics, Edge Cases, and Stress Tests per
+                        module, plus a cross-library matrix of wrong types,
+                        out-of-range numbers, and empty states.
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Missing guards, inconsistent `TypeError` vs `RangeError`
+                        splits, and broken empty-collection reads.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">2. Contract Suite</span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">
+                            test/contract.test.ts
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        One table-driven test suite runs the exact same checks
+                        against all 17 iterable structures and every secondary
+                        iterator (`keys`, `values`, `range`, `drain`, `edges`).
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Contract drift between classes, mutated `toArray()`
+                        aliasing, and missed fail-fast paths.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">
+                            3. Differential Models
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">
+                            test/differential.test.ts
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Executes 10,000 to 100,000 deterministic mixed
+                        operations and asserts exact equivalence against simple,
+                        obviously correct reference models.
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Subtle tree rotation bugs, heap sift direction errors,
+                        ring-buffer wraparound corruption, and eviction ties.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">
+                            4. Graph Properties
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">
+                            test/graph-properties.test.ts
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Generates seeded directed and undirected graphs to check
+                        `dijkstra` against Bellman-Ford, `topologicalSort`
+                        against cycle detection, and `bfs`/`dfs` reachability.
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Algorithmic edge cases on cycles, self-loops,
+                        disconnected components, and zero-weight paths.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">
+                            5. 100k-Element Scale
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">
+                            test/scale-100k.test.ts
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Populates, queries, mutates, and drains 100,000 live
+                        elements on every single one of the 18 structures.
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Hidden O(n^2) slowdowns, call-stack overflows, resize
+                        bugs, and float precision loss at scale.
+                    </td>
+                </tr>
+                <tr class="stellar-complexity-row">
+                    <td class="stellar-cx-name-cell">
+                        <span class="stellar-cx-member">
+                            6. Types, Coverage &amp; Dist
+                        </span>
+                    </td>
+                    <td>
+                        <span class="stellar-cx-methods">
+                            types.test.ts, smoke-node, check-size
+                        </span>
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Enforces `@ts-expect-error` compile checks, `100%`
+                        function / `98%` line coverage, Node 22/24/26 ESM smoke
+                        runs, `publint`, and per-subpath gzip budgets.
+                    </td>
+                    <td class="stellar-cx-desc">
+                        Type regressions, dead branches, broken `exports` maps,
+                        and silent bundle bloat.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="stellar-complexity-legend stellar-bench-footer">
+        <span>
+            All six layers run locally in under 1.5 seconds (258 tests, 439,000+
+            assertions, 100% function / 99.99% line coverage).
+        </span>
+        <span class="stellar-legend-key">bun run check</span>
+    </div>
+</div>
+
+### How Differential Testing Works in Practice
+
+Writing assertions by hand only tests scenarios you already thought of. Differential testing compares a fast, complex structure against a slow, trivial reference model across tens of thousands of seeded random steps:
+
+```ts title="differential-pattern.ts"
+// Fast O(log n) Red-Black tree verified against a simple O(n) sorted array
+for (let step = 0; step < 100_000; step++) {
+    const op = randInt(rng, 4);
+    const key = randInt(rng, 256);
+
+    if (op < 2) {
+        treeMap.set(key, step);
+        reference.set(key, step);
+    } else if (op === 2) {
+        expect(treeMap.delete(key)).toBe(reference.delete(key));
+    } else {
+        expect(treeMap.get(key)).toBe(reference.get(key));
+    }
+
+    if (step % 500 === 0) {
+        expect(treeMap.floor(key)).toEqual(reference.floor(key));
+        expect(treeMap.ceil(key)).toEqual(reference.ceil(key));
+        expect([...treeMap.range(0, key)]).toEqual(reference.range(0, key));
+    }
+}
+```
+
+If a single Red-Black tree deletion rotation leaves a broken parent pointer or misordered leaf, the mismatch surfaces immediately with a deterministic seed that replays the exact failing operation sequence.
+
+## Quality Gates on Every Change
+
+Every pull request and release runs one unified verification pipeline (`bun run check` plus `publint` and the multi-version Node matrix in CI):
+
+1. **Formatting (`oxfmt --check`)** and **linting (`oxlint --deny-warnings`)** keep style uniform with zero warnings allowed.
+2. **Typechecking (`tsc --noEmit`)** verifies both `src/` and compile-time `@ts-expect-error` assertions in `test/types.test.ts`.
+3. **ESM Build (`tsc -p tsconfig.build.json`)** emits clean `.js`, `.d.ts`, and source maps to `dist/`.
+4. **Coverage-Gated Tests (`bun test`)** fail automatically if any public function is untested (`100%` functions) or any source file drops below `98%` line coverage.
+5. **Node LTS Smoke Matrix (`scripts/smoke-node.mjs`)** imports the compiled `dist/` subpaths directly on Node 22, Node 24, and Node 26 using only `node:assert/strict`.
+6. **Package & Size Budgets (`publint` + `scripts/check-size.mjs`)** validate `package.json` `exports` and enforce per-subpath gzipped byte ceilings.
+
+## Reproducing Locally
+
+You can run the full verification suite and benchmarks against your own hardware with two commands:
+
+```bash title="Terminal"
+bun run check
+bun run bench
+```
+
+<Aside type="note" title="Scope & Honest Tradeoffs">
+    `stellar-ds` favors clarity, type safety, and predictable bounds over unsafe
+    memory arenas or CommonJS compatibility. If your workload needs specialized
+    CJS structures, TTL HTTP caching, or full graph visualization, established
+    packages such as `mnemonist`, `lru-cache`, or `graphology` may be a better
+    fit.
+</Aside>

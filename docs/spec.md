@@ -7,6 +7,7 @@
 - **Package:** `stellar-ds`
 - **Initial release:** `0.1.0` (`1.0.0` only once the API settles through real-world use)
 - **Runtime dependencies:** `0` (`"dependencies": {}`)
+- **Node.js support:** `"engines": { "node": ">=22" }` (CI tests Node 22, 24, and 26; tooling targets Node 26 Active LTS via `.node-version`)
 - **Module format:** Pure ESM (`"type": "module"`, `"sideEffects": false`) with one subpath export per data structure plus a root barrel
 - **Documentation site:** `https://stellar-ds.hamadeh.dev` (isolated Astro Starlight + `starlight-typedoc` site in `docs-site/`, sourced from TSDoc in `src/*.ts`)
 
@@ -46,12 +47,13 @@ Every structure in `stellar-ds` adheres to the following contract:
 ### 2.2 Construction & Static Factories
 
 - Constructors require their essential dependencies explicitly (for example, `new BinaryHeap(compare)` always requires a `Comparator<T>`). No constructor-overload tricks to make comparators optional.
-- Convenience defaults live on static factories: `BinaryHeap.min()`, `BinaryHeap.max()`, and `X.from(iterable, ...)`.
-- `defaultCompare` uses relational `<` / `>` comparisons (`(a, b) => (a < b ? -1 : a > b ? 1 : 0)`) for `number | string` — never `a - b` (which fails on strings and overflows or produces `NaN` on `Infinity - Infinity`).
+- Convenience defaults live on static factories: `BinaryHeap.min()`, `BinaryHeap.max()`, `IndexedBinaryHeap.min()`, `IndexedBinaryHeap.max()`, and `X.from(iterable, ...)`.
+- `defaultCompare` uses relational `<` / `>` comparisons for `number | string | bigint`, never `a - b` (which fails on strings and overflows or produces `NaN` on `Infinity - Infinity`). On the fallback branch it establishes a total order on `NaN` (`NaN` equals `NaN` and sorts after every non-`NaN` value, including `Infinity`; `-0` and `+0` compare equal).
+- Comparators must be pure and non-throwing. If a custom comparator throws mid-mutation, the structure is left in an unspecified state (matching Java `PriorityQueue` and `TreeMap`).
 
 ### 2.3 Shared Surface
 
-Every collection implements:
+Every iterable collection implements:
 
 ```ts
 readonly size: number;
@@ -64,29 +66,34 @@ toArray(): T[];
 - Mutators that do not return a removed element or node handle return `this` to allow chaining (`push`, `enqueue`, `pushFront`, `pushBack`, `clear`, `moveToFront`, `moveToBack`).
 - `DoublyLinkedList` insertion methods (`pushFront`, `pushBack`, `insertBefore`, `insertAfter`) return the newly created `ListNode<T>` handle so callers can perform O(1) subsequent operations.
 - `toArray()` always returns a fresh shallow array copy in the same order as `[Symbol.iterator]()`. Mutating the returned array never mutates the collection.
+- **Fixed-length structures (`FenwickTree`, `SegmentTree`):** `clear(): this` resets every slot to `0` or `identity` while keeping the fixed `size` unchanged.
+- **Non-iterable probabilistic structures (`BloomFilter`):** Because a Bloom filter hashes inputs irreversibly and does not store original items, it exposes `size`, `isEmpty`, and `clear(): this` but intentionally omits `[Symbol.iterator]()` and `toArray()`.
 
 ### 2.4 Error Policy
 
 Every thrown error must be actionable and follow a consistent **context + expected + received** format so callers immediately see what went wrong and how to fix it:
 
 - **Invalid argument types (`TypeError`):**
-    - `reverseCompare`: `reverseCompare() requires a comparator function, received <type>`
-    - `BinaryHeap` constructor: `BinaryHeap requires a comparator function, received <type>`
-    - `DoublyLinkedList` node methods: `DoublyLinkedList.<method>() expects a ListNode instance, received <type>`
+    - Non-number passed to any numeric capacity, length, bit count, hash count, finite value, or index parameter.
+    - Non-function comparator (`reverseCompare`, `BinaryHeap`, `IndexedBinaryHeap`, `TreeMap`, `TreeSet`, `SegmentTree` combine, `dijkstra` `getWeight`).
+    - Non-string passed to `TrieMap` or `BloomFilter` methods.
+    - Non-`ListNode` passed to `DoublyLinkedList` node methods, direct runtime `ListNode` construction, non-`BitSet` passed to `BitSet` set operations, non-`Graph` passed to graph algorithms, or invalid `GraphOptions`.
 - **Invalid argument values or state (`RangeError`):**
-    - `Deque` / `Queue` capacity: `<ClassName> initialCapacity must be a non-negative integer <= 1073741824, received <value>`
-    - Detached `ListNode`: `DoublyLinkedList.<method>() received a detached ListNode that is no longer in any list`
-    - Foreign `ListNode`: `DoublyLinkedList.<method>() received a ListNode belonging to a different DoublyLinkedList`
-- **Empty reads / out-of-bounds lookups:** Return `undefined` — never throw (`pop`, `peek`, `popFront`, `popBack`, `peekFront`, `peekBack`, `dequeue`, `at`).
+    - Out-of-range, negative, non-integer, or non-finite numeric arguments (`capacity`, `initialCapacity`, `initialBits`, `length`, `bitCount`, `hashCount`, `expectedItems`, `falsePositiveRate`, `FenwickTree` deltas/values, `dijkstra` edge weights, out-of-bounds indices including empty-structure messages).
+    - Detached or foreign `ListNode` handles in `DoublyLinkedList`, and undirected graphs passed to `topologicalSort`.
+- **Empty reads / out-of-bounds lookups:** Return `undefined` and never throw (`pop`, `peek`, `popFront`, `popBack`, `peekFront`, `peekBack`, `dequeue`, `at`, `get`, `min`, `max`, `floor`, `ceil`, `find`, `evict`).
 - **`undefined` as a stored element:** All structures support `T` including `undefined` cleanly by tracking length/occupancy explicitly rather than testing `value !== undefined`.
 
 ### 2.5 Mutation-During-Iteration Semantics (Fail-Fast)
 
-Every structure tracks an internal monotonic `#version` integer that increments on every structural mutation (`push`, `pop`, `pushFront`, `pushBack`, `popFront`, `popBack`, `enqueue`, `dequeue`, `insertBefore`, `insertAfter`, `remove`, `moveToFront`, `moveToBack`, `replace`, and `clear` when `size > 0`).
+Every structurally mutable structure tracks an internal monotonic `#version` integer using Java `modCount` semantics: `#version` increments only when a mutation can change _which_ elements an iterator yields or _their order_ (insert, remove, clear, and explicit reorders such as `LRUCache.get`/`set`, `IndexedBinaryHeap.set`, and `DoublyLinkedList.moveToFront`/`moveToBack`).
 
-- `[Symbol.iterator]()` snapshots `const expectedVersion = this.#version` when the iterator is created and checks `this.#version !== expectedVersion` before yielding each element.
-- If the structure is mutated while an iterator is active, the next iteration step throws `Error("<ClassName> was modified during iteration")`.
-- `BinaryHeap.prototype.drain()` is explicitly a consuming generator that pops the root on each step. Mutating the heap externally while `drain()` is in progress is unsupported and also checked via `#version` (each internal pop updates the expected version; any external mutation triggers `Error("BinaryHeap was modified during drain()")`).
+- Pure value replacements for an existing key or slot do **not** increment `#version` and are safe during iteration: `TreeMap.set` (existing key), `TrieMap.set` (existing key), `Graph.addEdge` (existing edge weight overwrite), `LFUCache.get` and `LFUCache.set` (existing key, since iteration follows insertion order), and `DisjointSet.union` on already-present elements.
+- Fixed-length structures (`FenwickTree`, `SegmentTree`) have no structural mutations and do not track `#version`; their iterators read live slot values like `Array`.
+- Every public iterator method (`[Symbol.iterator]`, `entries`, `keys`, `values`, `range`, `drain`, `prefixEntries`, `prefixKeys`, `vertices`, `edges`, `neighbors`) eagerly validates arguments and snapshots `const expectedVersion = this.#version` on invocation, before `.next()` is called.
+- Each generator verifies `this.#version === expectedVersion` before entering its loop and immediately after every `yield` (before advancing pointers/indices or exiting), throwing `Error("<ClassName> was modified during iteration")` on pre-`.next()`, mid-iteration, current-node deletion, `clear()`, or final-element mutations. Mutating and immediately breaking out of a `for..of` loop does not throw.
+- `BinaryHeap.prototype.drain()` and `IndexedBinaryHeap.prototype.drain()` return `IterableIterator<...>` and check `#version` eagerly and after each `yield`, throwing `Error("<ClassName> was modified during drain()")` on external mutations.
+- Standalone graph traversals `bfs(graph, start)` and `dfs(graph, start)` snapshot the graph's version on invocation and throw `Error("Graph was modified during traversal")` if the graph is structurally mutated before or during traversal.
 
 ---
 
@@ -95,7 +102,7 @@ Every structure tracks an internal monotonic `#version` integer that increments 
 ### 3.1 `stellar-ds/compare`
 
 ```ts
-export type Comparable = number | string;
+export type Comparable = number | string | bigint;
 
 export type Comparator<T> = (a: T, b: T) => number;
 
@@ -104,7 +111,7 @@ export function defaultCompare<T extends Comparable>(a: T, b: T): number;
 export function reverseCompare<T>(compare: Comparator<T>): Comparator<T>;
 ```
 
-- `defaultCompare(a, b)` returns `-1` if `a < b`, `1` if `a > b`, and `0` otherwise.
+- `defaultCompare(a, b)` returns `-1` if `a < b`, `1` if `a > b`, otherwise `0` (with `NaN` equal to `NaN` and greater than every non-`NaN` value; `-0` and `+0` compare equal).
 - `reverseCompare(compare)` throws `TypeError` if `typeof compare !== "function"`; returns `(a, b) => compare(b, a)`.
 
 ---
@@ -293,7 +300,7 @@ export class BinaryHeap<T> {
 
     toArray(): T[];
     toSortedArray(): T[];
-    drain(): Generator<T, void, undefined>;
+    drain(): IterableIterator<T>;
     [Symbol.iterator](): IterableIterator<T>;
 }
 ```
@@ -301,7 +308,7 @@ export class BinaryHeap<T> {
 - **Comparator Contract:**
     - `compare(a, b) < 0` means `a` has higher priority (closer to root) than `b`.
     - Constructor throws `TypeError` if `typeof compare !== "function"`.
-    - `BinaryHeap.min()` defaults to `defaultCompare` (supports `number` or `string`).
+    - `BinaryHeap.min()` defaults to `defaultCompare` (supports `number`, `string`, and `bigint`).
     - `BinaryHeap.max()` defaults to `reverseCompare(defaultCompare)`; when given a custom `compare`, wraps it with `reverseCompare(compare)`.
 - **Iteration:**
     - `[Symbol.iterator]()` yields elements in internal heap-array order in O(n) with zero allocation (matching `toArray()`). Fail-fast if mutated during iteration.
@@ -483,7 +490,8 @@ Indexed binary heap (`IndexedBinaryHeap<K, V>`) combining a binary heap with a k
 
 Directed or undirected weighted adjacency-map graph (`Graph<V, E>`) with standalone tree-shakeable algorithms: `bfs`, `dfs`, `topologicalSort` (Kahn's algorithm), and `dijkstra` (backed by `IndexedBinaryHeap`).
 
-- **Key operations:** `Graph.directed()`, `Graph.undirected()`, `addVertex`, `removeVertex`, `addEdge`, `removeEdge`, `getEdge`, `neighbors`, `vertices`, `edges`, `inDegree`, `outDegree`.
+- **Key operations:** `Graph.directed()`, `Graph.undirected()`, `addVertex`, `removeVertex`, `addEdge(from, to, ...args)` (weight optional only when `number` is assignable to `E`), `removeEdge`, `getEdge`, `neighbors`, `vertices`, `edges`, `inDegree`, `outDegree`.
+- **Algorithm contracts:** All algorithms validate `graph instanceof Graph` (`TypeError`); `dijkstra` requires `getWeight` at compile time for non-numeric `E` and validates every traversed edge weight before skipping settled vertices (`TypeError` for non-number, `RangeError` for negative or non-finite); `bfs` and `dfs` fail fast if the graph is structurally mutated during traversal.
 - **Complexity:** `bfs`, `dfs`, `topologicalSort` O(V + E); `dijkstra` O((V + E) log V).
 
 ---
@@ -499,18 +507,18 @@ Sorted map (`TreeMap<K, V>`) backed by a Red-Black self-balancing BST, and sorte
 
 ### 3.15 `stellar-ds/bloom-filter`
 
-Probabilistic membership filter (`BloomFilter`) composed over `BitSet` using Kirsch-Mitzenmacher double hashing (`fnv1a32` + `murmix32`).
+Probabilistic membership filter (`BloomFilter`) composed over `BitSet` using Kirsch-Mitzenmacher double hashing (`fnv1a32` + `murmix32`). Intentionally non-iterable (does not expose `[Symbol.iterator]` or `toArray`).
 
-- **Key operations:** `BloomFilter.optimal(expectedItems, falsePositiveRate?)`, `add`, `has`, `estimatedFalsePositiveRate`, `setBitCount`, `clear`, `toArray`, `[Symbol.iterator]`.
+- **Key operations:** `BloomFilter.optimal(expectedItems, falsePositiveRate?)`, `add`, `has`, `estimatedFalsePositiveRate`, `setBitCount`, `clear`.
 - **Complexity:** `add`, `has` O(k + len) where `k` is `hashCount`; zero false negatives.
 
 ---
 
 ### 3.16 `stellar-ds/fenwick-tree`
 
-Binary Indexed Tree (`FenwickTree`) backed by `Float64Array` for O(log n) point updates and prefix/range sums.
+Binary Indexed Tree (`FenwickTree`) backed by `Float64Array` for O(log n) point updates and prefix/range sums. Validates finite numeric inputs (`TypeError`/`RangeError`) and assigns values directly in `set()` to avoid float drift.
 
-- **Key operations:** `FenwickTree.from(values)` (O(n) build), `at`, `add`, `set`, `prefixSum`, `rangeSum`, `clear`, `toArray`, `[Symbol.iterator]`.
+- **Key operations:** `FenwickTree.from(values)` (O(n) build), `at`, `add`, `set`, `prefixSum`, `rangeSum`, `clear` (zeroes values, preserves fixed `size`), `toArray`, `[Symbol.iterator]` (live reads).
 - **Complexity:** `add`, `set`, `prefixSum`, `rangeSum` O(log n); `at` O(1); `from` O(n).
 
 ---
@@ -519,17 +527,17 @@ Binary Indexed Tree (`FenwickTree`) backed by `Float64Array` for O(log n) point 
 
 Iterative bottom-up segment tree (`SegmentTree<T>`) supporting any associative monoid `(combine, identity)`.
 
-- **Key operations:** `SegmentTree.sum`, `SegmentTree.min`, `SegmentTree.max`, `at`, `set`, `query(left, right)`, `clear`, `toArray`, `[Symbol.iterator]`.
+- **Key operations:** `SegmentTree.sum`, `SegmentTree.min` (`Math.min`), `SegmentTree.max` (`Math.max`), `at`, `set`, `query(left, right)`, `clear` (resets slots to `identity`, preserves fixed `size`), `toArray`, `[Symbol.iterator]` (live reads).
 - **Complexity:** `set`, `query` O(log n); build O(n); preserves left-to-right associativity for non-commutative monoids.
 
 ---
 
 ### 3.18 `stellar-ds/lfu-cache`
 
-O(1) Least-Frequently-Used cache (`LFUCache<K, V>`) composed over `DoublyLinkedList` frequency buckets + `Map`.
+Worst-case O(1) Least-Frequently-Used cache (`LFUCache<K, V>`) composed over a `DoublyLinkedList` of ascending frequency buckets + `Map`.
 
 - **Key operations:** `from`, `get`, `peek`, `has`, `frequency`, `set`, `delete`, `evict`, `clear`, `keys`, `values`, `entries`, `toArray`, `[Symbol.iterator]`.
-- **Complexity:** `get`, `set`, `peek`, `has`, `frequency`, `delete`, `evict`, `clear` O(1).
+- **Complexity:** `get`, `set`, `peek`, `has`, `frequency`, `delete`, `evict`, `clear` worst-case O(1).
 
 ---
 
@@ -541,12 +549,13 @@ Re-exports all public classes, functions, and types from every subpath (`./compa
 
 ## 4. Packaging, Tooling & Verification
 
-- **Package exports:** `.`, `./compare`, `./stack`, `./deque`, `./queue`, `./linked-list`, `./heap` — each exposing `"types"` before `"import"` pointing to `dist/*.d.ts` and `dist/*.js`.
+- **Package exports:** `.` plus all 19 structure/utility subpaths, each exposing `"types"` before `"import"` pointing to `dist/*.d.ts` and `dist/*.js`.
 - **Published files:** `"files": ["dist", "README.md", "LICENSE"]`.
+- **Node.js LTS policy:** `"engines": { "node": ">=22" }`; `.node-version` pins `26` (Active LTS) for CI/publish tooling, with a Node 22/24/26 smoke-test matrix in CI.
 - **Dev tooling (`devDependencies` only):** `typescript`, `oxlint`, `oxfmt`, `@types/bun`.
-- **Tests:** `bun:test` (`describe` + `test()`, never `it()`), organized into `Basics`, `Edge Cases`, and `Stress Tests` (deterministic LCG inputs).
-- **CI gates:** Oxlint, Oxfmt `--check`, `tsc` typecheck (`isolatedDeclarations` + `verbatimModuleSyntax`) & build, `bun test`, zero-dep Node LTS smoke test (`scripts/smoke-node.mjs` via `node:assert/strict`), `bunx publint`, and per-subpath bundle-size budget check (`scripts/check-size.mjs`).
-- **Benchmarks:** Committed in `benchmarks/` (`Deque` vs `Queue` vs `DoublyLinkedList` vs `Array.shift()`, and `#private` vs TS `private`), runnable on both Bun and Node.
+- **Tests & Coverage:** `bun:test` (`describe` + `test()`, never `it()`), organized into `Basics`, `Edge Cases`, and `Stress Tests` (deterministic seeded LCG inputs), with an enforced `bunfig.toml` coverage gate (`100%` functions, `98%` lines).
+- **CI gates:** Oxlint, Oxfmt `--check`, `tsc` typecheck (`isolatedDeclarations` + `verbatimModuleSyntax`) & build, `bun test` (with coverage thresholds), zero-dep Node LTS smoke test (`scripts/smoke-node.mjs` across Node 22, 24, and 26), `npx --yes publint`, and per-subpath bundle-size budget check (`scripts/check-size.mjs`).
+- **Benchmarks:** Committed in `benchmarks/` (`Deque` vs `Queue` vs `DoublyLinkedList` vs `Array.shift()`, `#private` vs TS `private`, and structure suites), runnable on both Bun and Node.
 - **Docs site (`docs-site/`):** Isolated Astro Starlight + `starlight-typedoc` project with its own `package.json`, deployed to Vercel at `stellar-ds.hamadeh.dev`.
 - **Publishing:** GitHub Actions OIDC trusted publishing with `--provenance` on version tags (repo flips from private to public right before `0.1.0` publish).
 
@@ -554,8 +563,4 @@ Re-exports all public classes, functions, and types from every subpath (`./compa
 
 ## 5. Roadmap (`0.2.0+`)
 
-Potential future additions (each scoped when needed):
-
-- `IntervalTree` (overlapping time/range interval queries)
-- `BiMap<K, V>` & `MultiMap<K, V>` (bidirectional and 1-to-many map utilities)
-- Additional graph algorithms (`aStar`, `stronglyConnectedComponents`, `minimumSpanningTree`)
+See [`docs/roadmap.md`](./roadmap.md) for the prioritized backlog of candidate structures (`BiMap`, `MultiMap`, `IntervalTree`, additional graph algorithms, and demand-driven candidates) along with explicit non-goals.

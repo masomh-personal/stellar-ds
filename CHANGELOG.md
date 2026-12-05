@@ -28,3 +28,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `stellar-ds/segment-tree`: `SegmentTree<T>` generic iterative monoid segment tree with `sum`, `min`, and `max` factories.
 - `stellar-ds/lfu-cache`: `LFUCache<K, V>` O(1) least-frequently-used cache composed over `DoublyLinkedList` frequency buckets.
 - Root barrel export (`stellar-ds`) with `"sideEffects": false` for tree-shaking.
+
+### Changed
+
+- Unified boundary validation in `src/internal/validation.ts` with a strict `TypeError` (wrong type) vs `RangeError` (invalid numeric value or state) split and clear empty-structure index errors.
+- Extended `Comparable` to `number | string | bigint` and gave `defaultCompare` a total order on `NaN` (sorting `NaN` after all non-`NaN` numbers while preserving `-0 === +0`).
+- Rewrote `LFUCache` to worst-case O(1) across `get`, `set`, `delete`, `evict`, and `clear` using a `DoublyLinkedList` of ascending frequency buckets.
+- Refined fail-fast `#version` semantics to structural-only mutations (value replacements on `TreeMap`, `TrieMap`, `LFUCache`, `Graph` edges, `DisjointSet.union`, and fixed-length `FenwickTree`/`SegmentTree` updates no longer invalidate iterators).
+- Tightened `Graph.addEdge()` and `dijkstra()` TypeScript signatures so weights and `getWeight` are required for non-numeric edge types; updated `GraphOptions` for `exactOptionalPropertyTypes` and marked `ListNode`'s constructor `private`.
+- Removed `[Symbol.iterator]()` and `toArray()` from `BloomFilter` so internal bit indices are not exposed as elements, and standardized `drain()` return types to `IterableIterator`.
+- Targeted Node 26 (Active LTS) via `.node-version`, set `engines.node` to `>=22`, added a Node 22/24/26 CI smoke-test matrix, and enabled `bunfig.toml` test coverage gates (`100%` functions, `98%` lines).
+
+### Fixed
+
+- Fixed `dijkstra()` to validate edge weights before skipping already-settled vertices so negative edges and cycles pointing at settled nodes throw `RangeError`.
+- Fixed eager version-snapshot and post-yield fail-fast iteration across all iterable structures (catching pre-`.next()`, current-node deletion, `clear()`, and final-element mutations) plus eager argument validation in `TrieMap.prefixEntries()`/`prefixKeys()` and fail-fast checks in `bfs()`/`dfs()`.
+- Fixed `FenwickTree.set()` floating-point precision drift on large-to-small overwrites and added finite-number validation in `add`, `set`, and `from`.
+- Fixed `SegmentTree.min()`/`max()` to use `Math.min`/`Math.max` for consistent `NaN` propagation, packed index `0` in backing storage, and enforced `MAX_COLLECTION_CAPACITY`.
+- Fixed `TreeMap.from()`/`TreeSet.from()` to reject `null` comparators with `TypeError`, hardened `nextPowerOfTwo()` against overflow, and fixed `BitSet` popcount with `Math.imul`.

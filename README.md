@@ -4,7 +4,8 @@ A zero-dependency, pure-ESM, TypeScript-native data structures library.
 
 - **Zero runtime dependencies** (`"dependencies": {}`)
 - **Pure ESM & tree-shakeable** (`"sideEffects": false` + one subpath export per structure)
-- **Consistent API contract** across every structure (`size`, `isEmpty`, `clear()`, `[Symbol.iterator]()`, `toArray()`, fail-fast iteration, actionable errors)
+- **Node.js LTS & modern runtimes** (Node `>=22`, tested on Node 22, 24, and 26, plus Bun, Deno, and browsers)
+- **Consistent API contract** across every structure (`size`, `isEmpty`, `clear()`, `[Symbol.iterator]()`, `toArray()`, fail-fast structural iteration, actionable `TypeError`/`RangeError` boundaries)
 - **Full API reference & guides:** [stellar-ds.hamadeh.dev](https://stellar-ds.hamadeh.dev)
 
 ## Install
@@ -89,10 +90,10 @@ console.log(seen.has("order:98765")); // true
 
 `stellar-ds` focuses on clean, strongly typed, tree-shakeable core structures in pure ESM. Consider established alternatives when they fit your workload better:
 
-- [`mnemonist`](https://github.com/Yomguithinderella/mnemonist) — broader catalog of specialized structures and CommonJS support.
-- [`heap-js`](https://github.com/ignlg/heap-js) — standalone heap package with CommonJS support.
-- [`lru-cache`](https://github.com/isaacs/node-lru-cache) — production HTTP/application caching with TTL and stale-while-revalidate.
-- [`graphology`](https://graphology.github.io/) — full graph analytics and visualization ecosystem.
+- [`mnemonist`](https://github.com/Yomguithinderella/mnemonist): broader catalog of specialized structures and CommonJS support.
+- [`heap-js`](https://github.com/ignlg/heap-js): standalone heap package with CommonJS support.
+- [`lru-cache`](https://github.com/isaacs/node-lru-cache): production HTTP/application caching with TTL and stale-while-revalidate.
+- [`graphology`](https://graphology.github.io/): full graph analytics and visualization ecosystem.
 
 ## Development
 

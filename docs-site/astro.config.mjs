@@ -78,6 +78,10 @@ export default defineConfig({
                             slug: "guides/design-contract",
                         },
                         {
+                            label: "Engineering & Testing",
+                            slug: "guides/engineering-and-testing",
+                        },
+                        {
                             label: "Benchmarks",
                             slug: "guides/benchmarks",
                         },

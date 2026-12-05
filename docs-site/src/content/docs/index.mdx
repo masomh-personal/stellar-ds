@@ -56,7 +56,7 @@ import FeatureCard from "../../components/FeatureCard.astro";
         href="/guides/getting-started/"
         class="stellar-metric stellar-metric--violet"
     >
-        <span class="stellar-metric-value">&lt; 3.5 KB</span>
+        <span class="stellar-metric-value">&lt;= 4.1 KB</span>
         <span class="stellar-metric-title">Per-Subpath Gzipped</span>
         <span class="stellar-metric-label">
             Import only the exact structure you need with CI-enforced budgets.
@@ -151,9 +151,10 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         icon="shield"
         accent="emerald"
     >
-        Verified with 177 tests and 91,000+ assertions across differential
-        model-based stress tests, adversarial inputs, Node LTS ESM smoke checks,
-        and package validation.
+        Verified with 258 tests, 439,000+ assertions, and 100% function / 99.99%
+        line coverage across 100k-element scale tests, differential model
+        suites, and Node LTS smoke checks. See [Engineering &amp;
+        Testing](/guides/engineering-and-testing/).
     </FeatureCard>
     <FeatureCard title="TypeScript 7 Native" icon="code" accent="violet">
         Built with strict typing, isolated declarations, erasable syntax, and
@@ -352,7 +353,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="Comparators"
         subpath="stellar-ds/compare"
         badge="O(1)"
-        description="Safe relational ascending and reversed comparators for numbers and strings without subtraction pitfalls."
+        description="Safe relational ascending and reversed comparators for numbers, strings, and bigints with total NaN ordering."
         href="/api/functions/defaultcompare/"
         accent="amber"
     />
