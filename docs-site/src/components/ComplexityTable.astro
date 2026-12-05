@@ -1,0 +1,143 @@
+---
+export type ComplexityTier = "fast" | "log" | "param" | "linear" | "none";
+
+export interface ComplexityEntry {
+    bigO: string;
+    methods?: string;
+    tier: ComplexityTier;
+}
+
+export interface ComplexityRow {
+    name: string;
+    href: string;
+    insert: ComplexityEntry[];
+    remove: ComplexityEntry[];
+    query: ComplexityEntry[];
+    build: ComplexityEntry[];
+}
+
+export interface ComplexityGroup {
+    label: string;
+    accent: "sky" | "emerald" | "violet" | "amber";
+    rows: ComplexityRow[];
+}
+
+interface Props {
+    groups: ComplexityGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<div class="stellar-complexity-frame not-content">
+    <div class="stellar-complexity-scroll">
+        <table class="stellar-complexity-table">
+            <thead>
+                <tr>
+                    <th scope="col">Structure</th>
+                    <th scope="col">Insert</th>
+                    <th scope="col">Remove</th>
+                    <th scope="col">Query / Peek</th>
+                    <th scope="col">Build</th>
+                </tr>
+            </thead>
+            <tbody>
+                {
+                    groups.map((group) => (
+                        <>
+                            <tr
+                                class:list={[
+                                    "stellar-complexity-group",
+                                    `stellar-accent--${group.accent}`,
+                                ]}
+                            >
+                                <th colspan="5" scope="colgroup">
+                                    <span class="stellar-complexity-group-dot" />
+                                    {group.label}
+                                </th>
+                            </tr>
+                            {group.rows.map((row) => (
+                                <tr
+                                    class:list={[
+                                        "stellar-complexity-row",
+                                        `stellar-accent--${group.accent}`,
+                                    ]}
+                                >
+                                    <td class="stellar-cx-name-cell">
+                                        <a
+                                            href={row.href}
+                                            class="stellar-cx-name-link"
+                                        >
+                                            {row.name}
+                                        </a>
+                                    </td>
+                                    {[
+                                        row.insert,
+                                        row.remove,
+                                        row.query,
+                                        row.build,
+                                    ].map((entries) => (
+                                        <td class="stellar-cx-cell">
+                                            <div class="stellar-cx-stack">
+                                                {entries.map((entry) =>
+                                                    entry.tier === "none" ? (
+                                                        <span
+                                                            class="stellar-cx-none"
+                                                            aria-label="Not applicable"
+                                                        >
+                                                            -
+                                                        </span>
+                                                    ) : (
+                                                        <div class="stellar-cx-entry">
+                                                            <span
+                                                                class:list={[
+                                                                    "stellar-cx-badge",
+                                                                    `stellar-cx-badge--${entry.tier}`,
+                                                                ]}
+                                                            >
+                                                                {entry.bigO}
+                                                            </span>
+                                                            {entry.methods && (
+                                                                <span class="stellar-cx-methods">
+                                                                    {
+                                                                        entry.methods
+                                                                    }
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    )
+                                                )}
+                                            </div>
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </>
+                    ))
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="stellar-complexity-legend" aria-label="Complexity table legend">
+        <span class="stellar-legend-item">
+            <span class="stellar-legend-key">*</span>
+            <span>Amortized (power-of-2 resizing)</span>
+        </span>
+        <span class="stellar-legend-item">
+            <span class="stellar-legend-key">α(n)</span>
+            <span>Inverse Ackermann (effectively constant)</span>
+        </span>
+        <span class="stellar-legend-item">
+            <span class="stellar-legend-key">m</span>
+            <span>Key length (TrieMap) or bit count (BloomFilter)</span>
+        </span>
+        <span class="stellar-legend-item">
+            <span class="stellar-legend-key">k</span>
+            <span>Hash functions (BloomFilter)</span>
+        </span>
+        <span class="stellar-legend-item">
+            <span class="stellar-legend-key">-</span>
+            <span>Not applicable</span>
+        </span>
+    </div>
+</div>

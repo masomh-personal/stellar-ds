@@ -1,0 +1,424 @@
+---
+title: Choosing a Structure
+description: Pick the right data structure for your workload and compare time complexities.
+---
+
+import DecisionList from "../../../components/DecisionList.astro";
+import ComplexityTable from "../../../components/ComplexityTable.astro";
+
+export const linearDecisions = [
+    {
+        need: "LIFO stack semantics",
+        detail: "Minimal, explicit LIFO facade over a native array.",
+        targets: [{ label: "Stack<T>", href: "/api/classes/stack/" }],
+    },
+    {
+        need: "O(1) pushes and pops at both ends, or sliding windows",
+        detail: "Power-of-2 ring buffer with O(1) indexed reads.",
+        targets: [{ label: "Deque<T>", href: "/api/classes/deque/" }],
+    },
+    {
+        need: "Strict FIFO queue (BFS, job buffers)",
+        detail: "Built on Deque to avoid the O(n) shift cost of Array.shift().",
+        targets: [{ label: "Queue<T>", href: "/api/classes/queue/" }],
+    },
+    {
+        need: "Fixed-size rolling buffer that overwrites oldest items",
+        detail: "Telemetry, metrics windows, or last-N logs with zero resizing.",
+        targets: [{ label: "RingBuffer<T>", href: "/api/classes/ringbuffer/" }],
+    },
+    {
+        need: "O(1) middle removal or reordering via handles",
+        detail: "Owner-tracked ListNode handles for playlists, editor lines, and custom caches.",
+        targets: [
+            {
+                label: "DoublyLinkedList<T>",
+                href: "/api/classes/doublylinkedlist/",
+            },
+        ],
+    },
+];
+
+export const cacheDecisions = [
+    {
+        need: "Bounded O(1) in-memory cache with LRU eviction",
+        detail: "Backed by a single native Map with zero extra node allocations.",
+        targets: [{ label: "LRUCache<K, V>", href: "/api/classes/lrucache/" }],
+    },
+    {
+        need: "O(1) hot-key cache resistant to one-off scan bursts",
+        detail: "Evicts the least frequently used entry and breaks ties by recency.",
+        targets: [{ label: "LFUCache<K, V>", href: "/api/classes/lfucache/" }],
+    },
+];
+
+export const treeGraphDecisions = [
+    {
+        need: "Repeated min or max extraction (top-K, timers)",
+        detail: "O(n) Floyd build and O(log n) push, pop, and root replacement.",
+        targets: [{ label: "BinaryHeap<T>", href: "/api/classes/binaryheap/" }],
+    },
+    {
+        need: "Priority queue with O(log n) priority updates or cancellation",
+        detail: "Built for Dijkstra, dynamic schedulers, and cancellable timers.",
+        targets: [
+            {
+                label: "IndexedBinaryHeap<K, V>",
+                href: "/api/classes/indexedbinaryheap/",
+            },
+        ],
+    },
+    {
+        need: "Sorted keys or values with floor, ceil, and range queries",
+        detail: "Self-balancing Red-Black tree for time-series, order books, and consistent hashing.",
+        targets: [
+            { label: "TreeMap<K, V>", href: "/api/classes/treemap/" },
+            { label: "TreeSet<T>", href: "/api/classes/treeset/" },
+        ],
+    },
+    {
+        need: "Autocomplete, prefix search, or longest-prefix route matching",
+        detail: "O(m) lookup and prefix traversal by key length m.",
+        targets: [{ label: "TrieMap<V>", href: "/api/classes/triemap/" }],
+    },
+    {
+        need: "Dependency DAGs, shortest paths, or graph traversal",
+        detail: "Paired with standalone bfs, dfs, topologicalSort, and dijkstra helpers.",
+        targets: [{ label: "Graph<V, E>", href: "/api/classes/graph/" }],
+    },
+];
+
+export const setRangeDecisions = [
+    {
+        need: "Fast connectivity, deduplication, or equivalence grouping",
+        detail: "Union-Find with iterative path compression and union by size.",
+        targets: [
+            { label: "DisjointSet<T>", href: "/api/classes/disjointset/" },
+        ],
+    },
+    {
+        need: "Compact sets of non-negative integers or bitwise set math",
+        detail: "Dense bit storage backed by Uint32Array.",
+        targets: [{ label: "BitSet", href: "/api/classes/bitset/" }],
+    },
+    {
+        need: "Tiny-memory probabilistic membership guard before DB or cache reads",
+        detail: "Zero false negatives with tunable false-positive sizing.",
+        targets: [{ label: "BloomFilter", href: "/api/classes/bloomfilter/" }],
+    },
+    {
+        need: "Fast O(log n) prefix and range sums with frequent numeric updates",
+        detail: "Binary Indexed Tree for leaderboards and rolling totals.",
+        targets: [{ label: "FenwickTree", href: "/api/classes/fenwicktree/" }],
+    },
+    {
+        need: "O(log n) range min, max, sum, or custom associative aggregates",
+        detail: "Iterative segment tree over any associative combine function.",
+        targets: [
+            { label: "SegmentTree<T>", href: "/api/classes/segmenttree/" },
+        ],
+    },
+];
+
+export const complexityGroups = [
+    {
+        label: "Linear & Bounded Collections",
+        accent: "sky",
+        rows: [
+            {
+                name: "Stack<T>",
+                href: "/api/classes/stack/",
+                insert: [{ bigO: "O(1)*", methods: "push", tier: "fast" }],
+                remove: [{ bigO: "O(1)", methods: "pop", tier: "fast" }],
+                query: [{ bigO: "O(1)", methods: "peek", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "Deque<T>",
+                href: "/api/classes/deque/",
+                insert: [
+                    {
+                        bigO: "O(1)*",
+                        methods: "pushFront / pushBack",
+                        tier: "fast",
+                    },
+                ],
+                remove: [
+                    {
+                        bigO: "O(1)*",
+                        methods: "popFront / popBack",
+                        tier: "fast",
+                    },
+                ],
+                query: [{ bigO: "O(1)", methods: "peek* / at", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "Queue<T>",
+                href: "/api/classes/queue/",
+                insert: [{ bigO: "O(1)*", methods: "enqueue", tier: "fast" }],
+                remove: [{ bigO: "O(1)*", methods: "dequeue", tier: "fast" }],
+                query: [{ bigO: "O(1)", methods: "peek", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "RingBuffer<T>",
+                href: "/api/classes/ringbuffer/",
+                insert: [{ bigO: "O(1)", methods: "push", tier: "fast" }],
+                remove: [
+                    {
+                        bigO: "O(1)",
+                        methods: "popFront / popBack",
+                        tier: "fast",
+                    },
+                ],
+                query: [{ bigO: "O(1)", methods: "peek* / at", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "DoublyLinkedList<T>",
+                href: "/api/classes/doublylinkedlist/",
+                insert: [
+                    { bigO: "O(1)", methods: "push* / insert*", tier: "fast" },
+                ],
+                remove: [
+                    { bigO: "O(1)", methods: "pop* / remove", tier: "fast" },
+                ],
+                query: [{ bigO: "O(1)", methods: "peek*", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+        ],
+    },
+    {
+        label: "Bounded Caches",
+        accent: "emerald",
+        rows: [
+            {
+                name: "LRUCache<K, V>",
+                href: "/api/classes/lrucache/",
+                insert: [{ bigO: "O(1)", methods: "set", tier: "fast" }],
+                remove: [
+                    { bigO: "O(1)", methods: "delete / evict", tier: "fast" },
+                ],
+                query: [{ bigO: "O(1)", methods: "get / peek", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "LFUCache<K, V>",
+                href: "/api/classes/lfucache/",
+                insert: [{ bigO: "O(1)", methods: "set", tier: "fast" }],
+                remove: [
+                    { bigO: "O(1)", methods: "delete / evict", tier: "fast" },
+                ],
+                query: [
+                    {
+                        bigO: "O(1)",
+                        methods: "get / peek / frequency",
+                        tier: "fast",
+                    },
+                ],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+        ],
+    },
+    {
+        label: "Heaps, Trees, Tries & Graphs",
+        accent: "violet",
+        rows: [
+            {
+                name: "BinaryHeap<T>",
+                href: "/api/classes/binaryheap/",
+                insert: [{ bigO: "O(log n)", methods: "push", tier: "log" }],
+                remove: [
+                    { bigO: "O(log n)", methods: "pop / replace", tier: "log" },
+                ],
+                query: [{ bigO: "O(1)", methods: "peek", tier: "fast" }],
+                build: [{ bigO: "O(n)", methods: "Floyd", tier: "linear" }],
+            },
+            {
+                name: "IndexedBinaryHeap<K, V>",
+                href: "/api/classes/indexedbinaryheap/",
+                insert: [{ bigO: "O(log n)", methods: "set", tier: "log" }],
+                remove: [
+                    { bigO: "O(log n)", methods: "pop / delete", tier: "log" },
+                ],
+                query: [{ bigO: "O(1)", methods: "peek / get", tier: "fast" }],
+                build: [{ bigO: "O(n)", methods: "Floyd", tier: "linear" }],
+            },
+            {
+                name: "TreeMap<K, V>",
+                href: "/api/classes/treemap/",
+                insert: [{ bigO: "O(log n)", methods: "set", tier: "log" }],
+                remove: [{ bigO: "O(log n)", methods: "delete", tier: "log" }],
+                query: [
+                    {
+                        bigO: "O(log n)",
+                        methods: "get / floor / ceil",
+                        tier: "log",
+                    },
+                ],
+                build: [{ bigO: "O(n log n)", tier: "linear" }],
+            },
+            {
+                name: "TreeSet<T>",
+                href: "/api/classes/treeset/",
+                insert: [{ bigO: "O(log n)", methods: "add", tier: "log" }],
+                remove: [{ bigO: "O(log n)", methods: "delete", tier: "log" }],
+                query: [
+                    {
+                        bigO: "O(log n)",
+                        methods: "has / floor / ceil",
+                        tier: "log",
+                    },
+                ],
+                build: [{ bigO: "O(n log n)", tier: "linear" }],
+            },
+            {
+                name: "TrieMap<V>",
+                href: "/api/classes/triemap/",
+                insert: [{ bigO: "O(m)", methods: "set", tier: "param" }],
+                remove: [{ bigO: "O(m)", methods: "delete", tier: "param" }],
+                query: [
+                    {
+                        bigO: "O(m)",
+                        methods: "get / longestPrefixOf",
+                        tier: "param",
+                    },
+                ],
+                build: [{ bigO: "O(total chars)", tier: "linear" }],
+            },
+            {
+                name: "Graph<V, E>",
+                href: "/api/classes/graph/",
+                insert: [
+                    {
+                        bigO: "O(1)*",
+                        methods: "addVertex / addEdge",
+                        tier: "fast",
+                    },
+                ],
+                remove: [{ bigO: "O(1)", methods: "removeEdge", tier: "fast" }],
+                query: [
+                    {
+                        bigO: "O(1)",
+                        methods: "getEdge / hasEdge",
+                        tier: "fast",
+                    },
+                ],
+                build: [{ bigO: "O(V + E)", tier: "linear" }],
+            },
+        ],
+    },
+    {
+        label: "Sets, Connectivity & Range Queries",
+        accent: "amber",
+        rows: [
+            {
+                name: "DisjointSet<T>",
+                href: "/api/classes/disjointset/",
+                insert: [
+                    { bigO: "O(1)*", methods: "add", tier: "fast" },
+                    { bigO: "O(α(n))", methods: "union", tier: "fast" },
+                ],
+                remove: [{ bigO: "-", tier: "none" }],
+                query: [
+                    {
+                        bigO: "O(α(n))",
+                        methods: "find / connected",
+                        tier: "fast",
+                    },
+                ],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "BitSet",
+                href: "/api/classes/bitset/",
+                insert: [
+                    { bigO: "O(1)*", methods: "set / toggle", tier: "fast" },
+                ],
+                remove: [{ bigO: "O(1)", methods: "unset", tier: "fast" }],
+                query: [{ bigO: "O(1)", methods: "has", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "BloomFilter",
+                href: "/api/classes/bloomfilter/",
+                insert: [{ bigO: "O(k)", methods: "add", tier: "param" }],
+                remove: [{ bigO: "-", tier: "none" }],
+                query: [{ bigO: "O(k)", methods: "has", tier: "param" }],
+                build: [{ bigO: "O(m / 32)", tier: "linear" }],
+            },
+            {
+                name: "FenwickTree",
+                href: "/api/classes/fenwicktree/",
+                insert: [{ bigO: "O(log n)", methods: "add / set", tier: "log" }],
+                remove: [{ bigO: "-", tier: "none" }],
+                query: [
+                    {
+                        bigO: "O(log n)",
+                        methods: "prefixSum / rangeSum",
+                        tier: "log",
+                    },
+                    { bigO: "O(1)", methods: "at", tier: "fast" },
+                ],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+            {
+                name: "SegmentTree<T>",
+                href: "/api/classes/segmenttree/",
+                insert: [{ bigO: "O(log n)", methods: "set", tier: "log" }],
+                remove: [{ bigO: "-", tier: "none" }],
+                query: [
+                    { bigO: "O(log n)", methods: "query", tier: "log" },
+                    { bigO: "O(1)", methods: "at", tier: "fast" },
+                ],
+                build: [{ bigO: "O(n)", tier: "linear" }],
+            },
+        ],
+    },
+];
+
+JavaScript's built-in `Array`, `Map`, and `Set` already cover most everyday tasks. Reach for `stellar-ds` when native primitives hit O(n) bottlenecks, need bounded memory, or lack explicit operations like range queries and priority updates.
+
+## Decision Guide
+
+Match your workload to the right structure below. Each chip opens its full API reference.
+
+<h3
+    id="linear-and-bounded-collections"
+    class="stellar-catalog-heading stellar-accent--sky"
+>
+    Linear &amp; Bounded Collections
+</h3>
+
+<DecisionList accent="sky" items={linearDecisions} />
+
+<h3 id="bounded-caches" class="stellar-catalog-heading stellar-accent--emerald">
+    Bounded Caches
+</h3>
+
+<DecisionList accent="emerald" items={cacheDecisions} />
+
+<h3
+    id="heaps-trees-tries-and-graphs"
+    class="stellar-catalog-heading stellar-accent--violet"
+>
+    Heaps, Trees, Tries &amp; Graphs
+</h3>
+
+<DecisionList accent="violet" items={treeGraphDecisions} />
+
+<h3
+    id="sets-connectivity-and-range-queries"
+    class="stellar-catalog-heading stellar-accent--amber"
+>
+    Sets, Connectivity &amp; Range Queries
+</h3>
+
+<DecisionList accent="amber" items={setRangeDecisions} />
+
+## Time Complexity Summary
+
+Once you narrow down a few candidates above, compare their worst-case and amortized operation costs in the same category order.
+
+<ComplexityTable groups={complexityGroups} />
