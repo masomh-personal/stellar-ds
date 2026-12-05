@@ -169,14 +169,19 @@ dijkstra(net, "edge").get("db")?.distance; // 12
 
 ## Complete Catalog
 
-### Linear & Bounded Collections
+<h3
+    id="linear-and-bounded-collections"
+    class="stellar-catalog-heading stellar-accent--sky"
+>
+    Linear &amp; Bounded Collections
+</h3>
 
 <CardGrid>
     <CatalogCard
         title="Stack<T>"
         subpath="stellar-ds/stack"
         badge="O(1) push/pop"
-        description="LIFO collection over a native array with O(1) push/pop and fail-fast LIFO iteration."
+        description="Explicit LIFO stack over a native array with constant-time push/pop and fail-fast iteration."
         href="/api/classes/stack/"
         accent="sky"
     />
@@ -184,7 +189,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="Queue<T>"
         subpath="stellar-ds/queue"
         badge="O(1) FIFO"
-        description="Strict FIFO queue composed over Deque<T> to eliminate Array.shift()'s O(n) cost."
+        description="Strict FIFO queue composed over Deque to eliminate the O(n) copy cost of shifting arrays."
         href="/api/classes/queue/"
         accent="sky"
     />
@@ -192,7 +197,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="Deque<T>"
         subpath="stellar-ds/deque"
         badge="O(1) both ends"
-        description="Power-of-2 circular ring buffer with bitmask indexing, O(1) at(), and hysteresis shrinking."
+        description="Power-of-2 circular ring buffer with bitmask indexing, random access, and hysteresis shrinking."
         href="/api/classes/deque/"
         accent="sky"
     />
@@ -200,7 +205,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="RingBuffer<T>"
         subpath="stellar-ds/ring-buffer"
         badge="O(1) fixed cap"
-        description="Fixed-capacity circular buffer that overwrites oldest items in O(1) with zero resizing."
+        description="Fixed-capacity circular buffer that overwrites oldest entries in O(1) with zero resizing."
         href="/api/classes/ringbuffer/"
         accent="sky"
     />
@@ -208,20 +213,22 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="DoublyLinkedList<T>"
         subpath="stellar-ds/linked-list"
         badge="O(1) handles"
-        description="Owner-tracked ListNode<T> handles enabling O(1) splice, remove, and moveToFront/Back."
+        description="Owner-tracked node handles enabling O(1) middle removal, splicing, and head/tail promotion."
         href="/api/classes/doublylinkedlist/"
         accent="sky"
     />
 </CardGrid>
 
-### Bounded Caches
+<h3 id="bounded-caches" class="stellar-catalog-heading stellar-accent--emerald">
+    Bounded Caches
+</h3>
 
 <CardGrid>
     <CatalogCard
         title="LRUCache<K, V>"
         subpath="stellar-ds/lru-cache"
         badge="O(1) LRU"
-        description="Single Map-backed O(1) Least-Recently-Used cache with peek(), evict(), and fail-fast iteration."
+        description="Single Map-backed Least-Recently-Used cache with non-promoting peeks, manual eviction, and zero node overhead."
         href="/api/classes/lrucache/"
         accent="emerald"
     />
@@ -229,20 +236,25 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="LFUCache<K, V>"
         subpath="stellar-ds/lfu-cache"
         badge="O(1) LFU"
-        description="O(1) Least-Frequently-Used cache with LRU tie-breaking over DoublyLinkedList frequency buckets."
+        description="Least-Frequently-Used cache with LRU tie-breaking across O(1) frequency buckets."
         href="/api/classes/lfucache/"
         accent="emerald"
     />
 </CardGrid>
 
-### Heaps, Trees, Tries & Graphs
+<h3
+    id="heaps-trees-tries-and-graphs"
+    class="stellar-catalog-heading stellar-accent--violet"
+>
+    Heaps, Trees, Tries &amp; Graphs
+</h3>
 
 <CardGrid>
     <CatalogCard
         title="BinaryHeap<T>"
         subpath="stellar-ds/heap"
         badge="O(log n)"
-        description="Min/max priority queue with Floyd O(n) heapify, atomic replace(), toSortedArray(), and drain()."
+        description="Min/max priority queue with Floyd O(n) heapify, atomic root replacement, and priority-ordered draining."
         href="/api/classes/binaryheap/"
         accent="violet"
     />
@@ -250,7 +262,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="IndexedBinaryHeap<K, V>"
         subpath="stellar-ds/indexed-heap"
         badge="O(log n) update"
-        description="Indexed priority queue supporting O(log n) in-place reprioritization and arbitrary delete()."
+        description="Key-indexed priority queue supporting O(log n) in-place reprioritization and arbitrary cancellation."
         href="/api/classes/indexedbinaryheap/"
         accent="violet"
     />
@@ -258,7 +270,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="TreeMap<K, V>"
         subpath="stellar-ds/tree-map"
         badge="Red-Black"
-        description="Self-balancing Red-Black tree with O(log n) floor/ceil/min/max and O(log n + k) range()."
+        description="Self-balancing Red-Black tree with O(log n) floor, ceil, bounds, and inclusive range queries."
         href="/api/classes/treemap/"
         accent="violet"
     />
@@ -266,7 +278,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="TreeSet<T>"
         subpath="stellar-ds/tree-set"
         badge="O(log n) bounds"
-        description="Sorted unique-value set composed over TreeMap with O(log n) bounds and range queries."
+        description="Sorted unique-value set composed over TreeMap with O(log n) bounds and range traversal."
         href="/api/classes/treeset/"
         accent="violet"
     />
@@ -274,7 +286,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="TrieMap<V>"
         subpath="stellar-ds/trie"
         badge="O(m) prefix"
-        description="Prefix tree with O(m) lookup, automatic branch pruning, prefixKeys(), and longestPrefixOf()."
+        description="String prefix tree with automatic branch pruning, prefix iteration, and longest-prefix matching."
         href="/api/classes/triemap/"
         accent="violet"
     />
@@ -282,20 +294,25 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="Graph<V, E>"
         subpath="stellar-ds/graph"
         badge="BFS / Dijkstra"
-        description="Directed/undirected weighted graph plus standalone bfs, dfs, topologicalSort, and dijkstra."
+        description="Directed or undirected weighted graph with standalone BFS, DFS, topological sort, and Dijkstra."
         href="/api/classes/graph/"
         accent="violet"
     />
 </CardGrid>
 
-### Sets, Connectivity & Range Aggregates
+<h3
+    id="sets-connectivity-and-range-aggregates"
+    class="stellar-catalog-heading stellar-accent--amber"
+>
+    Sets, Connectivity &amp; Range Aggregates
+</h3>
 
 <CardGrid>
     <CatalogCard
         title="DisjointSet<T>"
         subpath="stellar-ds/disjoint-set"
         badge="O(α(n))"
-        description="Union-Find with iterative path compression, union by size, componentCount, and components()."
+        description="Union-Find with iterative path compression, union by size, component counts, and grouping."
         href="/api/classes/disjointset/"
         accent="amber"
     />
@@ -303,7 +320,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="BitSet"
         subpath="stellar-ds/bit-set"
         badge="Uint32Array"
-        description="Compact Uint32Array bit set (~32x smaller than Set<number>) with word-level set algebra."
+        description="Compact typed-array bit set (~32x smaller than Set) with word-level union, intersection, and difference."
         href="/api/classes/bitset/"
         accent="amber"
     />
@@ -311,7 +328,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="BloomFilter"
         subpath="stellar-ds/bloom-filter"
         badge="O(k) lookup"
-        description="Probabilistic membership filter over BitSet with BloomFilter.optimal(n, fpr) sizing."
+        description="Probabilistic membership filter over BitSet with automatic optimal sizing for any target false-positive rate."
         href="/api/classes/bloomfilter/"
         accent="amber"
     />
@@ -319,7 +336,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="FenwickTree"
         subpath="stellar-ds/fenwick-tree"
         badge="O(log n) sum"
-        description="Binary Indexed Tree with O(n) build and O(log n) point updates, prefixSum(), and rangeSum()."
+        description="Binary Indexed Tree with O(n) construction and O(log n) point updates, prefix sums, and range sums."
         href="/api/classes/fenwicktree/"
         accent="amber"
     />
@@ -327,7 +344,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="SegmentTree<T>"
         subpath="stellar-ds/segment-tree"
         badge="O(log n) monoid"
-        description="Iterative monoid segment tree for O(log n) sum, min, max, or custom range aggregates."
+        description="Iterative bottom-up segment tree for O(log n) sum, min, max, or custom associative range aggregates."
         href="/api/classes/segmenttree/"
         accent="amber"
     />
@@ -335,7 +352,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="Comparators"
         subpath="stellar-ds/compare"
         badge="O(1)"
-        description="Relational defaultCompare (number | string) and reverseCompare without a - b pitfalls."
+        description="Safe relational ascending and reversed comparators for numbers and strings without subtraction pitfalls."
         href="/api/functions/defaultcompare/"
         accent="amber"
     />

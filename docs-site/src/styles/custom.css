@@ -1699,6 +1699,26 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     color: var(--sl-color-gray-2);
 }
 
+/* Color-matched Complete Catalog category headings */
+.sl-markdown-content h3.stellar-catalog-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--card-accent);
+    margin-top: 2.15rem;
+    margin-bottom: 0.85rem;
+}
+
+.sl-markdown-content h3.stellar-catalog-heading::before {
+    content: "";
+    display: inline-block;
+    width: 0.25rem;
+    height: 1.05em;
+    border-radius: 9999px;
+    background-color: var(--card-accent);
+    flex-shrink: 0;
+}
+
 .stellar-catalog-meta {
     margin-top: auto !important;
     padding-top: 0.55rem;
