@@ -1093,18 +1093,13 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     width: 100%;
     padding: 0.5rem 0.75rem;
     border-radius: 0.45rem;
     border: 1px solid rgba(142, 202, 230, 0.45);
     background-color: #2e6a8e;
     color: #ffffff;
-    font-family: var(--sl-font-mono);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    text-transform: none;
     text-decoration: none;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.16),
@@ -1114,6 +1109,22 @@ body {
         border-color 200ms ease-out,
         box-shadow 200ms ease-out,
         transform 200ms ease-out;
+}
+
+.stellar-portfolio-cta-verb {
+    font-family: var(--font-heading);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.stellar-portfolio-cta-domain {
+    font-family: var(--sl-font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .stellar-portfolio-cta:hover {
