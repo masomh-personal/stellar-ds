@@ -867,7 +867,7 @@ body {
 
 .stellar-toc-list[data-depth="0"] {
     position: relative;
-    border-left: 1px solid var(--stellar-tree-rail);
+    border-left: 1.5px solid var(--stellar-tree-rail);
 }
 
 .stellar-toc-list > li + li,
@@ -890,18 +890,26 @@ body {
     transition: color 150ms ease;
 }
 
+/* Constellation orb centered directly on the right TOC vertical rail */
 .stellar-toc-link::before {
     content: "";
     position: absolute;
-    left: -2px;
-    top: 0.22rem;
-    bottom: 0.22rem;
-    width: 3px;
+    left: -4.25px;
+    top: 50%;
+    transform: translateY(-50%) scale(0.6);
+    width: 7px;
+    height: 7px;
     border-radius: 9999px;
     background-color: var(--stellar-brand-accent);
+    box-shadow:
+        0 0 0 3px var(--sl-color-bg),
+        0 0 10px
+            color-mix(in srgb, var(--stellar-brand-accent) 85%, transparent);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 150ms ease;
+    transition:
+        opacity 150ms ease,
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stellar-toc-link:hover {
@@ -921,6 +929,7 @@ body {
 
 .stellar-toc-link[aria-current="true"]::before {
     opacity: 1;
+    transform: translateY(-50%) scale(1);
 }
 
 /* Right-side TOC footer portfolio showcase card (hamadeh.dev) */
