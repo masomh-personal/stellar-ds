@@ -348,6 +348,36 @@ main h1#_top:not(.stellar-hero-title) {
     font-weight: 500;
 }
 
+/* Inline Big-O notation — quiet, borderless Hasklig mono with subtle tier tint */
+.stellar-bigo {
+    font-family: var(--sl-font-mono);
+    font-size: 0.88em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.stellar-bigo--fast {
+    color: var(--stellar-green);
+}
+
+.stellar-bigo--log {
+    color: var(--stellar-brand-accent);
+}
+
+.stellar-bigo--param {
+    color: var(--stellar-violet);
+}
+
+.stellar-bigo--linear {
+    color: var(--stellar-inline-code-color);
+}
+
+:is(h1, h2, h3, h4, h5, h6) .stellar-bigo {
+    color: inherit;
+    font-weight: inherit;
+}
+
 /* Code blocks — Tailwind v4 inspired double-bezel frame & clean copy button */
 .expressive-code {
     --ec-brdCol: var(--stellar-code-border);

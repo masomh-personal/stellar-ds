@@ -1,4 +1,6 @@
 ---
+import BigOText from "./BigOText.astro";
+
 interface Props {
     title: string;
     description: string;
@@ -38,7 +40,7 @@ const {
             />
         </svg>
     </div>
-    <p class="stellar-catalog-desc">{description}</p>
+    <p class="stellar-catalog-desc"><BigOText text={description} /></p>
     {
         (subpath || badge) && (
             <div class="stellar-catalog-meta">
