@@ -247,9 +247,9 @@ main h1#_top:not(.stellar-hero-title) {
 
 .sl-markdown-content .sl-heading-wrapper.level-h2,
 .sl-markdown-content > h2 {
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.45rem;
     border-bottom: 1px solid var(--stellar-heading-divider);
 }
 
@@ -262,8 +262,8 @@ main h1#_top:not(.stellar-hero-title) {
 
 .sl-markdown-content .sl-heading-wrapper.level-h3,
 .sl-markdown-content > h3 {
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.65rem;
 }
 
 .sl-markdown-content h3 {
@@ -1827,8 +1827,8 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     align-items: center;
     gap: 0.55rem;
     color: var(--card-accent);
-    margin-top: 2.15rem;
-    margin-bottom: 0.85rem;
+    margin-top: 1.65rem;
+    margin-bottom: 0.75rem;
 }
 
 .sl-markdown-content h3.stellar-catalog-heading::before {
