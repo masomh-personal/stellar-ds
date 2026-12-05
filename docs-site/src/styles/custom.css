@@ -502,7 +502,7 @@ main h1#_top:not(.stellar-hero-title) {
     padding: 0.65rem 1.25rem;
     font-family: var(--font-heading);
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.055em;
     text-transform: uppercase;
     line-height: 1.2;
@@ -1069,7 +1069,7 @@ body {
     color: var(--sl-color-gray-2);
     font-family: var(--sl-font-mono);
     font-size: 0.66rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition:
         color 150ms ease,
@@ -1282,7 +1282,7 @@ body {
     color: #ffffff;
     font-family: var(--font-heading);
     font-size: 0.74rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     text-decoration: none;
@@ -2130,7 +2130,7 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     color: var(--card-accent);
     font-family: var(--sl-font-mono);
     font-size: 0.8rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     white-space: nowrap;
     text-decoration: none;
