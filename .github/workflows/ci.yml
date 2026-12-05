@@ -17,7 +17,7 @@ jobs:
 
             - uses: actions/setup-node@v4
               with:
-                  node-version: lts/*
+                  node-version-file: .node-version
 
             - name: Install dependencies
               run: bun install --frozen-lockfile
@@ -45,3 +45,28 @@ jobs:
 
             - name: Subpath bundle-size check
               run: node scripts/check-size.mjs
+
+    smoke-node:
+        runs-on: ubuntu-24.04
+        strategy:
+            matrix:
+                node-version: [22, 24, 26]
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: latest
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ matrix.node-version }}
+
+            - name: Install dependencies
+              run: bun install --frozen-lockfile
+
+            - name: Build
+              run: bun run build
+
+            - name: ESM smoke test (Node ${{ matrix.node-version }})
+              run: node scripts/smoke-node.mjs
