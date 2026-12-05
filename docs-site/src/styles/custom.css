@@ -1024,8 +1024,8 @@ body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.55rem;
-    padding: 1rem 1rem 0.95rem;
+    gap: 0.45rem;
+    padding: 0.85rem 0.95rem 0.8rem;
     border-bottom: 1px solid var(--sl-color-hairline-light);
     background-color: var(--stellar-code-bg);
     background-image:
@@ -1105,13 +1105,14 @@ body {
     font-weight: 700;
     font-size: 0.88em;
     color: var(--stellar-brand-accent);
+    margin-left: -0.04em;
 }
 
 .stellar-portfolio-body {
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
-    padding: 0.9rem 1rem 1rem;
+    gap: 0.72rem;
+    padding: 0.82rem 0.95rem 0.9rem;
 }
 
 .stellar-portfolio-desc {
@@ -1119,35 +1120,6 @@ body {
     font-size: 0.77rem;
     line-height: 1.5;
     color: var(--sl-color-gray-2);
-}
-
-.stellar-portfolio-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding-top: 0.55rem;
-    border-top: 1px solid var(--sl-color-hairline-light);
-}
-
-.stellar-portfolio-mini-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.3rem 0.45rem;
-    margin-inline: -0.45rem;
-    border-radius: 0.35rem;
-    font-size: 0.76rem;
-    font-weight: 500;
-    color: var(--sl-color-gray-3);
-    text-decoration: none;
-    transition:
-        color 150ms ease,
-        background-color 150ms ease;
-}
-
-.stellar-portfolio-mini-link:hover {
-    color: var(--sl-color-white);
-    background-color: var(--stellar-toc-hover-bg);
 }
 
 .stellar-portfolio-cta {
@@ -1210,7 +1182,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .stellar-portfolio-card,
-    .stellar-portfolio-mini-link,
     .stellar-portfolio-cta,
     .stellar-portfolio-arrow {
         transition: none;
@@ -3289,6 +3260,7 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     font-weight: 700;
     font-size: 0.88em;
     color: var(--stellar-brand-accent);
+    margin-left: -0.04em;
 }
 
 @media (prefers-reduced-motion: reduce) {
