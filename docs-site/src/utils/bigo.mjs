@@ -61,7 +61,7 @@ export function splitBigO(text) {
 export function highlightBigOHtml(html) {
     if (!html.includes("O(")) return html;
 
-    const parts = html.split(/(<[^>]+>)/g);
+    const parts = html.split(/(<(?:[^>"']|"[^"]*"|'[^']*')*>)/g);
     /** @type {string[]} */
     const skipStack = [];
 
