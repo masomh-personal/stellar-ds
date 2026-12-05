@@ -16,6 +16,153 @@ const { toc } = Astro.locals.starlightRoute;
                 </h2>
                 <TableOfContentsList toc={toc.items} />
             </nav>
+            <div class="stellar-toc-footer">
+                <div class="stellar-portfolio-card">
+                    <div class="stellar-portfolio-banner">
+                        <span class="stellar-portfolio-eyebrow">Built by</span>
+                        <a
+                            href="https://hamadeh.dev"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="stellar-portfolio-brand"
+                            aria-label="hamadeh.dev"
+                        >
+                            <svg
+                                class="stellar-portfolio-icon"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M2 12C2 7.29 2 4.93 3.46 3.46C4.93 2 7.29 2 12 2C16.71 2 19.07 2 20.54 3.46C22 4.93 22 7.29 22 12C22 16.71 22 19.07 20.54 20.54C19.07 22 16.71 22 12 22C7.29 22 4.93 22 3.46 20.54C2 19.07 2 16.71 2 12Z"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                />
+                                <path
+                                    d="M17 15H12"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                />
+                                <path
+                                    d="M7 10L7.23 10.2C8.52 11.26 9.16 11.8 9.16 12.5C9.16 13.2 8.52 13.74 7.23 14.8L7 15"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                            <span class="stellar-portfolio-wordmark">
+                                <span class="stellar-portfolio-name"
+                                    >hamadeh</span
+                                ><span class="stellar-portfolio-tld">.dev</span>
+                            </span>
+                        </a>
+                    </div>
+                    <div class="stellar-portfolio-body">
+                        <p class="stellar-portfolio-desc">
+                            Zero-dependency TypeScript libraries, deep-dive
+                            engineering articles, and interactive web tools.
+                        </p>
+                        <div class="stellar-portfolio-links">
+                            <a
+                                href="https://hamadeh.dev/blog"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="stellar-portfolio-mini-link"
+                            >
+                                <span>Engineering Blog</span>
+                                <svg
+                                    width="11"
+                                    height="11"
+                                    viewBox="0 0 16 16"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://hamadeh.dev/practice"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="stellar-portfolio-mini-link"
+                            >
+                                <span>Coding Practice</span>
+                                <svg
+                                    width="11"
+                                    height="11"
+                                    viewBox="0 0 16 16"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://github.com/masomh-personal/stellar-ds"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="stellar-portfolio-mini-link"
+                            >
+                                <span>Source on GitHub</span>
+                                <svg
+                                    width="11"
+                                    height="11"
+                                    viewBox="0 0 16 16"
+                                    fill="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+                        </div>
+                        <a
+                            href="https://hamadeh.dev"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="stellar-portfolio-cta"
+                        >
+                            <span>Visit hamadeh.dev</span>
+                            <svg
+                                class="stellar-portfolio-arrow"
+                                width="13"
+                                height="13"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                                    stroke="currentColor"
+                                    stroke-width="1.75"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </stellar-toc>
     )
 }
