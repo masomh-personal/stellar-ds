@@ -11,56 +11,99 @@ import {
     Tabs,
 } from "@astrojs/starlight/components";
 
-## Installation
+Get up and running with `stellar-ds` in under a minute. Every structure ships as a standalone, zero-dependency pure-ESM subpath with full TypeScript types.
 
-<Tabs>
+## Installation & Setup
+
+<div class="stellar-steps">
+
+<div class="stellar-step">
+<div class="stellar-step-copy">
+<span class="stellar-step-badge">01</span>
+<div class="stellar-step-body">
+
+### Install `stellar-ds`
+
+Add the package using your preferred package manager. Your selection stays synced across the docs.
+
+</div>
+</div>
+<div class="stellar-step-code">
+
+<Tabs syncKey="pkg">
 <TabItem label="bun">
 
-```bash
+```bash title="Terminal"
 bun add stellar-ds
 ```
 
 </TabItem>
 <TabItem label="npm">
 
-```bash
+```bash title="Terminal"
 npm install stellar-ds
 ```
 
 </TabItem>
 <TabItem label="pnpm">
 
-```bash
+```bash title="Terminal"
 pnpm add stellar-ds
+```
+
+</TabItem>
+<TabItem label="yarn">
+
+```bash title="Terminal"
+yarn add stellar-ds
 ```
 
 </TabItem>
 </Tabs>
 
-<Aside type="note">
-    `stellar-ds` is **pure ESM** (`"type": "module"`) and targets Node.js 20+,
-    Bun, Deno, and modern browsers.
-</Aside>
+</div>
+</div>
 
-## Importing Structures
+<div class="stellar-step">
+<div class="stellar-step-copy">
+<span class="stellar-step-badge">02</span>
+<div class="stellar-step-body">
 
-You can import directly from a dedicated subpath (guarantees minimal load even without a bundler) or from the tree-shakeable root barrel:
+### Import only what you need
 
-```ts
+Import directly from a dedicated subpath for minimal load even without a bundler, or from the tree-shakeable root barrel (`"sideEffects": false`).
+
+</div>
+</div>
+<div class="stellar-step-code">
+
+```ts title="imports.ts"
 // Subpath imports (recommended for Node/Bun scripts)
 import { BinaryHeap } from "stellar-ds/heap";
-import { Queue } from "stellar-ds/queue";
-import { DoublyLinkedList } from "stellar-ds/linked-list";
+import { LRUCache } from "stellar-ds/lru-cache";
+import { TreeMap } from "stellar-ds/tree-map";
 
-// Or from the root barrel (tree-shaken by bundlers via "sideEffects": false)
-import { Deque, Stack } from "stellar-ds";
+// Or from the tree-shakeable root barrel
+import { Deque, Queue, Stack } from "stellar-ds";
 ```
 
-## Quick Examples
+</div>
+</div>
 
-### Priority Queue with `BinaryHeap`
+<div class="stellar-step">
+<div class="stellar-step-copy">
+<span class="stellar-step-badge">03</span>
+<div class="stellar-step-body">
 
-```ts
+### Start building with O(1) / O(log n) guarantees
+
+Every collection shares `size`, `isEmpty`, `clear()`, `toArray()`, `[Symbol.iterator]()`, and fail-fast concurrent-modification checks.
+
+</div>
+</div>
+<div class="stellar-step-code">
+
+```ts title="priority-queue.ts"
 import { BinaryHeap } from "stellar-ds/heap";
 
 interface Job {
@@ -82,9 +125,21 @@ for (const job of queue.drain()) {
 }
 ```
 
+</div>
+</div>
+
+</div>
+
+<Aside type="note">
+    `stellar-ds` is **pure ESM** (`"type": "module"`) and targets Node.js 20+,
+    Bun, Deno, and modern browsers.
+</Aside>
+
+## More Quick Examples
+
 ### O(1) FIFO Queue with `Queue`
 
-```ts
+```ts title="bfs-queue.ts"
 import { Queue } from "stellar-ds/queue";
 
 const bfsQueue = Queue.from(["root"]);
@@ -96,7 +151,7 @@ while (!bfsQueue.isEmpty) {
 
 ### O(1) Node Reordering with `DoublyLinkedList`
 
-```ts
+```ts title="playlist.ts"
 import { DoublyLinkedList } from "stellar-ds/linked-list";
 
 const list = new DoublyLinkedList<string>();

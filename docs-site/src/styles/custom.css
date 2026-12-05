@@ -104,6 +104,8 @@ html {
     --stellar-table-bg: rgba(38, 39, 44, 0.72);
     --stellar-table-head-bg: rgba(255, 255, 255, 0.045);
     --stellar-table-row-hover: rgba(142, 202, 230, 0.06);
+    --stellar-tree-rail: rgba(255, 255, 255, 0.12);
+    --stellar-tree-rail-hover: rgba(255, 255, 255, 0.42);
 }
 
 :root[data-theme="light"] {
@@ -150,6 +152,8 @@ html {
     --stellar-table-bg: rgba(247, 248, 251, 0.85);
     --stellar-table-head-bg: rgba(24, 25, 29, 0.04);
     --stellar-table-row-hover: rgba(46, 106, 142, 0.05);
+    --stellar-tree-rail: rgba(24, 25, 29, 0.14);
+    --stellar-tree-rail-hover: rgba(24, 25, 29, 0.42);
 }
 
 /* ============================================
@@ -646,9 +650,12 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-.sl-markdown-content thead,
-.sl-markdown-content tbody {
-    width: 100%;
+@media (min-width: 50rem) {
+    .sl-markdown-content table {
+        display: table;
+        border-collapse: separate;
+        overflow: hidden;
+    }
 }
 
 .sl-markdown-content th {
@@ -659,15 +666,20 @@ body {
     font-weight: 700;
     letter-spacing: 0.01em;
     white-space: nowrap;
-    padding: 0.7rem 0.95rem;
+    padding: 0.7rem 0.85rem;
     border-bottom: 1px solid var(--sl-color-hairline);
 }
 
 .sl-markdown-content td {
-    padding: 0.625rem 0.95rem;
+    padding: 0.6rem 0.85rem;
     border-bottom: 1px solid var(--sl-color-hairline-light);
     vertical-align: middle;
     line-height: 1.45;
+}
+
+.sl-markdown-content td:last-child,
+.sl-markdown-content th:last-child {
+    white-space: nowrap;
 }
 
 .sl-markdown-content tbody tr:last-child td {
@@ -712,29 +724,234 @@ html {
         0 2px 12px rgba(24, 25, 29, 0.06);
 }
 
-/* Left sidebar active link — match hamadeh.dev translucent pill */
-.sidebar-content a[aria-current="page"],
-.sidebar-content a[aria-current="page"]:hover,
-.sidebar-content a[aria-current="page"]:focus {
-    background-color: var(--stellar-toc-active-bg);
-    border: 1px solid var(--stellar-toc-active-border);
-    color: var(--stellar-toc-active-text);
-    box-shadow: var(--stellar-toc-active-glow);
-    font-weight: 600;
+/* Left sidebar tree structure — Tailwind v4 inspired rail + active branch */
+.sidebar-content ul.top-level > li + li {
+    margin-top: 1.15rem;
 }
 
-.sidebar-content a {
-    border: 1px solid transparent;
-    border-radius: 0.375rem;
+.sidebar-content ul.top-level > li > details > summary {
+    padding-block: 0.25rem;
+    margin-bottom: 0.35rem;
+}
+
+.sidebar-content ul.top-level > li > details > summary .large {
+    font-family: var(--sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+    transition: color 150ms ease;
+}
+
+.sidebar-content
+    ul.top-level
+    > li
+    > details:has(a[aria-current="page"])
+    > summary
+    .large,
+.sidebar-content details details:has(a[aria-current="page"]) > summary .large {
+    color: var(--stellar-brand-accent);
+}
+
+.sidebar-content details > ul {
+    margin-left: 0.5rem;
+    padding-left: 0;
+    border-left: 1px solid var(--stellar-tree-rail);
+}
+
+.sidebar-content details details > summary {
+    padding-inline-start: 0.85rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    transition:
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.sidebar-content details details:has(a[aria-current="page"]) > summary {
+    border-left-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 55%,
+        transparent
+    );
+}
+
+.sidebar-content details details > summary .large {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--sl-color-gray-2);
+}
+
+.sidebar-content details details > ul {
+    margin-left: 0.95rem;
+}
+
+.sidebar-content details > ul > li > a {
+    margin-left: -1px;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0 0.375rem 0.375rem 0;
+    padding-inline: 0.85rem 0.65rem;
+    padding-block: 0.34rem;
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-3);
     transition:
         color 150ms ease,
         background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.sidebar-content details > ul > li > a:hover:not([aria-current="page"]) {
+    border-left-color: var(--stellar-tree-rail-hover);
+    background-color: var(--stellar-toc-hover-bg);
+    color: var(--sl-color-white);
+}
+
+.sidebar-content details > ul > li > a[aria-current="page"],
+.sidebar-content details > ul > li > a[aria-current="page"]:hover,
+.sidebar-content details > ul > li > a[aria-current="page"]:focus {
+    border: 0;
+    border-left: 2px solid var(--stellar-brand-accent);
+    background-color: var(--stellar-toc-active-bg);
+    color: var(--stellar-toc-active-text);
+    box-shadow: inset 2px 0 14px -4px
+        color-mix(in srgb, var(--stellar-brand-accent) 45%, transparent);
+    font-weight: 600;
+}
+
+/* Underline-style package manager Tabs (Tailwind v4 inspired) */
+starlight-tabs [role="tablist"] {
+    border-bottom: 1px solid var(--sl-color-hairline);
+    gap: 0.25rem;
+}
+
+starlight-tabs [role="tab"] {
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.45rem 0.75rem;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--sl-color-gray-3);
+    transition:
+        color 150ms ease,
         border-color 150ms ease;
 }
 
-.sidebar-content a:hover:not([aria-current="page"]) {
-    background-color: var(--stellar-toc-hover-bg);
-    border-color: var(--stellar-toc-hover-border);
+starlight-tabs [role="tab"]:hover:not([aria-selected="true"]) {
+    color: var(--sl-color-white);
+    border-bottom-color: var(--stellar-tree-rail-hover);
+}
+
+starlight-tabs [role="tab"][aria-selected="true"] {
+    color: var(--stellar-brand-accent);
+    border-bottom-color: var(--stellar-brand-accent);
+}
+
+/* Numbered two-column stepper (Getting Started) */
+.stellar-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-block: 1.5rem 2rem;
+}
+
+.stellar-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+}
+
+.stellar-step:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+@media (min-width: 56rem) {
+    .stellar-step {
+        grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+        gap: 1.75rem;
+    }
+}
+
+.stellar-step-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-top: 0 !important;
+}
+
+.stellar-step-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    margin-top: 0.1rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--stellar-toc-active-border);
+    background-color: var(--stellar-toc-active-bg);
+    color: var(--stellar-brand-accent);
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.stellar-step-body {
+    margin-top: 0 !important;
+    min-width: 0;
+}
+
+.stellar-step-body .sl-heading-wrapper.level-h3,
+.stellar-step-body h3 {
+    margin-top: 0 !important;
+    margin-bottom: 0.45rem;
+    font-size: 1.08rem;
+}
+
+.stellar-step-body p {
+    font-size: 0.92rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.6;
+}
+
+.stellar-step-code {
+    min-width: 0;
+    margin-top: 0 !important;
+}
+
+.stellar-step-code > *:first-child {
+    margin-top: 0 !important;
+}
+
+/* Refined markdown links & lead intro typography */
+.sl-markdown-content
+    a:not(.sl-link-button):not(.sl-anchor-link):not(.sl-link-card a) {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 45%,
+        transparent
+    );
+    transition:
+        color 150ms ease,
+        text-decoration-color 150ms ease;
+}
+
+.sl-markdown-content
+    a:not(.sl-link-button):not(.sl-anchor-link):not(.sl-link-card a):hover {
+    text-decoration-color: var(--stellar-brand-accent);
 }
 
 /* TypeDoc method/constructor signature blockquotes */

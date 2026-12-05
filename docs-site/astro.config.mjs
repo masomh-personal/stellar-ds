@@ -16,13 +16,14 @@ export default defineConfig({
                     attrs: {
                         rel: "icon",
                         type: "image/svg+xml",
-                        href: "/favicon.svg?v=2",
+                        href: "/favicon.svg?v=3",
                     },
                 },
             ],
             customCss: ["./src/styles/custom.css"],
             components: {
                 Hero: "./src/components/Hero.astro",
+                PageTitle: "./src/components/PageTitle.astro",
                 SiteTitle: "./src/components/SiteTitle.astro",
                 TableOfContents: "./src/components/TableOfContents.astro",
             },

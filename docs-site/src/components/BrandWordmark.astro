@@ -4,6 +4,7 @@ interface Props {
 }
 
 const { size = "header" } = Astro.props;
+const gradId = `stellar-mark-grad-${size}`;
 ---
 
 <span class:list={["stellar-brand", `stellar-brand--${size}`]}>
@@ -14,35 +15,34 @@ const { size = "header" } = Astro.props;
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
-        <!-- Rounded badge echoing hamadeh.dev terminal icon silhouette -->
-        <rect
-            x="2"
-            y="2"
-            width="32"
-            height="32"
-            rx="8.5"
-            fill="currentColor"
-        />
-        <!-- Tree / constellation edges connecting root star to child nodes -->
+        <defs>
+            <linearGradient
+                id={gradId}
+                x1="2"
+                y1="2"
+                x2="34"
+                y2="34"
+                gradientUnits="userSpaceOnUse"
+            >
+                <stop stop-color="var(--stellar-brand-accent)"></stop>
+                <stop offset="1" stop-color="var(--stellar-green)"></stop>
+            </linearGradient>
+        </defs>
+        <!-- Four modular data-structure blocks converging into a negative-space north star -->
         <path
-            d="M18 12.2L11 23.5M18 12.2L25 23.5M11 23.5H25"
-            stroke="var(--sl-color-bg)"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            opacity="0.9"
-        />
-        <!-- Root node: 4-point north star ("stellar") -->
+            d="M2 9.5C2 5.36 5.36 2 9.5 2H16.2V7.8C16.2 12.44 12.44 16.2 7.8 16.2H2V9.5Z"
+            fill={`url(#${gradId})`}></path>
         <path
-            d="M18 6.2L19.45 10.55L23.8 12L19.45 13.45L18 17.8L16.55 13.45L12.2 12L16.55 10.55L18 6.2Z"
-            fill="var(--sl-color-bg)"
-        />
-        <!-- Child data-structure nodes ("ds") -->
-        <circle cx="11" cy="23.5" r="3.1" fill="var(--sl-color-bg)" />
-        <circle cx="25" cy="23.5" r="3.1" fill="var(--sl-color-bg)" />
-        <!-- Inner node cores for crisp geometric depth -->
-        <circle cx="11" cy="23.5" r="1.15" fill="currentColor" />
-        <circle cx="25" cy="23.5" r="1.15" fill="currentColor" />
+            d="M19.8 2H26.5C30.64 2 34 5.36 34 9.5V16.2H28.2C23.56 16.2 19.8 12.44 19.8 7.8V2Z"
+            fill={`url(#${gradId})`}
+            opacity="0.62"></path>
+        <path
+            d="M2 19.8H7.8C12.44 19.8 16.2 23.56 16.2 28.2V34H9.5C5.36 34 2 30.64 2 26.5V19.8Z"
+            fill={`url(#${gradId})`}
+            opacity="0.62"></path>
+        <path
+            d="M28.2 19.8H34V26.5C34 30.64 30.64 34 26.5 34H19.8V28.2C19.8 23.56 23.56 19.8 28.2 19.8Z"
+            fill={`url(#${gradId})`}></path>
     </svg>
     <span class="stellar-wordmark">
         <span class="stellar-name">stellar</span><span class="stellar-suffix"
@@ -59,37 +59,36 @@ const { size = "header" } = Astro.props;
     }
 
     .stellar-brand--header {
-        gap: 0.5rem;
+        gap: 0.4rem;
     }
 
     .stellar-brand--hero {
-        gap: 0.9rem;
+        gap: 0.6rem;
     }
 
     .stellar-brand--heading {
-        gap: 0.32em;
+        gap: 0.24em;
         vertical-align: -0.06em;
     }
 
     .stellar-brand-icon {
         flex-shrink: 0;
-        color: var(--stellar-brand-accent);
         transition: transform 200ms ease;
     }
 
     .stellar-brand--header .stellar-brand-icon {
-        width: 1.85rem;
-        height: 1.85rem;
+        width: 1.7rem;
+        height: 1.7rem;
     }
 
     .stellar-brand--hero .stellar-brand-icon {
-        width: clamp(2.8rem, 5.5vw, 3.8rem);
-        height: clamp(2.8rem, 5.5vw, 3.8rem);
+        width: clamp(2.55rem, 5vw, 3.45rem);
+        height: clamp(2.55rem, 5vw, 3.45rem);
     }
 
     .stellar-brand--heading .stellar-brand-icon {
-        width: 0.95em;
-        height: 0.95em;
+        width: 0.9em;
+        height: 0.9em;
     }
 
     .stellar-wordmark {
