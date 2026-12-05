@@ -2190,6 +2190,66 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     white-space: normal !important;
 }
 
+/* Benchmark tables (reusing ComplexityTable frame & tokens) */
+.stellar-bench-table {
+    min-width: 34rem;
+}
+
+.stellar-bench-table th.stellar-bench-num,
+.stellar-bench-table td.stellar-bench-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.stellar-bench-name-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+}
+
+.stellar-bench-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.14rem;
+}
+
+.stellar-bench-time {
+    font-family: var(--sl-font-mono);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--sl-color-gray-2);
+    line-height: 1.3;
+}
+
+.stellar-bench-time--best {
+    font-weight: 700;
+    color: var(--sl-color-white);
+}
+
+.stellar-bench-row--baseline .stellar-cx-member,
+.stellar-bench-row--baseline .stellar-bench-time {
+    color: var(--sl-color-gray-3);
+}
+
+.stellar-bench-baseline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.48rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sl-color-hairline);
+    background-color: var(--stellar-table-head-bg);
+    font-family: var(--sl-font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--sl-color-gray-3);
+    line-height: 1.3;
+}
+
+.stellar-bench-footer {
+    justify-content: space-between;
+}
+
 .stellar-cx-stack {
     display: flex;
     flex-direction: column;
