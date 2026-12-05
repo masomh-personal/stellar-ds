@@ -1,7 +1,9 @@
 ---
+import rootPkg from "../../../package.json";
 import BrandWordmark from "./BrandWordmark.astro";
 
 const year = new Date().getFullYear();
+const version = `v${rootPkg.version}`;
 ---
 
 <footer class="stellar-footer not-content">
@@ -20,7 +22,7 @@ const year = new Date().getFullYear();
             </p>
             <div class="stellar-footer-badges">
                 <span class="stellar-footer-pill stellar-footer-pill--emerald">
-                    MIT License
+                    Pure ESM
                 </span>
                 <span class="stellar-footer-pill stellar-footer-pill--sky">
                     0 Runtime Deps
@@ -209,12 +211,11 @@ const year = new Date().getFullYear();
                         href="https://hamadeh.dev"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="stellar-footer-primary-link"
                     >
                         <svg
-                            class="stellar-footer-icon stellar-footer-icon--brand"
-                            width="15"
-                            height="15"
+                            class="stellar-footer-icon"
+                            width="14"
+                            height="14"
                             viewBox="0 0 24 24"
                             fill="none"
                             aria-hidden="true"
@@ -234,11 +235,7 @@ const year = new Date().getFullYear();
                                 stroke-width="2.1"
                                 stroke-linecap="round"></path>
                         </svg>
-                        <span class="stellar-footer-domain">
-                            hamadeh<span class="stellar-footer-author-tld"
-                                >.dev</span
-                            >
-                        </span>
+                        <span>Portfolio</span>
                         <svg
                             class="stellar-footer-ext"
                             width="11"
@@ -375,9 +372,27 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="stellar-footer-bottom">
-        <span class="stellar-footer-copy">
-            &copy; {year} stellar-ds &middot; Released under the MIT License.
-        </span>
+        <div class="stellar-footer-meta">
+            <a
+                href="https://github.com/masomh-personal/stellar-ds/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="stellar-footer-version"
+            >
+                {version}
+            </a>
+            <span class="stellar-footer-sep" aria-hidden="true">&middot;</span>
+            <span class="stellar-footer-copy">&copy; {year} stellar-ds</span>
+            <span class="stellar-footer-sep" aria-hidden="true">&middot;</span>
+            <a
+                href="https://github.com/masomh-personal/stellar-ds/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="stellar-footer-legal-link"
+            >
+                MIT License
+            </a>
+        </div>
         <a
             href="https://hamadeh.dev"
             target="_blank"
