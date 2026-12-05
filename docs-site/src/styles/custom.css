@@ -3051,6 +3051,7 @@ starlight-tabs [role="tab"][aria-selected="true"] {
 .stellar-footer-pill {
     display: inline-flex;
     align-items: center;
+    gap: 0.35rem;
     padding: 0.14rem 0.5rem;
     border-radius: 0.35rem;
     border: 1px solid var(--sl-color-hairline);
@@ -3058,8 +3059,25 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     font-family: var(--sl-font-mono);
     font-size: 0.7rem;
     font-weight: 600;
-    color: var(--sl-color-gray-3);
+    color: var(--sl-color-gray-2);
     line-height: 1.3;
+}
+
+.stellar-footer-pill::before {
+    content: "";
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 9999px;
+    background-color: var(--pill-accent, var(--stellar-brand-accent));
+    flex-shrink: 0;
+}
+
+.stellar-footer-pill--emerald {
+    --pill-accent: var(--stellar-green);
+}
+
+.stellar-footer-pill--sky {
+    --pill-accent: var(--stellar-brand-accent);
 }
 
 .stellar-footer-col {
@@ -3075,7 +3093,7 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--stellar-brand-accent);
+    color: var(--card-accent, var(--stellar-brand-accent));
     line-height: 1.4;
 }
 
@@ -3085,13 +3103,13 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.42rem;
+    gap: 0.48rem;
 }
 
 .stellar-footer-list a {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.42rem;
     font-size: 0.85rem;
     font-weight: 450;
     color: var(--sl-color-gray-3);
@@ -3100,17 +3118,66 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     transition: color 150ms ease;
 }
 
+.stellar-footer-icon {
+    flex-shrink: 0;
+    color: color-mix(
+        in srgb,
+        var(--card-accent, var(--stellar-brand-accent)) 72%,
+        var(--sl-color-gray-3)
+    );
+    transition: color 150ms ease;
+}
+
+.stellar-footer-icon--brand {
+    color: var(--stellar-brand-accent);
+}
+
 .stellar-footer-list a:hover {
     color: var(--sl-color-white);
 }
 
+.stellar-footer-list a:hover .stellar-footer-icon {
+    color: var(--card-accent, var(--stellar-brand-accent));
+}
+
 .stellar-footer-list a.stellar-footer-primary-link {
-    color: var(--sl-color-gray-1);
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.55rem;
+    margin-left: -0.55rem;
+    border-radius: 0.42rem;
+    border: 1px solid
+        color-mix(in srgb, var(--stellar-brand-accent) 28%, transparent);
+    background-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 9%,
+        transparent
+    );
+    color: var(--sl-color-white);
     font-weight: 600;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
 }
 
 .stellar-footer-list a.stellar-footer-primary-link:hover {
-    color: var(--stellar-brand-accent);
+    border-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 60%,
+        transparent
+    );
+    background-color: color-mix(
+        in srgb,
+        var(--stellar-brand-accent) 16%,
+        transparent
+    );
+}
+
+.stellar-footer-domain {
+    font-family: var(--font-brand);
+    font-weight: 600;
+    color: var(--sl-color-white);
 }
 
 .stellar-footer-ext {
