@@ -1341,77 +1341,26 @@ html {
     margin-inline-start: 0 !important;
 }
 
-/* Terminal-style tree connectors (├── and └──) with active branch highlighting */
+/* Constellation Node-on-Rail left sidebar tree */
 .sidebar-content details > ul {
-    margin-left: 0.4rem !important;
-    padding-left: 0.95rem !important;
-    border-left: 0 !important;
+    margin-left: 0.45rem !important;
+    padding-left: 0.85rem !important;
+    border-left: 1.5px solid var(--stellar-tree-rail) !important;
+    transition: border-color 150ms ease;
 }
 
 .sidebar-content details details > ul {
-    margin-left: 0.45rem !important;
-    padding-left: 0.95rem !important;
+    margin-left: 0.5rem !important;
+    padding-left: 0.85rem !important;
 }
 
-.sidebar-content details > ul > li {
-    position: relative;
-}
-
-/* Vertical trunk line segment */
-.sidebar-content details > ul > li::before {
-    content: "";
-    position: absolute;
-    left: -0.65rem;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background-color: var(--stellar-tree-rail);
-    pointer-events: none;
-    transition: background-color 150ms ease;
-}
-
-/* Terminate vertical trunk cleanly at the last item (└── corner) */
-.sidebar-content details > ul > li:last-child::before {
-    bottom: auto;
-    height: 1.05rem;
-}
-
-/* Horizontal branch tick (├── / └──) */
-.sidebar-content details > ul > li::after {
-    content: "";
-    position: absolute;
-    left: -0.65rem;
-    top: 1.05rem;
-    width: 0.55rem;
-    height: 1px;
-    background-color: var(--stellar-tree-rail);
-    pointer-events: none;
-    transition: background-color 150ms ease;
-}
-
-/* Illuminate the active group's vertical trunk */
-.sidebar-content details:has(a[aria-current="page"]) > ul > li::before {
-    background-color: color-mix(
+/* Illuminate the vertical rail along the active branch */
+.sidebar-content details:has(a[aria-current="page"]) > ul {
+    border-left-color: color-mix(
         in srgb,
-        var(--stellar-brand-accent) 45%,
-        var(--stellar-tree-rail)
-    );
-}
-
-/* Highlight the active item's horizontal connector & parent group connector */
-.sidebar-content details > ul > li:has(> a[aria-current="page"])::after,
-.sidebar-content
-    details
-    > ul
-    > li:has(> details a[aria-current="page"])::after {
-    background-color: var(--stellar-brand-accent);
-    height: 1.5px;
-}
-
-/* Brighten horizontal tick on hover */
-.sidebar-content details > ul > li:has(> a:hover)::after,
-.sidebar-content details > ul > li:has(> details > summary:hover)::after {
-    background-color: var(--stellar-tree-rail-hover);
+        var(--stellar-brand-accent) 42%,
+        transparent
+    ) !important;
 }
 
 .sidebar-content details details > summary {
@@ -1432,10 +1381,9 @@ html {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
     border: 0;
     border-radius: 0.4rem;
-    padding-inline: 0.6rem;
+    padding-inline: 0.65rem;
     padding-block: 0.34rem;
     font-size: 0.85rem;
     font-weight: 450;
@@ -1459,15 +1407,22 @@ html {
     box-shadow: none;
 }
 
+/* Glowing constellation node centered directly ON the vertical rail */
 .sidebar-content details > ul > li > a[aria-current="page"]::before {
     content: "";
-    width: 0.38rem;
-    height: 0.38rem;
+    position: absolute;
+    left: calc(-0.85rem - 4.25px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 7px;
     border-radius: 9999px;
     background-color: var(--stellar-brand-accent);
-    box-shadow: 0 0 8px
-        color-mix(in srgb, var(--stellar-brand-accent) 75%, transparent);
-    flex-shrink: 0;
+    box-shadow:
+        0 0 0 3px var(--sl-color-bg-sidebar),
+        0 0 10px
+            color-mix(in srgb, var(--stellar-brand-accent) 85%, transparent);
+    pointer-events: none;
 }
 
 /* Underline-style package manager Tabs (Tailwind v4 inspired) */
