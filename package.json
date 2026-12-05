@@ -137,6 +137,9 @@
         "smoke:node": "node scripts/smoke-node.mjs",
         "check:size": "node scripts/check-size.mjs",
         "bench": "bun run benchmarks/queue-vs-array.mjs && bun run benchmarks/private-fields.mjs && bun run benchmarks/structures.mjs",
+        "docs:dev": "bun run --cwd docs-site dev",
+        "docs:build": "bun run --cwd docs-site build",
+        "docs:preview": "bun run --cwd docs-site preview",
         "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size"
     },
     "dependencies": {},

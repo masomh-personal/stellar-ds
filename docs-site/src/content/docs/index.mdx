@@ -28,24 +28,45 @@ import {
 import BrandWordmark from "../../components/BrandWordmark.astro";
 
 <div class="stellar-metrics">
-    <div class="stellar-metric">
+    <a href="#complete-catalog" class="stellar-metric stellar-metric--sky">
         <span class="stellar-metric-value">18</span>
-        <span class="stellar-metric-label">Production data structures</span>
-    </div>
-    <div class="stellar-metric">
-        <span class="stellar-metric-value">0 deps</span>
-        <span class="stellar-metric-label">Zero runtime dependencies</span>
-    </div>
-    <div class="stellar-metric">
-        <span class="stellar-metric-value">~118x</span>
+        <span class="stellar-metric-title">Production Structures</span>
         <span class="stellar-metric-label">
-            Faster than Array.shift() on V8
+            Caches, heaps, Red-Black trees, tries, graphs, and range trees.
         </span>
-    </div>
-    <div class="stellar-metric">
+        <span class="stellar-metric-cta">Explore catalog →</span>
+    </a>
+    <a
+        href="/guides/design-contract/"
+        class="stellar-metric stellar-metric--emerald"
+    >
+        <span class="stellar-metric-value">0 deps</span>
+        <span class="stellar-metric-title">Zero Runtime Bloat</span>
+        <span class="stellar-metric-label">
+            Pure ESM, strict TypeScript 7, and one unified fail-fast contract.
+        </span>
+        <span class="stellar-metric-cta">Read contract →</span>
+    </a>
+    <a href="/guides/benchmarks/" class="stellar-metric stellar-metric--amber">
+        <span class="stellar-metric-value">~118x</span>
+        <span class="stellar-metric-title">Faster Than Array.shift()</span>
+        <span class="stellar-metric-label">
+            Reproducible Node.js (V8) &amp; Bun (JSC) benchmarks vs. naive
+            baselines.
+        </span>
+        <span class="stellar-metric-cta">See benchmarks →</span>
+    </a>
+    <a
+        href="/guides/getting-started/"
+        class="stellar-metric stellar-metric--sky"
+    >
         <span class="stellar-metric-value">&lt; 3.5 KB</span>
-        <span class="stellar-metric-label">Gzipped max per subpath</span>
-    </div>
+        <span class="stellar-metric-title">Per-Subpath Gzipped</span>
+        <span class="stellar-metric-label">
+            Import only the exact structure you need with CI-enforced budgets.
+        </span>
+        <span class="stellar-metric-cta">Quick setup →</span>
+    </a>
 </div>
 
 ## Quick Start
@@ -86,7 +107,7 @@ yarn add stellar-ds
 </TabItem>
 </Tabs>
 
-Every structure ships as an independent pure-ESM subpath (`stellar-ds/lru-cache`, `stellar-ds/graph`, `stellar-ds/tree-map`, `stellar-ds/bloom-filter`, etc.) as well as a tree-shakeable root barrel.
+Every structure ships as an independent pure-ESM subpath (such as `stellar-ds/lru-cache` or `stellar-ds/graph`) as well as a tree-shakeable root barrel.
 
 </div>
 <div>
@@ -125,18 +146,19 @@ dijkstra(net, "edge").get("db")?.distance; // 12
 
 <CardGrid>
     <Card title="Consistent Contract" icon="approve-check">
-        Every structure shares `size`, `isEmpty`, `clear()`, `toArray()`,
-        `[Symbol.iterator]()`, fail-fast concurrent-modification checks, and
-        actionable `TypeError` / `RangeError` messages.
+        Every structure shares `size`, `isEmpty`, `clear()`, and native
+        iteration with fail-fast concurrent-modification checks and actionable
+        `TypeError` / `RangeError` messages.
     </Card>
     <Card title="Production-Critical Testing" icon="setting">
         Verified with 177 tests and 91,000+ assertions across differential
         model-based stress tests, adversarial inputs, Node LTS ESM smoke checks,
-        and `publint`.
+        and package validation.
     </Card>
     <Card title="TypeScript 7 Native" icon="document">
-        Built with `strict`, `isolatedDeclarations`, `erasableSyntaxOnly`, and
-        `verbatimModuleSyntax` for instant IDE tooltips and zero-drift API docs.
+        Built with strict typing, isolated declarations, erasable syntax, and
+        verbatim module imports for instant IDE tooltips and zero-drift API
+        docs.
     </Card>
     <Card title="Measured Benchmarks" icon="rocket">
         Committed benchmarks run on both Node.js (V8) and Bun (JavaScriptCore),
