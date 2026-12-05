@@ -1,0 +1,35 @@
+---
+title: "TreeSet: Live SLA Expiration Schedule"
+description: Track unique renewal timestamps with O(log n) next-due lookup and overdue window queries using TreeSet<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/tree-set.ts?raw";
+
+## The Problem
+
+A certificate renewal daemon tracks unique upcoming expiration timestamps (Unix seconds) so it can sleep until the next due timestamp and batch-fetch every certificate expiring inside a lookahead window. Native `Set` cannot answer "smallest timestamp >= now" or "all timestamps in `[now, now + 3600]`" without scanning every entry in O(n) time. `TreeSet<T>` keeps unique values sorted in a Red-Black tree with O(log n) `ceil`, `floor`, `add`, and `delete`, plus O(log n + k) `range` queries.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/tree-set.ts" />
+
+## Expected Output
+
+```text title="Output"
+Unique scheduled timestamps: 5
+Overdue (< 1500s): [1200]
+Next due (>= 1500s): 1800
+Due in [1500s..3600s]: [1800, 2400, 3600]
+Sorted schedule: [1200, 1800, 2400, 3600, 5400]
+```
+
+## Walkthrough & Tradeoffs
+
+- **Automatic deduplication:** Inserting `3600` twice keeps a single sorted entry (`size` is 5 after adding `2400` and deleting `7200`).
+- **Next-wake lookup (`ceil`):** `schedule.ceil(nowSec)` finds the next timestamp at or after `nowSec` in O(log n) time.
+- **Window queries (`range`):** Both `overdue` and `dueInWindow` visit only matching timestamps in O(log n + k) time.
+
+<Aside type="tip" title="Need Associated Metadata Per Timestamp?">
+`TreeSet<T>` stores keys only. If each timestamp maps to a list of certificate IDs or tenant payloads, use [TreeMap](/examples/tree-map/) instead.
+</Aside>

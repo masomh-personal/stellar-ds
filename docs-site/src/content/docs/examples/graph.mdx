@@ -1,0 +1,36 @@
+---
+title: "Graph: Microservice Rollout & Latency Router"
+description: Compute safe deployment order, blast radius, and lowest-latency routes with Graph<V, E> and its standalone algorithms.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/graph.ts?raw";
+
+## The Problem
+
+A platform team models microservice dependencies as a directed weighted graph where each edge carries both network latency and protocol metadata. They need three distinct analyses on the same topology: a cycle-safe rollout order (`topologicalSort`), downstream blast-radius inspection (`bfs` and `dfs`), and the lowest-latency request path from the API gateway to the ledger database (`dijkstra`). Hand-rolling adjacency maps and priority queues for each query duplicates error-prone boilerplate. `Graph<V, E>` pairs O(1) adjacency storage with tree-shakeable standalone graph algorithms.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/graph.ts" />
+
+## Expected Output
+
+```text title="Output"
+Topological order: gateway -> auth -> orders -> users-db -> inventory -> ledger-db
+BFS from orders: orders, inventory, ledger-db
+DFS from orders: orders, inventory, ledger-db
+Fastest path to ledger-db: gateway -> orders -> inventory -> ledger-db (18ms)
+```
+
+## Walkthrough & Tradeoffs
+
+- **Typed edge payloads (`Graph<string, ServiceLink>`):** When the edge type `E` does not accept `number`, `addEdge(from, to, weight)` requires the third argument at compile time, and `dijkstra(mesh, start, getWeight)` requires a `getWeight` extractor.
+- **Shortest latency path (`dijkstra`):** Routing through `inventory` (6 + 5 + 7 = 18ms) beats the direct `orders -> ledger-db` link (6 + 28 = 34ms). `dijkstra` uses `IndexedBinaryHeap` internally for O((V + E) log V) runtime.
+- **Tree-shakeable algorithms:** `bfs`, `dfs`, `topologicalSort`, and `dijkstra` are standalone functions so bundlers include only the traversals you call.
+
+<Aside type="caution" title="Dijkstra Weight Constraints">
+    `dijkstra` validates that every traversed weight is a finite non-negative
+    number and throws a `RangeError` if a negative or non-finite weight is
+    encountered.
+</Aside>

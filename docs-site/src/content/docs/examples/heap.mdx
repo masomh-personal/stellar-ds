@@ -1,0 +1,37 @@
+---
+title: "BinaryHeap: Multi-Tier Incident Alert Dispatcher"
+description: Prioritize production incidents by severity, SLA deadline, and arrival order with BinaryHeap<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/heap.ts?raw";
+
+## The Problem
+
+An incident response service receives alerts with different severity levels (SEV1, SEV2, SEV3) and SLA deadlines. Sorting an `Array` after every incoming alert costs O(n log n) per insert, while scanning linearly for the most urgent item costs O(n) per dispatch. `BinaryHeap<T>` maintains the highest-priority alert at the root with O(log n) `push` and `pop` and O(1) `peek`.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/heap.ts" />
+
+## Expected Output
+
+```text title="Output"
+Next alert to page: inc-204
+Dispatch order:
+  SEV1 (SLA 180s) inc-204: Auth token signer unreachable
+  SEV1 (SLA 300s) inc-203: Primary database failover
+  SEV2 (SLA 900s) inc-201: Elevated checkout latency
+  SEV3 (SLA 3600s) inc-202: Nightly export retry
+Remaining after drain: 0
+```
+
+## Walkthrough & Tradeoffs
+
+- **Multi-key tie-breaking (`Comparator<IncidentAlert>`):** The comparator orders by `severity`, then `slaDueSec`, then arrival `seq`, guaranteeing deterministic dispatch even when two alerts share a severity and deadline.
+- **O(n) bulk construction (`BinaryHeap.from`):** Initializing from an existing batch uses Floyd's bottom-up heapify instead of N separate O(log n) pushes.
+- **Consuming vs. non-destructive traversal:** `drain()` pops elements in priority order in O(n log n) time, while `[Symbol.iterator]()` yields internal heap-array order in O(n) without mutating the heap.
+
+<Aside type="tip" title="Need In-Flight Priority Updates?">
+`BinaryHeap<T>` does not index items by key. If queued alerts need their severity escalated or canceled while waiting, use [IndexedBinaryHeap](/examples/indexed-heap/).
+</Aside>

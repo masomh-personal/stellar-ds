@@ -1,0 +1,39 @@
+---
+title: "RingBuffer: Fixed-Memory Telemetry Flight Recorder"
+description: Retain the last N diagnostic events per service instance with O(1) overwrites using RingBuffer<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/ring-buffer.ts?raw";
+
+## The Problem
+
+A backend worker wants to keep the most recent diagnostic events in memory so it can dump context when an unhandled error occurs. Appending to a plain `Array` grows without limit and risks out-of-memory crashes, while slicing or calling `shift()` on every write adds O(n) copy overhead. `RingBuffer<T>` allocates a fixed-size circular buffer up front and overwrites the oldest entry in O(1) time once full.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/ring-buffer.ts" />
+
+## Expected Output
+
+```text title="Output"
+Buffer full: true
+Retained span: 3..6
+Crash dump:
+  #3 [INFO] fetched batch 42
+  #4 [WARN] upstream timeout (retry 1)
+  #5 [WARN] upstream timeout (retry 2)
+  #6 [ERROR] circuit breaker opened
+```
+
+## Walkthrough & Tradeoffs
+
+- **Bounded memory (`new RingBuffer(4)`):** Capacity is fixed at construction and never resizes. Once `isFull` becomes `true`, every `push()` overwrites the oldest slot in O(1) time with zero buffer reallocation.
+- **Chronological crash dumps (`toArray`):** Iteration and `toArray()` always yield entries from oldest to newest, so crash logs read in execution order even after the internal write pointer wraps around.
+- **Negative indexing (`at(-1)`):** Both `peekBack()` and `at(-1)` inspect the newest event in O(1) time without draining the buffer.
+
+<Aside type="tip" title="Clearing Retains Capacity">
+    Calling `clear()` removes all references for garbage collection in O(size)
+    time while keeping the configured `capacity` intact, ready for the next
+    recording window.
+</Aside>

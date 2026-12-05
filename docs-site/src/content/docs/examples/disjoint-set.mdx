@@ -1,0 +1,43 @@
+---
+title: "DisjointSet: User Identity Resolution & Account Merging"
+description: Merge emails, phone numbers, and device IDs into unified customer clusters in O(α(n)) time with DisjointSet<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/disjoint-set.ts?raw";
+
+## The Problem
+
+An identity-graph service ingests login and checkout events that link different customer identifiers (email addresses, phone numbers, and device IDs). Tracking merged accounts by rewriting a shared `Map<string, Set<string>>` requires copying sets on every merge, degrading to O(n) per link. `DisjointSet<T>` (Union-Find with iterative path compression and union by size) answers connectivity and merges clusters in near-constant O(α(n)) amortized time.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/disjoint-set.ts" />
+
+## Expected Output
+
+```text title="Output"
+link(email:ada@example.com, device:ios-9f1) -> merged
+link(phone:+15550101, device:ios-9f1) -> merged
+link(email:ada.work@corp.com, phone:+15550101) -> merged
+link(email:lin@example.com, device:web-4c2) -> merged
+link(email:ada@example.com, email:ada.work@corp.com) -> already linked
+Same customer (personal & work email): true
+Same customer (ada & lin): false
+Ada cluster size: 4
+Distinct customer clusters: 2
+Cluster 1: email:ada@example.com, device:ios-9f1, phone:+15550101, email:ada.work@corp.com
+Cluster 2: email:lin@example.com, device:web-4c2
+```
+
+## Walkthrough & Tradeoffs
+
+- **Auto-registration (`union`):** Passing previously unseen identifiers to `union(a, b)` registers them automatically and returns `true` only when two distinct clusters were actually merged.
+- **Transitive connectivity in O(α(n)):** Linking `ada@example.com` to `ios-9f1`, `ios-9f1` to `+15550101`, and `+15550101` to `ada.work@corp.com` automatically connects both emails under one canonical representative.
+- **Merge-only constraint:** Union-Find supports merging clusters, not splitting them apart later. If your domain needs edge deletions or shortest-path traversal, use [Graph](/examples/graph/).
+
+<Aside type="note" title="Non-Structural Union During Iteration">
+    Calling `union(a, b)` when both `a` and `b` are already registered does not
+    change membership or invalidate active iterators. Adding new elements or
+    calling `clear()` during iteration throws a fail-fast `Error`.
+</Aside>

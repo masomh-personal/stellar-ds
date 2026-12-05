@@ -1,0 +1,36 @@
+---
+title: "Deque: Sliding-Window Latency Spike Detector"
+description: Track rolling maximum request latency in amortized O(1) per event with a monotonic Deque<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/deque.ts?raw";
+
+## The Problem
+
+An API edge proxy monitors request latencies and alerts whenever the maximum latency over the last 5 seconds crosses an SLA threshold. Scanning every sample in the window on each arrival costs O(w) per request, which stalls under high request rates. A monotonic `Deque<T>` pops expired samples from the front and dominated samples from the back in amortized O(1) time per event.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/deque.ts" />
+
+## Expected Output
+
+```text title="Output"
+t=1000ms sample=42ms -> 5s max=42ms
+t=2000ms sample=185ms -> 5s max=185ms [ALERT]
+t=3500ms sample=96ms -> 5s max=185ms [ALERT]
+t=5000ms sample=120ms -> 5s max=185ms [ALERT]
+t=7200ms sample=64ms -> 5s max=120ms
+t=8500ms sample=58ms -> 5s max=120ms
+```
+
+## Walkthrough & Tradeoffs
+
+- **Both ends in O(1):** `popFront()` expires samples older than `timestampMs - windowMs`, while `popBack()` discards smaller samples that can never beat the incoming latency.
+- **Amortized O(1) total work:** Each sample enters the deque once (`pushBack`) and is removed at most once (`popFront` or `popBack`), so processing N samples takes O(n) total time regardless of window size.
+- **Immediate max lookup (`peekFront`):** The front always holds the highest latency still inside the active window.
+
+<Aside type="note" title="Fixed-Size Buffer vs. Unbounded Deque">
+`Deque<T>` resizes dynamically as the window grows. If you only need to keep the last N items in fixed memory without monotonic filtering, use [RingBuffer](/examples/ring-buffer/).
+</Aside>

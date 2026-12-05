@@ -1,0 +1,38 @@
+---
+title: "IndexedBinaryHeap: Dynamic Build-Job Priority Scheduler"
+description: Escalate, deprioritize, and cancel queued CI jobs by ID in O(log n) time with IndexedBinaryHeap<K, V>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/indexed-heap.ts?raw";
+
+## The Problem
+
+A CI build scheduler queues jobs by priority score, but engineers frequently promote hotfix builds or cancel superseded pull-request runs while they are still waiting. A plain binary heap cannot find a job by ID faster than O(n), forcing callers to push duplicate entries and ignore stale pops later. `IndexedBinaryHeap<K, V>` maps unique job keys to heap positions so `set` (insert or reprioritize) and `delete` both run in O(log n) time.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/indexed-heap.ts" />
+
+## Expected Output
+
+```text title="Output"
+Canceled pr-418-lint: true
+Current score for pr-419-e2e: 5
+Next job: pr-419-e2e (priority 5)
+Execution order:
+  [5] pr-419-e2e
+  [10] sec-audit-91
+  [20] release-2.4-build
+  [80] nightly-bench
+```
+
+## Walkthrough & Tradeoffs
+
+- **O(log n) in-place reprioritization (`set`):** Updating `"pr-419-e2e"` from `40` to `5` sifts the existing slot upward without creating duplicate entries.
+- **O(log n) arbitrary cancellation (`delete`):** Removing `"pr-418-lint"` swaps it with the last leaf and re-heapifies in O(log n), keeping `size` exact.
+- **O(1) key inspection (`has`, `get`):** Callers can check whether a job is still queued and inspect its current score in O(1) time.
+
+<Aside type="note" title="Extra Index Overhead">
+`IndexedBinaryHeap<K, V>` maintains an internal key-to-index `Map`. If your workload only pushes and pops without updating or canceling queued keys, [BinaryHeap](/examples/heap/) uses less memory and fewer map lookups.
+</Aside>

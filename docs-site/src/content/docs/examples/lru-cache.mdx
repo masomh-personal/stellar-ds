@@ -1,0 +1,39 @@
+---
+title: "LRUCache: API Gateway Response Cache"
+description: Cache upstream catalog responses with O(1) recency promotion and bounded eviction using LRUCache<K, V>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/lru-cache.ts?raw";
+
+## The Problem
+
+An API gateway caches JSON payloads from a slow product catalog service to keep p95 latency low. A plain `Map` grows without bound until the process runs out of memory, and manually deleting and re-inserting keys on every read is easy to get wrong. `LRUCache<K, V>` enforces a fixed capacity and handles O(1) recency promotion, non-promoting `peek`, and least-recently-used eviction.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/lru-cache.ts" />
+
+## Expected Output
+
+```text title="Output"
+sku-kb -> origin ($149.00)
+sku-ms -> origin ($79.00)
+sku-kb -> cache ($149.00)
+sku-mon -> origin ($299.00)
+sku-ms -> origin ($79.00)
+Stats: hits=1, misses=4, cached=[sku-mon, sku-ms]
+```
+
+## Walkthrough & Tradeoffs
+
+- **Recency promotion on hit (`get`):** Reading `sku-kb` promotes it to most-recently-used in O(1) time, so when `sku-mon` arrives at capacity 2, `sku-ms` is evicted instead of `sku-kb`.
+- **Single-`Map` backing:** `LRUCache<K, V>` uses JavaScript `Map` insertion order directly without allocating per-entry linked-list nodes, keeping memory overhead low.
+- **Non-mutating inspection (`peek`, `has`):** Monitoring or debug endpoints can call `peek(key)` without distorting eviction order.
+
+<Aside type="tip" title="Scan-Burst Pollution">
+    If one-off bulk scans or crawlers sweep through thousands of cold keys, an
+    LRU cache will flush out hot entries. Switch to
+    [LFUCache](/examples/lfu-cache/) when access frequency matters more than
+    strict recency.
+</Aside>

@@ -1,0 +1,37 @@
+---
+title: "FenwickTree: Live Hourly Revenue Rollup"
+description: Maintain 24-hour bucket totals with O(log n) point updates and arbitrary range sums using FenwickTree.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/fenwick-tree.ts?raw";
+
+## The Problem
+
+A commerce dashboard displays live hourly revenue across a 24-hour day and lets operators select arbitrary time windows (such as morning rush `08:00..11:59` or afternoon `12:00..17:59`). Recomputing a prefix-sum array after every order takes O(n) per write, while summing buckets on every dashboard query takes O(n) per read. `FenwickTree` (Binary Indexed Tree) performs both point increments (`add`) and arbitrary window sums (`rangeSum`) in O(log n) time with O(n) space.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/fenwick-tree.ts" />
+
+## Expected Output
+
+```text title="Output"
+Bucket 11:00 value: 2500
+Morning total (09:00-11:59): $6000
+Afternoon total (12:00-16:59): $11850
+Full day total: $17850
+All hourly buckets: [1200, 2300, 2500, 3100, 3050, 1900, 2200, 1600]
+```
+
+## Walkthrough & Tradeoffs
+
+- **O(log n) live increments (`add`) and replacements (`set`):** `add(index, delta)` updates only O(log n) Fenwick nodes, while `set(index, value)` writes the exact value to the backing array to avoid floating-point rounding drift.
+- **O(log n) window totals (`rangeSum`, `prefixSum`):** Any contiguous interval `[left, right]` resolves in two prefix lookups without scanning buckets.
+- **Sums only:** `FenwickTree` relies on subtraction (`prefixSum(right) - prefixSum(left - 1)`), so it applies to invertible sums. For range `min`, `max`, or custom monoid aggregates, use [SegmentTree](/examples/segment-tree/).
+
+<Aside type="note" title="Fixed-Length Semantics">
+    `FenwickTree` has a fixed length determined at construction. Calling
+    `clear()` resets every slot to `0` while keeping `size` unchanged, and
+    iteration reads live values without throwing on point updates.
+</Aside>

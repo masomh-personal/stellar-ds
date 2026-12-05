@@ -1,0 +1,36 @@
+---
+title: "Stack: Document Editor Undo/Redo Engine"
+description: Build a command-pattern undo/redo history for a text editor with Stack<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/stack.ts?raw";
+
+## The Problem
+
+A text editor needs undo and redo history where every edit can be reversed and replayed in Last-In, First-Out (LIFO) order, and any new edit discards the pending redo branch. Using a raw `Array` exposes arbitrary index mutations, `shift()`, and `splice()` that can silently corrupt history invariants. `Stack<T>` narrows the surface to O(1) `push`, `pop`, and `peek` with fail-fast iteration.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/stack.ts" />
+
+## Expected Output
+
+```text title="Output"
+After 3 edits: "# Release Notes\nAdded 18 data structures.\nTODO: remove me"
+Undo: insert draft -> "# Release Notes\nAdded 18 data structures.\n"
+Redo: insert draft -> "# Release Notes\nAdded 18 data structures.\nTODO: remove me"
+Final content: "# Release Notes\nAdded 18 data structures.\nZero runtime dependencies."
+History (top to bottom): insert summary, insert intro, insert title
+Redo depth after new edit: 0
+```
+
+## Walkthrough & Tradeoffs
+
+- **Command execution (`push` + `clear`):** Each edit pushes its reversible command onto `#undoStack` in amortized O(1) time and clears `#redoStack` in O(1) time so old redo branches cannot replay against diverged state.
+- **Undo and redo (`pop` + `push`):** Reversing or replaying moves one command between the two stacks in O(1) time and returns `undefined` cleanly when a stack is empty.
+- **LIFO inspection (`toArray`):** `Stack.toArray()` returns items from top to bottom (newest edit first), which matches how history panels display recent actions.
+
+<Aside type="note" title="Bounded History Alternative">
+`Stack<T>` grows without an upper bound. If you need to cap undo history at a fixed number of steps (for example, the last 100 edits) and drop the oldest entries automatically, pair this pattern with [RingBuffer](/examples/ring-buffer/).
+</Aside>

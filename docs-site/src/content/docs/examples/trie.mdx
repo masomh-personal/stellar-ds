@@ -1,0 +1,37 @@
+---
+title: "TrieMap: HTTP API Router & Namespace Index"
+description: Resolve longest-matching route prefixes and enumerate API namespaces in O(m) time with TrieMap<V>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/trie.ts?raw";
+
+## The Problem
+
+An HTTP API gateway routes incoming paths to the most specific registered handler prefix and lets an admin CLI list all endpoints under a given namespace like `/api/v2/`. A plain `Map` only supports exact string equality, forcing linear scans over every registered route to find prefix matches. `TrieMap<V>` indexes strings by character prefix so `longestPrefixOf` runs in O(m) time (where `m` is the request path length) and `prefixEntries` runs in O(m + k) time.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/trie.ts" />
+
+## Expected Output
+
+```text title="Output"
+Route matches:
+  /api/v2/users/public/42 -> public-profile-svc (matched "/api/v2/users/public")
+  /api/v2/users/42/settings -> identity-svc (matched "/api/v2/users")
+  /api/v1/billing/invoices -> legacy-monolith (matched "/api/v1")
+  /unknown/path -> 404 Not Found
+All /api/v2/ routes: /api/v2/users, /api/v2/users/public, /api/v2/orders
+Has /api/v3/ namespace: false
+```
+
+## Walkthrough & Tradeoffs
+
+- **Longest-prefix resolution (`longestPrefixOf`):** `/api/v2/users/public/42` walks the trie once in O(m) time and returns `/api/v2/users/public` rather than stopping early at `/api/v2/users`.
+- **Namespace listing (`prefixKeys`, `hasPrefix`):** Listing every route under `/api/v2/` touches only the `/api/v2/` subtree instead of scanning all routes in the gateway.
+- **Automatic branch pruning (`delete`):** Deleting a route removes now-empty intermediate trie nodes automatically so memory does not leak over dynamic route reloads.
+
+<Aside type="note" title="String Keys Only">
+`TrieMap<V>` validates that every key and prefix is a `string` and throws a `TypeError` otherwise. For ordered numeric or composite keys, use [TreeMap](/examples/tree-map/).
+</Aside>

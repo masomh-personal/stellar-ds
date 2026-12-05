@@ -1,0 +1,37 @@
+---
+title: "BitSet: Feature-Flag & Role Permission Evaluator"
+description: Compute effective role permissions and experiment overlap in 1 bit per flag using BitSet.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/bit-set.ts?raw";
+
+## The Problem
+
+A multi-tenant authorization service evaluates dense integer feature flags and RBAC permission IDs on every API request. Representing hundreds or thousands of integer flags with `Set<number>` or `boolean[]` wastes memory and forces element-by-element loops for set intersections and differences. `BitSet` packs 32 flags into each `Uint32Array` word, giving O(1) bit checks and word-level O(W) `union`, `intersection`, and `difference` operations.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/bit-set.ts" />
+
+## Expected Output
+
+```text title="Output"
+Effective permission IDs: [0, 3, 32, 33]
+Total granted: 4
+Can edit docs: false
+Can run beta export: true
+Allocated bit capacity: 64
+```
+
+## Walkthrough & Tradeoffs
+
+- **Word-level set algebra:** `union`, `intersection`, and `difference` combine 32 flags per CPU instruction across the backing `Uint32Array`, returning fresh `BitSet` instances without mutating the role templates.
+- **Exact subset check (`intersection` + `equals`):** Checking whether `effective` contains every permission in `requiredForExport` takes O(W) time with zero per-element allocations.
+- **Dense vs. sparse IDs:** `BitSet` allocates `ceil((maxIndex + 1) / 32)` words, so it shines for dense integer ranges (0..100,000). For sparse arbitrary IDs like 64-bit snowflakes or UUIDs, use native `Set` or [BloomFilter](/examples/bloom-filter/).
+
+<Aside type="tip" title="Safe Out-of-Bounds Reads">
+    `has(index)` returns `false` for out-of-bounds or non-integer indices
+    without throwing, while `set`, `unset`, and `toggle` validate that `index`
+    is a non-negative integer less than `2^30`.
+</Aside>

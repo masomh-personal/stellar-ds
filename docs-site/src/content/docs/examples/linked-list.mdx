@@ -1,0 +1,36 @@
+---
+title: "DoublyLinkedList: Music Player Up-Next Queue"
+description: Reorder, insert after, and remove tracks in O(1) time using owner-tracked ListNode<T> handles.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/linked-list.ts?raw";
+
+## The Problem
+
+A music player's "Up Next" queue lets listeners promote any queued track to "Play Next", insert a track directly after another, or remove a track from the middle of a long playlist. In an `Array`, every middle insertion, move, or deletion shifts trailing elements in O(n) time. `DoublyLinkedList<T>` pairs with a `Map<string, ListNode<Track>>` index to perform every reorder and removal in O(1) time.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/linked-list.ts" />
+
+## Expected Output
+
+```text title="Output"
+Removed: Solar Flare
+Queue order: Glass Harbor -> Midnight Drive -> Static Echo
+Now playing: Glass Harbor
+Remaining: Midnight Drive -> Static Echo
+```
+
+## Walkthrough & Tradeoffs
+
+- **O(1) handle-based splicing:** Keeping a `Map<string, ListNode<Track>>` alongside the list turns every lookup-plus-mutation (`playNext`, `insertAfter`, `remove`) into O(1) pointer rewiring.
+- **Zero-allocation moves:** `moveToFront(node)` relinks the existing node handle without creating garbage or invalidating references stored in `#index`.
+- **Memory tradeoff:** Each element carries a `ListNode` wrapper (`prev`, `next`, owner metadata). If you only push and pop at the ends without middle splicing, [Deque](/examples/deque/) has better cache locality and lower memory overhead.
+
+<Aside type="caution" title="Owner-Tracked Node Validation">
+    Passing a detached `ListNode` (one already removed or cleared) or a node
+    from a different `DoublyLinkedList` instance throws a `RangeError`. Always
+    remove the handle from your secondary index when detaching a node.
+</Aside>

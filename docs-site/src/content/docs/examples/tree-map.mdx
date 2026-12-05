@@ -1,0 +1,36 @@
+---
+title: "TreeMap: Exchange Limit Order Book & Price Window"
+description: Maintain sorted bid price levels with O(log n) best-price, floor, ceil, and range queries using TreeMap<K, V>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/tree-map.ts?raw";
+
+## The Problem
+
+A trading engine aggregates resting limit bids by price level (in cents) and answers queries for the best bid (`max`), the nearest price tier above or below a target (`ceil` and `floor`), and total liquidity inside a price band (`range`). Native `Map` keeps insertion order rather than key order, so answering range or nearest-neighbor queries requires sorting all keys in O(n log n) time. `TreeMap<K, V>` uses a Red-Black tree to keep keys sorted with O(log n) updates and lookups and O(log n + k) range scans.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/tree-map.ts" />
+
+## Expected Output
+
+```text title="Output"
+Best bid: $100.25 (320 sh)
+Floor(10010): 10005
+Ceil(10010): 10015
+Liquidity in [10000..10020]: 950 shares across [10000, 10005, 10015]
+```
+
+## Walkthrough & Tradeoffs
+
+- **Best price in O(log n) (`max`, `min`):** The highest bid sits at the rightmost node of the Red-Black tree, so `max()` finds it in O(log n) without scanning the book.
+- **Nearest-neighbor lookups (`floor`, `ceil`):** Finding the closest resting tier at or below `10010` (`10005`) or at or above `10010` (`10015`) runs in O(log n).
+- **Inclusive depth slice (`range`):** `bids.range(10000, 10020)` yields only the matching window in O(log n + k) time, skipping every level outside the band.
+
+<Aside type="note" title="In-Place Value Updates During Iteration">
+    Updating the value of an existing key with `set(existingKey, newLevel)` does
+    not structurally mutate the tree or invalidate active iterators. Inserting a
+    new key or deleting a key during iteration throws a fail-fast `Error`.
+</Aside>

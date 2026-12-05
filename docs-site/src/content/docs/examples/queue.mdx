@@ -1,0 +1,36 @@
+---
+title: "Queue: Webhook Delivery Worker Queue"
+description: Process outbound webhooks in strict FIFO order with retries using Queue<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/queue.ts?raw";
+
+## The Problem
+
+An outbound webhook dispatcher buffers incoming events and drains them in First-In, First-Out (FIFO) order across worker batches. Using `Array.shift()` to dequeue from the front copies every remaining element on each call, turning a burst of N deliveries into O(n^2) work. `Queue<T>` delegates to a power-of-2 circular ring buffer for amortized O(1) `enqueue` and `dequeue`.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/queue.ts" />
+
+## Expected Output
+
+```text title="Output"
+Batch 1: delivered wh_101 (invoice.paid) on attempt 1 | requeued wh_102 for attempt 2
+Next up: wh_103
+Batch 2: delivered wh_103 (order.created) on attempt 1 | delivered wh_102 (customer.updated) on attempt 2
+Remaining: 0
+```
+
+## Walkthrough & Tradeoffs
+
+- **Fair retry scheduling (`dequeue` + `enqueue`):** When `wh_102` hits a transient failure, re-enqueueing places it behind `wh_103` instead of starving other tenants at the head of the queue.
+- **Amortized O(1) throughput:** Backing storage grows by powers of 2 and shrinks with hysteresis (`size <= capacity / 4`), avoiding both `Array.shift()` copies and resize thrashing under spiky traffic.
+- **Minimal surface:** `Queue<T>` intentionally hides double-ended methods (`pushFront`, `popBack`) so callers cannot accidentally break FIFO ordering.
+
+<Aside type="tip" title="Need Priority Ordering?">
+    If urgent jobs must jump ahead of lower-priority traffic, use
+    [BinaryHeap](/examples/heap/) or
+    [IndexedBinaryHeap](/examples/indexed-heap/) instead of a strict FIFO queue.
+</Aside>

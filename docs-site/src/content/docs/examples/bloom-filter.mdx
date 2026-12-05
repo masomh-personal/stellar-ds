@@ -1,0 +1,37 @@
+---
+title: "BloomFilter: Web Crawler URL Deduplication Guard"
+description: Pre-filter previously crawled URLs in fixed memory with zero false negatives using BloomFilter.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/bloom-filter.ts?raw";
+
+## The Problem
+
+A web crawler discovers millions of hyperlinks and must avoid re-fetching URLs it already visited. Holding every full URL string in an in-memory `Set<string>` consumes hundreds of megabytes, while querying a disk-backed database for every candidate link creates an I/O bottleneck. `BloomFilter` acts as a compact, fixed-memory pre-filter: a `false` result guarantees the URL is brand new (zero false negatives), so the crawler only hits the database on positive matches.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/bloom-filter.ts" />
+
+## Expected Output
+
+```text title="Output"
+Bit budget: 95851 bits, 7 hashes
+Crawled URLs: 4 of 6
+Disk lookups needed: 2
+Estimated FP rate: 1.82e-25
+```
+
+## Walkthrough & Tradeoffs
+
+- **Optimal sizing (`BloomFilter.optimal`):** For 10,000 URLs at 1% false positives, the filter needs 95,851 bits (~12 KB) and 7 hash probes, far smaller than storing 10,000 URL strings in RAM.
+- **Zero false negatives:** All 4 new URLs bypass `exactStore` completely (`diskLookups` only increments for the 2 duplicates).
+- **No deletion:** Standard Bloom filters cannot remove individual items because clearing a bit could corrupt overlapping hashes. Call `clear()` when rotating crawl epochs.
+
+<Aside type="caution" title="Intentionally Non-Iterable">
+    Because a `BloomFilter` hashes inputs irreversibly and never stores the
+    original strings, it intentionally omits `[Symbol.iterator]()` and
+    `toArray()`. Pair it with an authoritative backing store when exact
+    membership or enumeration is required.
+</Aside>

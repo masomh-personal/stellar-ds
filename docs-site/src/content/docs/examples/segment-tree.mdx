@@ -1,0 +1,35 @@
+---
+title: "SegmentTree: Telemetry Peak-Latency Window Aggregator"
+description: Answer O(log n) range min/max/custom aggregate queries across live telemetry buckets with SegmentTree<T>.
+---
+
+import { Aside, Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/segment-tree.ts?raw";
+
+## The Problem
+
+An observability backend stores per-minute p99 latency and error counts across a fixed time horizon and serves interactive dashboard zooms over arbitrary `[startMin, endMin]` ranges. Because `max` and `min` are not invertible like sums, a Fenwick tree cannot answer arbitrary range-maximum queries. `SegmentTree<T>` supports O(log n) point updates (`set`) and O(log n) range queries (`query`) for any associative monoid `(combine, identity)`.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/segment-tree.ts" />
+
+## Expected Output
+
+```text title="Output"
+Initial window [0..5]: peak=195ms, errors=7
+Sub-window [3..5]: peak=112ms, errors=2
+Updated sub-window [3..5]: peak=240ms, errors=5
+Updated full window [0..5]: peak=240ms, errors=10
+Minute 4 leaf: peak=240ms, errors=5
+```
+
+## Walkthrough & Tradeoffs
+
+- **Composite monoids (`SegmentCombine<MinuteMetrics>`):** One tree answers both peak latency (`Math.max`) and total error count (`+`) in a single O(log n) query. For plain numeric aggregates, static factories `SegmentTree.sum`, `SegmentTree.min`, and `SegmentTree.max` are built in.
+- **Iterative bottom-up storage:** `SegmentTree<T>` stores internal nodes in a flat `2 * n` array with no recursion, keeping memory compact and avoiding call-stack overhead.
+- **When to prefer `FenwickTree`:** If you only need numeric range sums, [FenwickTree](/examples/fenwick-tree/) uses half the memory (`n + 1` numbers) and has a smaller constant factor.
+
+<Aside type="note" title="Fixed-Length Semantics">
+`SegmentTree<T>` has a fixed leaf count determined at construction. Calling `clear()` resets every leaf and internal node to `identity` without changing `size`, and `query(left, right)` returns `identity` when `left > right`.
+</Aside>
