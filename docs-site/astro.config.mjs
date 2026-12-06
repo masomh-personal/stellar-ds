@@ -2,8 +2,59 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
 
+/**
+ * Starlight plugin that keeps the generated TypeDoc API subgroups
+ * (Classes, Interfaces, Type Aliases, Functions) expanded by default so
+ * navigating between API categories never collapses sibling branches or
+ * jumps the left sidebar scroll position.
+ */
+function expandSidebarGroups(items) {
+    if (!Array.isArray(items)) return items;
+    return items.map((item) => {
+        if (!item || typeof item !== "object" || !("items" in item)) {
+            return item;
+        }
+        return {
+            ...item,
+            collapsed: false,
+            items: expandSidebarGroups(item.items).map((child) =>
+                child &&
+                typeof child === "object" &&
+                "autogenerate" in child &&
+                child.autogenerate
+                    ? {
+                          ...child,
+                          autogenerate: {
+                              ...child.autogenerate,
+                              collapsed: false,
+                          },
+                      }
+                    : child
+            ),
+        };
+    });
+}
+
+function expandApiSidebarPlugin() {
+    return {
+        name: "stellar-expand-api-sidebar",
+        hooks: {
+            "config:setup"({ config, updateConfig }) {
+                if (!config.sidebar) return;
+                updateConfig({
+                    sidebar: expandSidebarGroups(config.sidebar),
+                });
+            },
+        },
+    };
+}
+
 export default defineConfig({
     site: "https://stellar-ds.hamadeh.dev",
+    prefetch: {
+        prefetchAll: true,
+        defaultStrategy: "hover",
+    },
     integrations: [
         starlight({
             title: "stellar-ds",
@@ -24,6 +75,7 @@ export default defineConfig({
             customCss: ["./src/styles/custom.css"],
             components: {
                 Footer: "./src/components/Footer.astro",
+                Head: "./src/components/Head.astro",
                 Hero: "./src/components/Hero.astro",
                 MarkdownContent: "./src/components/MarkdownContent.astro",
                 PageTitle: "./src/components/PageTitle.astro",
@@ -56,6 +108,7 @@ export default defineConfig({
                         typeDeclarationFormat: "table",
                     },
                 }),
+                expandApiSidebarPlugin(),
             ],
             sidebar: [
                 {

@@ -1,0 +1,32 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro";
+import balooVariableLatin from "@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2?url";
+import spaceGroteskLatin from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+import haskligBold from "../styles/fonts/Hasklig-Bold.woff2?url";
+import haskligRegular from "../styles/fonts/Hasklig-Regular.woff2?url";
+
+// Preload the 4 above-the-fold font files (2 variable + 2 static mono weights)
+// so `font-display: optional` resolves before first paint with zero FOUT or FOIT.
+const preloadedFonts = [
+    balooVariableLatin,
+    spaceGroteskLatin,
+    haskligRegular,
+    haskligBold,
+];
+---
+
+<Default><slot /></Default>
+{/* Hold Chrome Paint Holding until header, left sidebar, right TOC, and main content
+    are parsed so MPA navigation paints in one atomic frame with no partial blackout. */}
+<link rel="expect" href="#stellar-footer" blocking="render" />
+{
+    preloadedFonts.map((href) => (
+        <link
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            href={href}
+            crossorigin
+        />
+    ))
+}
