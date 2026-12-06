@@ -8,3 +8,7 @@ docs-site/src/content/docs/api/
 .DS_Store
 *.log
 .vscode/
+
+# AI agent local config
+.cursor
+.claude
