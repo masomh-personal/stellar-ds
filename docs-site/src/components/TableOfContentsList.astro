@@ -11,12 +11,13 @@ const { toc, depth = 0 } = Astro.props;
 
 <ul class="stellar-toc-list" data-depth={depth}>
     {
-        toc.map((heading) => (
+        toc.map((heading, index) => (
             <li>
                 <a
                     href={`#${heading.slug}`}
                     class="stellar-toc-link"
                     style={`--toc-depth: ${depth};`}
+                    aria-current={depth === 0 && index === 0 ? "true" : undefined}
                 >
                     <span>{heading.text}</span>
                 </a>
