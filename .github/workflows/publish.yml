@@ -30,8 +30,21 @@ jobs:
             - name: Verify
               run: bun run check
 
+            - name: Verify tag matches package.json version
+              run: |
+                  PKG_VERSION=$(node -p "require('./package.json').version")
+                  if [ "${GITHUB_REF_NAME}" != "v${PKG_VERSION}" ]; then
+                      echo "Tag ${GITHUB_REF_NAME} does not match package.json version v${PKG_VERSION}"
+                      exit 1
+                  fi
+
             - name: Validate package exports (publint)
               run: npx --yes publint
 
             - name: Publish with provenance
-              run: npm publish --provenance --access public
+              run: |
+                  if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+                      npm publish --tag next --provenance --access public
+                  else
+                      npm publish --provenance --access public
+                  fi
