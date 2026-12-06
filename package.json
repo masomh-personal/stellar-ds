@@ -1,6 +1,6 @@
 {
     "name": "stellar-ds",
-    "version": "0.1.0",
+    "version": "0.1.0-alpha.1",
     "description": "Zero-dependency, pure-ESM, TypeScript-native data structures",
     "keywords": [
         "binary-heap",
