@@ -7,6 +7,9 @@ docs-site/.astro/
 docs-site/src/content/docs/api/
 .DS_Store
 *.log
+*.tgz
+.env.local
+.vercel/
 .vscode/
 
 # AI agent local config
