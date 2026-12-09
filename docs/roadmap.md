@@ -1,10 +1,10 @@
-# `stellar-ds` Roadmap (`0.2.0+`)
+# `stellar-ds` Roadmap (`1.1.0+`)
 
 Prioritized backlog of candidate data structures and graph algorithms for future releases. Every addition follows the core library contract (zero runtime dependencies, pure ESM subpath export, TypeScript 7 strict + `isolatedDeclarations`, full fail-fast semantics where applicable, deterministic differential tests, and per-subpath gzip size budgets).
 
 ## Tier 1: Everyday & Algorithmic Gaps
 
-High-value structures that complement the `0.1.0` catalog without overlapping native `Array`, `Map`, or `Set`:
+High-value structures that complement the `1.0.0` catalog without overlapping native `Array`, `Map`, or `Set`:
 
 - [ ] **`BiMap<K, V>` (`stellar-ds/bi-map`)**: Bidirectional one-to-one map with O(1) forward (`get`) and reverse (`getKey`) lookups, enforcing unique keys and unique values on insert.
 - [ ] **`MultiMap<K, V>` (`stellar-ds/multi-map`)**: One-to-many map associating each key with a collection of values, with automatic empty-bucket cleanup and flat entry iteration.

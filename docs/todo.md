@@ -11,13 +11,11 @@ Lightweight solo-dev task tracker for `stellar-ds`.
 
 ## Active
 
-<!-- Add active items sorted by priority (P0 -> P3):
-- [ ] [P1] Short title — optional context (added YYYY-MM-DD)
--->
+- [ ] [P1] Publish `stellar-ds@1.0.0` to npmjs.org and configure GitHub Actions Trusted Publishing (`masomh-personal/stellar-ds`, `publish.yml`) (added 2026-12-07)
 
 ## Waiting / Blocked
 
-- [ ] [P1] Publish `stellar-ds@0.1.0` to npmjs.org and configure GitHub Actions Trusted Publishing (`masomh-personal/stellar-ds`, `publish.yml`) — waiting for npm account temp suspension to lift on 2026-12-09 (added 2026-12-07)
+<!-- Add blocked items here. -->
 
 ## Completed
 
