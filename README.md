@@ -1,12 +1,22 @@
-# stellar-ds
+<p align="center">
+  <a href="https://stellar-ds.hamadeh.dev">
+    <img src="https://stellar-ds.hamadeh.dev/favicon.svg" alt="stellar-ds logo" width="64" height="64" />
+  </a>
+</p>
 
-**Zero-dependency, pure-ESM, TypeScript-native data structures & algorithms with strict O(1) and O(log n) guarantees.**
+<h1 align="center">stellar-ds</h1>
 
-[![npm version](https://img.shields.io/npm/v/stellar-ds?color=8ecae6&label=npm)](https://www.npmjs.com/package/stellar-ds)
-[![zero dependencies](https://img.shields.io/badge/dependencies-0-95d5b2)](https://www.npmjs.com/package/stellar-ds?activeTab=dependencies)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5%2B%20%2F%207-c4b5fd)](https://stellar-ds.hamadeh.dev/guides/design-contract/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-94a3b8)](https://github.com/masomh-personal/stellar-ds/blob/main/LICENSE)
-[![Docs](https://img.shields.io/badge/docs-stellar--ds.hamadeh.dev-8ecae6)](https://stellar-ds.hamadeh.dev)
+<p align="center">
+  <strong>Zero-dependency, pure-ESM, TypeScript-native data structures &amp; algorithms with strict O(1) and O(log n) guarantees.</strong>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/stellar-ds"><img src="https://img.shields.io/npm/v/stellar-ds?color=8ecae6&label=npm" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/stellar-ds?activeTab=dependencies"><img src="https://img.shields.io/badge/dependencies-0-95d5b2" alt="zero dependencies" /></a>
+  <a href="https://stellar-ds.hamadeh.dev/guides/design-contract/"><img src="https://img.shields.io/badge/TypeScript-5%2B%20%2F%207-c4b5fd" alt="TypeScript" /></a>
+  <a href="https://github.com/masomh-personal/stellar-ds/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-94a3b8" alt="License: MIT" /></a>
+  <a href="https://stellar-ds.hamadeh.dev"><img src="https://img.shields.io/badge/docs-stellar--ds.hamadeh.dev-8ecae6" alt="Docs" /></a>
+</p>
 
 ---
 
