@@ -1,11 +1,11 @@
-# `stellar-ds` Technical Specification (`0.1.0`)
+# `stellar-ds` Technical Specification (`1.0.0`)
 
 ## 1. Overview & Positioning
 
 `stellar-ds` is a zero-dependency, pure-ESM, TypeScript-native data structures library targeting Node.js LTS, Bun, Deno, and modern browsers.
 
 - **Package:** `stellar-ds`
-- **Initial release:** `0.1.0` (`1.0.0` only once the API settles through real-world use)
+- **Initial release:** `1.0.0`
 - **Runtime dependencies:** `0` (`"dependencies": {}`)
 - **Node.js support:** `"engines": { "node": ">=22" }` (CI tests Node 22, 24, and 26; tooling targets Node 26 Active LTS via `.node-version`)
 - **Module format:** Pure ESM (`"type": "module"`, `"sideEffects": false`) with one subpath export per data structure plus a root barrel
@@ -97,7 +97,7 @@ Every structurally mutable structure tracks an internal monotonic `#version` int
 
 ---
 
-## 3. Public API Signatures (`0.1.0`)
+## 3. Public API Signatures (`1.0.0`)
 
 ### 3.1 `stellar-ds/compare`
 
@@ -557,10 +557,10 @@ Re-exports all public classes, functions, and types from every subpath (`./compa
 - **CI gates:** Oxlint, Oxfmt `--check`, `tsc` typecheck (`isolatedDeclarations` + `verbatimModuleSyntax`) & build, `bun test` (with coverage thresholds), zero-dep Node LTS smoke test (`scripts/smoke-node.mjs` across Node 22, 24, and 26), `npx --yes publint`, and per-subpath bundle-size budget check (`scripts/check-size.mjs`).
 - **Benchmarks:** Committed in `benchmarks/` (`Deque` vs `Queue` vs `DoublyLinkedList` vs `Array.shift()`, `#private` vs TS `private`, and structure suites), runnable on both Bun and Node.
 - **Docs site (`docs-site/`):** Isolated Astro Starlight + `starlight-typedoc` project with its own `package.json`, deployed to Vercel at `stellar-ds.hamadeh.dev`.
-- **Publishing:** GitHub Actions OIDC trusted publishing with `--provenance` on version tags (repo flips from private to public right before `0.1.0` publish).
+- **Publishing:** GitHub Actions OIDC trusted publishing with `--provenance` on published GitHub Releases.
 
 ---
 
-## 5. Roadmap (`0.2.0+`)
+## 5. Roadmap (`1.1.0+`)
 
 See [`docs/roadmap.md`](./roadmap.md) for the prioritized backlog of candidate structures (`BiMap`, `MultiMap`, `IntervalTree`, additional graph algorithms, and demand-driven candidates) along with explicit non-goals.
