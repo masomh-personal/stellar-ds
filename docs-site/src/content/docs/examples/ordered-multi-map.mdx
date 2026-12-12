@@ -1,0 +1,21 @@
+---
+title: "OrderedMultiMap: Jobs by deadline"
+description: Group jobs under sorted deadlines. Inclusive ranges preserve submission order among jobs with the same deadline.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/ordered-multi-map.ts?raw";
+
+Group jobs under sorted deadlines. Inclusive ranges preserve submission order among jobs with the same deadline.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/ordered-multi-map.ts" />
+
+## Expected Output
+
+```text title="Output"
+test, lint
+```
+
+See the [OrderedMultiMap API](/api/classes/orderedmultimap/) for argument constraints and operation costs.

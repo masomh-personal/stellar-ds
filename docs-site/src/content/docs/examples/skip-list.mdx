@@ -1,0 +1,21 @@
+---
+title: "SkipList: Active sequence numbers"
+description: Keep unique sequence numbers in order. Randomized levels give expected logarithmic searches and updates with a linear worst case.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/skip-list.ts?raw";
+
+Keep unique sequence numbers in order. Randomized levels give expected logarithmic searches and updates with a linear worst case.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/skip-list.ts" />
+
+## Expected Output
+
+```text title="Output"
+2, 5
+```
+
+See the [SkipList API](/api/classes/skiplist/) for argument constraints and operation costs.

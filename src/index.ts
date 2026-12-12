@@ -11,7 +11,12 @@ export { DisjointSet } from "./disjoint-set.js";
 export { FenwickTree } from "./fenwick-tree.js";
 export {
     Graph,
+    aStar,
+    minimumSpanningTree,
     bfs,
+    connectedComponents,
+    stronglyConnectedComponents,
+    hasCycle,
     dfs,
     dijkstra,
     topologicalSort,
@@ -31,3 +36,12 @@ export { Stack } from "./stack.js";
 export { TreeMap } from "./tree-map.js";
 export { TreeSet } from "./tree-set.js";
 export { TrieMap } from "./trie.js";
+export { BiMap } from "./bi-map.js";
+export { MultiMap } from "./multi-map.js";
+export { MultiSet } from "./multi-set.js";
+export { OrderedMultiMap } from "./ordered-multi-map.js";
+export { IntervalTree } from "./interval-tree.js";
+export { SortedArray } from "./sorted-array.js";
+export { SkipList } from "./skip-list.js";
+export { RadixTree } from "./radix-tree.js";
+export { CountMinSketch } from "./count-min-sketch.js";

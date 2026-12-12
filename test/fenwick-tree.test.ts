@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { FenwickTree } from "../src/fenwick-tree.js";
 
 describe("FenwickTree", () => {
@@ -32,6 +33,15 @@ describe("FenwickTree", () => {
     });
 
     describe("Edge Cases", () => {
+        test("query overflow leaves the individual finite ranges readable", () => {
+            const tree = FenwickTree.from([
+                Number.MAX_VALUE,
+                0,
+                Number.MAX_VALUE,
+            ]);
+            expect(() => tree.prefixSum(2)).toThrow(RangeError);
+            expect(tree.rangeSum(2, 2)).toBe(Number.MAX_VALUE);
+        });
         test("validates length, finite values, and index bounds with TypeError/RangeError split", () => {
             expect(() => new FenwickTree(-1)).toThrow(RangeError);
             expect(() => new FenwickTree(1.5)).toThrow(RangeError);
@@ -79,6 +89,22 @@ describe("FenwickTree", () => {
             const expected = 1;
             const result = ft.at(0);
             expect(result).toBe(expected);
+            expect(ft.prefixSum(0)).toBe(expected);
+            expect(ft.rangeSum(0, 1)).toBe(expected);
+        });
+        test("compensates adjacent magnitudes and rejects overflow atomically", () => {
+            const ft = FenwickTree.from([1e17, 1, 3]);
+            expect(ft.rangeSum(1, 2)).toBe(4);
+            ft.set(0, 2);
+            expect(ft.prefixSum(2)).toBe(6);
+            ft.clear().set(0, Number.MAX_VALUE);
+            expect(() => ft.add(1, Number.MAX_VALUE)).toThrow(RangeError);
+            expect(ft.at(1)).toBe(0);
+            ft.set(0, -Number.MAX_VALUE);
+            expect(ft.prefixSum(1)).toBe(-Number.MAX_VALUE);
+            expect(() =>
+                FenwickTree.from([Number.MAX_VALUE, Number.MAX_VALUE])
+            ).toThrow(RangeError);
         });
 
         test("clear zeroes values while preserving length, and live updates during iteration are observed", () => {
@@ -121,26 +147,22 @@ describe("FenwickTree", () => {
             const ref = new Array<number>(n).fill(0);
             const ft = new FenwickTree(n);
 
-            let seed = 55555;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(55555);
 
             for (let step = 0; step < 5000; step++) {
-                const op = nextRand() % 3;
-                const idx = nextRand() % n;
+                const op = randInt(rng, 3);
+                const idx = randInt(rng, n);
                 if (op === 0) {
-                    const delta = (nextRand() % 200) - 100;
+                    const delta = randInt(rng, 200) - 100;
                     ft.add(idx, delta);
                     ref[idx] = (ref[idx] as number) + delta;
                 } else if (op === 1) {
-                    const val = (nextRand() % 200) - 100;
+                    const val = randInt(rng, 200) - 100;
                     ft.set(idx, val);
                     ref[idx] = val;
                 } else {
-                    const a = nextRand() % n;
-                    const b = nextRand() % n;
+                    const a = randInt(rng, n);
+                    const b = randInt(rng, n);
                     const left = Math.min(a, b);
                     const right = Math.max(a, b);
                     let expected = 0;

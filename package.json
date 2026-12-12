@@ -1,15 +1,17 @@
 {
     "name": "stellar-ds",
-    "version": "1.0.1",
+    "version": "2.0.0",
     "description": "Zero-dependency, pure-ESM, TypeScript-native data structures and algorithms",
     "keywords": [
         "algorithms",
+        "bi-map",
         "binary-heap",
         "binary-indexed-tree",
         "bit-set",
         "bloom-filter",
         "cache",
         "circular-buffer",
+        "count-min-sketch",
         "data-structures",
         "deque",
         "dijkstra",
@@ -20,15 +22,22 @@
         "graph",
         "heap",
         "indexed-heap",
+        "interval-tree",
         "lfu-cache",
         "linked-list",
         "lru-cache",
+        "multi-map",
+        "multi-set",
+        "ordered-multi-map",
         "prefix-tree",
         "priority-queue",
         "queue",
+        "radix-tree",
         "red-black-tree",
         "ring-buffer",
         "segment-tree",
+        "skip-list",
+        "sorted-array",
         "stack",
         "topological-sort",
         "tree-map",
@@ -134,6 +143,42 @@
         "./lfu-cache": {
             "types": "./dist/lfu-cache.d.ts",
             "import": "./dist/lfu-cache.js"
+        },
+        "./bi-map": {
+            "types": "./dist/bi-map.d.ts",
+            "import": "./dist/bi-map.js"
+        },
+        "./multi-map": {
+            "types": "./dist/multi-map.d.ts",
+            "import": "./dist/multi-map.js"
+        },
+        "./multi-set": {
+            "types": "./dist/multi-set.d.ts",
+            "import": "./dist/multi-set.js"
+        },
+        "./ordered-multi-map": {
+            "types": "./dist/ordered-multi-map.d.ts",
+            "import": "./dist/ordered-multi-map.js"
+        },
+        "./interval-tree": {
+            "types": "./dist/interval-tree.d.ts",
+            "import": "./dist/interval-tree.js"
+        },
+        "./sorted-array": {
+            "types": "./dist/sorted-array.d.ts",
+            "import": "./dist/sorted-array.js"
+        },
+        "./skip-list": {
+            "types": "./dist/skip-list.d.ts",
+            "import": "./dist/skip-list.js"
+        },
+        "./radix-tree": {
+            "types": "./dist/radix-tree.d.ts",
+            "import": "./dist/radix-tree.js"
+        },
+        "./count-min-sketch": {
+            "types": "./dist/count-min-sketch.d.ts",
+            "import": "./dist/count-min-sketch.js"
         }
     },
     "scripts": {
@@ -144,14 +189,16 @@
         "format": "oxfmt --write .",
         "format:check": "oxfmt --check .",
         "smoke:node": "node scripts/smoke-node.mjs",
-        "check:size": "node scripts/check-size.mjs",
+        "check:size": "node scripts/check-size.mjs && bun scripts/check-bundles.mjs",
+        "check:consumer": "node scripts/check-consumer.mjs",
+        "check:trees": "node scripts/check-tree-invariants.mjs",
         "bench": "bun run benchmarks/queue-vs-array.mjs && bun run benchmarks/private-fields.mjs && bun run benchmarks/structures.mjs",
         "docs": "bun run --cwd docs-site preview",
         "docs:dev": "bun run --cwd docs-site dev",
-        "docs:build": "bun run --cwd docs-site build",
+        "docs:build": "bun run --cwd docs-site build && bun scripts/check-links.mjs",
         "docs:preview": "bun run --cwd docs-site preview",
         "docs:verify-examples": "node scripts/verify-docs-examples.mjs",
-        "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size && bun run docs:verify-examples"
+        "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size && bun run check:trees && bun run check:consumer && bun run docs:verify-examples"
     },
     "dependencies": {},
     "devDependencies": {

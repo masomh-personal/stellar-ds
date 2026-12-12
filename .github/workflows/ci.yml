@@ -43,11 +43,27 @@ jobs:
             - name: Validate package exports (publint)
               run: npx --yes publint
 
-            - name: Subpath bundle-size check
-              run: node scripts/check-size.mjs
+            - name: Entry and bundled size budgets
+              run: bun run check:size
+
+            - name: Red-Black invariants
+              run: bun run check:trees
+
+            - name: Consumer declarations and snippets (TypeScript 7)
+              run: bun run check:consumer
 
             - name: Verify docs examples
               run: bun run docs:verify-examples
+
+            - name: Install isolated docs dependencies
+              working-directory: docs-site
+              run: bun install --frozen-lockfile
+
+            - name: Consumer declarations and snippets (TypeScript 5)
+              run: node scripts/check-consumer.mjs docs-site/node_modules/typescript/bin/tsc
+
+            - name: Build documentation and verify links, SEO metadata and sitemap
+              run: bun run docs:build
 
     smoke-node:
         runs-on: ubuntu-24.04

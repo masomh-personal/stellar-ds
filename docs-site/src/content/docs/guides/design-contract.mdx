@@ -12,6 +12,8 @@ Every structure in `stellar-ds` follows one unified contract so switching betwee
 
 Every iterable collection implements the same core interface:
 
+`BloomFilter` and `CountMinSketch` retain bits or counters instead of the original keys. Neither supports iteration or `toArray()`. Fixed-length tree iterators are live: an update or reset can change the values still to be read.
+
 <div class="stellar-complexity-frame not-content">
     <div class="stellar-complexity-scroll">
         <table class="stellar-complexity-table">
@@ -62,8 +64,8 @@ Every iterable collection implements the same core interface:
                         <span class="stellar-cx-methods">this</span>
                     </td>
                     <td>
-                        <span class="stellar-cx-badge stellar-cx-badge--fast">
-                            O(1)
+                        <span class="stellar-cx-badge stellar-cx-badge--linear">
+                            Varies by structure
                         </span>
                     </td>
                     <td class="stellar-cx-desc">
@@ -83,12 +85,12 @@ Every iterable collection implements the same core interface:
                     </td>
                     <td>
                         <span class="stellar-cx-badge stellar-cx-badge--linear">
-                            O(n)
+                            Traversal cost
                         </span>
                     </td>
                     <td class="stellar-cx-desc">
                         Native iteration for loops, spread syntax, and
-                        destructuring. Intentionally omitted on `BloomFilter`.
+                        destructuring. Omitted on both probabilistic structures.
                     </td>
                 </tr>
                 <tr class="stellar-complexity-row">
@@ -100,18 +102,20 @@ Every iterable collection implements the same core interface:
                     </td>
                     <td>
                         <span class="stellar-cx-badge stellar-cx-badge--linear">
-                            O(n)
+                            Traversal cost
                         </span>
                     </td>
                     <td class="stellar-cx-desc">
-                        Returns a fresh shallow copy in iteration order.
-                        Intentionally omitted on `BloomFilter`.
+                        Returns a fresh shallow copy in iteration order. Omitted
+                        on both probabilistic structures.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
 </div>
+
+For most structures a full scan takes O(n). Bit sets scan allocated words plus set bits. Trie scans include matching characters. See [space and traversal costs](/guides/choosing-a-structure/#space-and-traversal-costs).
 
 ## Comparators
 
@@ -121,6 +125,9 @@ Ordered structures (heaps and Red-Black trees) accept a pure, non-throwing [`Com
 export type Comparable = number | string | bigint;
 
 export function defaultCompare<T extends Comparable>(a: T, b: T): number {
+    if (typeof a !== typeof b) {
+        return typeof a === "number" || typeof b === "string" ? -1 : 1;
+    }
     if (a < b) return -1;
     if (a > b) return 1;
     if (Number.isNaN(a)) return Number.isNaN(b) ? 0 : 1;
@@ -129,6 +136,7 @@ export function defaultCompare<T extends Comparable>(a: T, b: T): number {
 ```
 
 <Aside type="tip" title="Why relational comparisons">
+    Mixed keys sort by type: numbers first, then bigints, then strings.
     Using `<` and `>` works safely on `number`, `string`, and `bigint` without
     subtraction overflow (`Infinity - Infinity === NaN`), while the fallback
     branch orders `NaN` consistently after all non-`NaN` numbers (`-0` and `+0`

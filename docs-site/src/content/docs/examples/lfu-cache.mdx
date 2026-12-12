@@ -1,6 +1,6 @@
 ---
 title: "LFUCache: CDN Hot-Asset Cache Under Scan Bursts"
-description: Keep high-traffic edge assets pinned in memory during crawler scans with O(1) LFUCache<K, V>.
+description: Keep high-traffic edge assets pinned in memory during crawler scans with expected O(1) LFUCache<K, V>.
 ---
 
 import { Aside, Code } from "@astrojs/starlight/components";
@@ -8,7 +8,7 @@ import source from "../../../../../examples/lfu-cache.ts?raw";
 
 ## The Problem
 
-A CDN edge node serves a small set of hot assets (bundle scripts, hero images, global styles) alongside long-tail archive pages. When a search crawler sweeps cold archive URLs, a standard LRU cache evicts the hot assets after a single pass. `LFUCache<K, V>` tracks access frequency in O(1) time and evicts the least-frequently-used entry first, breaking ties by least-recently-used.
+A CDN edge node serves a small set of hot assets (bundle scripts, hero images, global styles) alongside long-tail archive pages. When a search crawler sweeps cold archive URLs, a standard LRU cache evicts the hot assets after a single pass. `LFUCache<K, V>` tracks access frequency in expected O(1) time and evicts the least-frequently-used entry first, breaking ties by least-recently-used.
 
 ## Complete Example
 
@@ -30,7 +30,7 @@ Active cache keys: /assets/app.js, /assets/styles.css, /archive/2021
 ## Walkthrough & Tradeoffs
 
 - **Scan resistance (`frequency` buckets):** `/assets/app.js` (frequency 3) and `/assets/styles.css` (frequency 2) stay pinned while the one-off crawler requests (`/archive/2019`, `/archive/2020`) cycle through the frequency-1 bucket and evict each other.
-- **Worst-case O(1) operations:** `LFUCache<K, V>` composes a `DoublyLinkedList` of ascending frequency buckets, so `get`, `set`, `delete`, and `evict` all run in O(1) without heap or scan overhead.
+- **Expected O(1) operations:** `LFUCache<K, V>` composes a `DoublyLinkedList` of ascending frequency buckets, so `get`, `set`, `delete`, and `evict` all run in expected O(1) without heap or scan overhead.
 - **Memory vs. LRU:** Frequency buckets add a small constant overhead per entry compared to [LRUCache](/examples/lru-cache/). Use `LRUCache` when workloads are strictly recency-driven, and `LFUCache` when hot keys must survive one-off bursts.
 
 <Aside type="note" title="Updating Existing Keys">

@@ -1,5 +1,14 @@
 ---
 title: "404"
+# Starlight loads this entry directly for its dedicated 404.html route.
+# Exclude it from the normal production catch-all route.
+draft: true
+pagefind: false
+head:
+    - tag: meta
+      attrs:
+          name: robots
+          content: noindex
 template: splash
 editUrl: false
 hero:
@@ -45,7 +54,7 @@ import CatalogCard from "../../components/CatalogCard.astro";
     <CatalogCard
         title="API Reference"
         description="Auto-generated TypeScript signatures, parameter tables, and runnable examples for every export."
-        href="/api/classes/binaryheap/"
+        href="/api/readme/"
         subpath="api/*"
         badge="TypeDoc"
         accent="violet"

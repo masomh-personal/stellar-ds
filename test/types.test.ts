@@ -18,6 +18,8 @@ describe("Type-Level Soundness & Inference", () => {
             const numGraph = new Graph<string, number>(opt);
             numGraph.addEdge("a", "b"); // weight optional when E = number
             numGraph.addEdge("a", "c", 5);
+            // @ts-expect-error Only omission can request a default numeric weight.
+            void (() => numGraph.addEdge("a", "b", undefined));
             dijkstra(numGraph, "a"); // getWeight optional when E = number
 
             // Explicit undefined preserved when E includes undefined

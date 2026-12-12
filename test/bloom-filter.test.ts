@@ -44,6 +44,21 @@ describe("BloomFilter", () => {
     });
 
     describe("Edge Cases", () => {
+        test("tiny and composite filters visit distinct bits before repeating", () => {
+            for (let m = 1; m <= 64; m++)
+                expect(new BloomFilter(m, 64).add("24").setBitCount).toBe(m);
+            for (const f of [
+                new BloomFilter(6, 6),
+                BloomFilter.optimal(1, 1e-30),
+                BloomFilter.optimal(1, 0.99),
+            ]) {
+                f.add("24").add("😀");
+                expect(f.has("24")).toBe(true);
+                expect(f.has("😀")).toBe(true);
+                expect(f.hashCount).toBeLessThanOrEqual(64);
+                expect(f.setBitCount).toBeLessThanOrEqual(f.bitCount);
+            }
+        });
         test("empty filter returns false for has and validates arguments with clear messages", () => {
             const filter = new BloomFilter(64, 3);
             expect(filter.isEmpty).toBe(true);
@@ -131,6 +146,14 @@ describe("BloomFilter", () => {
     });
 
     describe("Stress Tests", () => {
+        test("automatic sizing limits collisions on a one-key sample", () => {
+            const filter = BloomFilter.optimal(1, 0.01).add("24");
+            let positives = 0;
+            for (let i = 0; i < 10_000; i++) {
+                if (filter.has(`probe:${i}`)) positives++;
+            }
+            expect(positives).toBeLessThan(100);
+        });
         test("measured false-positive rate stays within tolerance at 10,000 items for 0.01 and 0.001", () => {
             const n = 10_000;
             const probeCount = 10_000;

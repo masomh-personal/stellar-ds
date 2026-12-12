@@ -24,11 +24,24 @@ function murmix32(value: string): number {
     return (h ^ (h >>> 16)) >>> 0;
 }
 
+// Factor once at allocation instead of computing a GCD for every lookup.
+// At most nine distinct prime factors fit in the supported 30-bit modulus.
+function primeFactors(n: number): number[] {
+    const factors: number[] = [];
+    for (let p = 2; p * p <= n; p++) {
+        if (n % p !== 0) continue;
+        factors.push(p);
+        while (n % p === 0) n /= p;
+    }
+    if (n > 1) factors.push(n);
+    return factors;
+}
+
 /**
  * Space-efficient probabilistic membership filter backed by {@link BitSet}.
  *
  * Uses Kirsch-Mitzenmacher double hashing (`h1(x) + i * h2(x)`) to test set
- * membership in O(k) time with zero false negatives and a tunable false
+ * membership in O(value.length + k) time with zero false negatives and a tunable false
  * positive rate. Ideal for cache-penetration guards, crawler URL deduplication,
  * and blocklist pre-filtering.
  *
@@ -51,6 +64,7 @@ export class BloomFilter {
     readonly #bits: BitSet;
     readonly #bitCount: number;
     readonly #hashCount: number;
+    readonly #factors: number[];
     #size = 0;
 
     /**
@@ -68,16 +82,18 @@ export class BloomFilter {
         assertPositiveInt(hashCount, "BloomFilter hashCount", 64);
         this.#bitCount = bitCount;
         this.#hashCount = hashCount;
+        this.#factors = primeFactors(bitCount);
         this.#bits = new BitSet(bitCount);
     }
 
     /**
-     * Creates a `BloomFilter` sized optimally for `expectedItems` at the target
+     * Uses theoretical sizing, not a bound on the observed rate. Small filters,
+     * correlated probes and the 64-probe cap can exceed the target
      * `falsePositiveRate` (defaults to `0.01`, i.e., 1%).
      *
      * Formulas:
-     * - `m = ceil(-(n * ln(p)) / (ln(2)^2))`
-     * - `k = max(1, round((m / n) * ln(2)))`
+     * - `m = max(32, ceil(-(n * ln(p)) / (ln(2)^2)))`
+     * - `k = min(64, max(1, round((m / n) * ln(2))))`
      *
      * Time complexity: O(m / 32).
      *
@@ -100,7 +116,7 @@ export class BloomFilter {
         }
         const ln2 = Math.LN2;
         const bitCount = Math.max(
-            1,
+            32,
             Math.ceil(
                 (-expectedItems * Math.log(falsePositiveRate)) / (ln2 * ln2)
             )
@@ -222,15 +238,24 @@ export class BloomFilter {
 
     #probe(value: string, write: boolean): boolean {
         const h1 = fnv1a32(value, 0x811c9dc5);
-        const h2 = murmix32(value) | 1; // Odd step ensures full coverage when bitCount is even
         const m = this.#bitCount;
+        // A stride coprime to m visits every bit before repeating. Keep the
+        // arithmetic exact: wrapping at 2^32 breaks cycles for arbitrary m.
+        let step = murmix32(value) % m;
+        for (let i = 0; i < this.#factors.length; i++) {
+            if (step % this.#factors[i]! !== 0) continue;
+            step++;
+            i = -1;
+        }
+        let index = h1 % m;
         for (let i = 0; i < this.#hashCount; i++) {
-            const index = ((h1 + Math.imul(i, h2)) >>> 0) % m;
             if (write) {
                 this.#bits.set(index);
             } else if (!this.#bits.has(index)) {
                 return false;
             }
+            index += step;
+            if (index >= m) index -= m;
         }
         return true;
     }

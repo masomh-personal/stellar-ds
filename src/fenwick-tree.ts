@@ -4,9 +4,16 @@ import {
     assertNonNegativeInt,
 } from "./internal/validation.js";
 
+// Neumaier's correction retains low bits lost when magnitudes differ.
+function residual(a: number, b: number, sum: number): number {
+    return Math.abs(a) >= Math.abs(b) ? a - sum + b : b - sum + a;
+}
+
 /**
  * Fenwick tree (Binary Indexed Tree) supporting O(log n) point updates and
- * O(log n) prefix/range sum queries in O(n) space.
+ * O(log n) prefix/range sum queries in O(n) space. Compensated nodes reduce
+ * cancellation but results are still floating point. Use safe integers,
+ * including intermediate sums, when exact totals matter.
  *
  * Ideal for live leaderboards, real-time analytics rollups, order-book
  * cumulative volume, and weighted random sampling. Because its length is fixed
@@ -25,6 +32,7 @@ import {
  */
 export class FenwickTree {
     readonly #tree: Float64Array;
+    readonly #correction: Float64Array;
     readonly #values: Float64Array;
 
     /**
@@ -40,6 +48,7 @@ export class FenwickTree {
         assertNonNegativeInt(length, "FenwickTree length");
         this.#values = new Float64Array(length);
         this.#tree = new Float64Array(length + 1);
+        this.#correction = new Float64Array(length + 1);
     }
 
     /**
@@ -50,7 +59,7 @@ export class FenwickTree {
      * @param values - Iterable of finite numeric values.
      * @returns A new `FenwickTree`.
      * @throws {TypeError} If any element is not a number.
-     * @throws {RangeError} If any element is `NaN` or `±Infinity`, or length exceeds `1073741824`.
+     * @throws {RangeError} If an element or node sum is nonfinite, or length exceeds `1073741824`.
      */
     static from(values: Iterable<number>): FenwickTree {
         const arr = Array.from(values);
@@ -61,11 +70,11 @@ export class FenwickTree {
             assertFiniteNumber(v, "FenwickTree.from() value");
             ft.#values[i] = v;
             const idx = i + 1;
-            ft.#tree[idx] = (ft.#tree[idx] as number) + v;
+            ft.#accumulate(idx, v);
             const parent = idx + (idx & -idx);
             if (parent <= len) {
-                ft.#tree[parent] =
-                    (ft.#tree[parent] as number) + (ft.#tree[idx] as number);
+                ft.#accumulate(parent, ft.#tree[idx]!);
+                ft.#accumulate(parent, ft.#correction[idx]!);
             }
         }
         return ft;
@@ -117,14 +126,12 @@ export class FenwickTree {
      * @param delta - Finite numeric delta to add.
      * @returns `this` for method chaining.
      * @throws {TypeError} If `index` or `delta` is not a number.
-     * @throws {RangeError} If `index` is out of bounds or `delta` is not finite.
+     * @throws {RangeError} For invalid indices, nonfinite deltas or overflow.
      */
     add(index: number, delta: number): this {
         assertIndex(index, this.#values.length, "FenwickTree.add()");
         assertFiniteNumber(delta, "FenwickTree.add() delta");
-        this.#values[index] = (this.#values[index] as number) + delta;
-        this.#propagate(index, delta);
-        return this;
+        return this.set(index, this.#values[index]! + delta);
     }
 
     /**
@@ -139,14 +146,23 @@ export class FenwickTree {
      * @param value - New finite numeric value.
      * @returns `this` for method chaining.
      * @throws {TypeError} If `index` or `value` is not a number.
-     * @throws {RangeError} If `index` is out of bounds or `value` is not finite.
+     * @throws {RangeError} For invalid indices, nonfinite values or node overflow.
      */
     set(index: number, value: number): this {
         assertIndex(index, this.#values.length, "FenwickTree.set()");
         assertFiniteNumber(value, "FenwickTree.set() value");
-        const delta = value - (this.#values[index] as number);
+        const old = this.#values[index]!;
+        // Validate the entire update before changing any node. Removing the old
+        // value first avoids rounding the replacement out of a single delta.
+        for (let i = index + 1; i <= this.size; i += i & -i) {
+            const base = this.#tree[i]! - old;
+            assertFiniteNumber(base + value, "FenwickTree node sum");
+        }
+        for (let i = index + 1; i <= this.size; i += i & -i) {
+            this.#accumulate(i, -old);
+            this.#accumulate(i, value);
+        }
         this.#values[index] = value;
-        this.#propagate(index, delta);
         return this;
     }
 
@@ -158,7 +174,7 @@ export class FenwickTree {
      * @param index - Zero-based inclusive upper bound in `[0, size - 1]`.
      * @returns Sum of elements from `0` through `index`.
      * @throws {TypeError} If `index` is not a number.
-     * @throws {RangeError} If `index` is out of bounds.
+     * @throws {RangeError} For out-of-bounds indices or query overflow.
      */
     prefixSum(index: number): number {
         assertIndex(index, this.#values.length, "FenwickTree.prefixSum()");
@@ -175,7 +191,7 @@ export class FenwickTree {
      * @param right - Zero-based inclusive upper bound.
      * @returns Sum of elements in `[left, right]`.
      * @throws {TypeError} If `left` or `right` is not a number.
-     * @throws {RangeError} If `left` or `right` is out of bounds.
+     * @throws {RangeError} For out-of-bounds indices or query overflow.
      */
     rangeSum(left: number, right: number): number {
         assertIndex(left, this.#values.length, "FenwickTree.rangeSum()");
@@ -183,9 +199,7 @@ export class FenwickTree {
         if (left > right) {
             return 0;
         }
-        return left === 0
-            ? this.#prefixSum(right)
-            : this.#prefixSum(right) - this.#prefixSum(left - 1);
+        return this.#prefixSum(right, left);
     }
 
     /**
@@ -202,6 +216,7 @@ export class FenwickTree {
         if (this.#values.length > 0) {
             this.#values.fill(0);
             this.#tree.fill(0);
+            this.#correction.fill(0);
         }
         return this;
     }
@@ -229,18 +244,34 @@ export class FenwickTree {
         }
     }
 
-    #propagate(index: number, delta: number): void {
-        const len = this.#values.length;
-        for (let i = index + 1; i <= len; i += i & -i) {
-            this.#tree[i] = (this.#tree[i] as number) + delta;
-        }
+    #accumulate(i: number, value: number): void {
+        const old = this.#tree[i]!;
+        const sum = old + value;
+        assertFiniteNumber(sum, "FenwickTree node sum");
+        this.#correction[i] = this.#correction[i]! + residual(old, value, sum);
+        this.#tree[i] = sum;
     }
 
-    #prefixSum(index: number): number {
+    #prefixSum(index: number, left = 0): number {
         let sum = 0;
-        for (let i = index + 1; i > 0; i -= i & -i) {
-            sum += this.#tree[i] as number;
+        let correction = 0;
+        // Cancel shared prefix nodes before combining either side.
+        let r = index + 1,
+            l = left;
+        while (r !== l) {
+            const i = Math.max(r, l);
+            const sign = r > l ? 1 : -1;
+            const term = sign * this.#tree[i]!;
+            const next = sum + term;
+            assertFiniteNumber(next, "FenwickTree query sum");
+            correction +=
+                sign * this.#correction[i]! + residual(sum, term, next);
+            sum = next;
+            if (r > l) r -= r & -r;
+            else l -= l & -l;
         }
-        return sum;
+        const total = sum + correction;
+        assertFiniteNumber(total, "FenwickTree query sum");
+        return total;
     }
 }

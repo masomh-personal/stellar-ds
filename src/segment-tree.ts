@@ -3,8 +3,9 @@ import { assertIndex, assertNonNegativeInt } from "./internal/validation.js";
 /**
  * Associative binary combine function for a {@link SegmentTree}.
  *
- * Together with an `identity` value (`combine(identity, x) === x`), this
- * forms a monoid so the tree can merge arbitrary sub-ranges in any grouping
+ * Must be pure and non-throwing. Both `combine(identity, x)` and
+ * `combine(x, identity)` must equal `x` by value. Together these
+ * form a monoid so the tree can merge arbitrary sub-ranges in any grouping
  * order: `combine(combine(a, b), c)` must equal `combine(a, combine(b, c))`.
  *
  * Common examples include addition (identity `0`), minimum (identity
@@ -45,7 +46,9 @@ export type SegmentCombine<T> = (a: T, b: T) => T;
 
 /**
  * Iterative bottom-up segment tree supporting O(log n) point updates and
- * O(log n) range aggregate queries over any associative monoid `(combine, identity)`.
+ * O(log n) range aggregate queries assuming constant-cost `combine`.
+ * Leaves, results and identity may share references. Treat them as immutable
+ * and use `set` to replace values. Floating-point sums may depend on grouping.
  *
  * Ideal for range min/max/sum queries over financial ticks, telemetry
  * time-series rollups, and availability windows. Because its length is fixed

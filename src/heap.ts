@@ -263,7 +263,8 @@ export class BinaryHeap<T> {
      * @returns New array of elements sorted by heap priority.
      */
     toSortedArray(): T[] {
-        return this.#items.slice().sort(this.#compare);
+        // Native sort bypasses the comparator for undefined elements.
+        return Array.from(new BinaryHeap(this.#compare, this.#items).drain());
     }
 
     /**

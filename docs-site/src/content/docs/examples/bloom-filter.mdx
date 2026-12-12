@@ -25,7 +25,9 @@ Estimated FP rate: 1.82e-25
 
 ## Walkthrough & Tradeoffs
 
-- **Optimal sizing (`BloomFilter.optimal`):** For 10,000 URLs at 1% false positives, the filter needs 95,851 bits (~12 KB) and 7 hash probes, far smaller than storing 10,000 URL strings in RAM.
+The target is a sizing estimate. Small filters, correlated probes and the 64-probe cap can raise the observed rate. Automatic sizing allocates at least 32 bits.
+
+- **Optimal sizing (`BloomFilter.optimal`):** For 10,000 URLs targeting 1% false positives, the filter needs 95,851 bits (~12 KB) and 7 hash probes, far smaller than storing 10,000 URL strings in RAM.
 - **Zero false negatives:** All 4 new URLs bypass `exactStore` completely (`diskLookups` only increments for the 2 duplicates).
 - **No deletion:** Standard Bloom filters cannot remove individual items because clearing a bit could corrupt overlapping hashes. Call `clear()` when rotating crawl epochs.
 

@@ -26,6 +26,8 @@ Minute 4 leaf: peak=240ms, errors=5
 
 ## Walkthrough & Tradeoffs
 
+Treat stored objects, results and the identity as immutable. The tree can reuse their references. Replace values with `set` and use a pure, non-throwing combine function with an identity that works on both sides. Query and update costs count calls to that function.
+
 - **Composite monoids (`SegmentCombine<MinuteMetrics>`):** One tree answers both peak latency (`Math.max`) and total error count (`+`) in a single O(log n) query. For plain numeric aggregates, static factories `SegmentTree.sum`, `SegmentTree.min`, and `SegmentTree.max` are built in.
 - **Iterative bottom-up storage:** `SegmentTree<T>` stores internal nodes in a flat `2 * n` array with no recursion, keeping memory compact and avoiding call-stack overhead.
 - **When to prefer `FenwickTree`:** If you only need numeric range sums, [FenwickTree](/examples/fenwick-tree/) uses half the memory (`n + 1` numbers) and has a smaller constant factor.

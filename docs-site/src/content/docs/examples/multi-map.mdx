@@ -1,0 +1,21 @@
+---
+title: "MultiMap: Team memberships"
+description: Group distinct members under each team. Reading a bucket copies its values so callers cannot edit the index.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/multi-map.ts?raw";
+
+Group distinct members under each team. Reading a bucket copies its values so callers cannot edit the index.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/multi-map.ts" />
+
+## Expected Output
+
+```text title="Output"
+Sam, Jo
+```
+
+See the [MultiMap API](/api/classes/multimap/) for argument constraints and operation costs.

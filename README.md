@@ -7,7 +7,7 @@
 <h1 align="center">stellar-ds</h1>
 
 <p align="center">
-  <strong>Zero-dependency, pure-ESM, TypeScript-native data structures &amp; algorithms with strict O(1) and O(log n) guarantees.</strong>
+  <strong>Zero-dependency, pure-ESM, TypeScript-native data structures &amp; algorithms with documented time and space costs.</strong>
 </p>
 
 <p align="center">
@@ -23,9 +23,9 @@
 ## Why `stellar-ds`?
 
 - **Zero runtime dependencies** — `"dependencies": {}`, pure ESM (`"type": "module"`), and zero runtime polyfills or native addons.
-- **19 tree-shakeable subpath exports** — `"sideEffects": false` with strict per-subpath gzip budgets (1–4.5 kB). Import only what you use (`stellar-ds/heap`, `stellar-ds/graph`, etc.) or from the root barrel.
-- **Consistent API contract** — Unified `size`, `isEmpty`, `clear()`, `[Symbol.iterator]()`, `toArray()`, fail-fast structural iteration, and actionable `TypeError` / `RangeError` boundary validation across every structure.
-- **Predictable algorithmic complexity** — Power-of-2 ring buffers, Red-Black trees, Floyd O(n) heapify, O(1) LRU/LFU caches, word-level `Uint32Array` bitsets, and indexed heaps — up to 118x faster than naive `Array.shift()` baselines on V8.
+- **28 tree-shakeable subpath exports** — `"sideEffects": false` with separate gzip budgets for entry files and minified browser bundles including imports. Import only what you use (`stellar-ds/heap`, `stellar-ds/graph`, etc.) or from the root barrel.
+- **Consistent API contract** — Iterable collections share `size`, `isEmpty`, `clear()`, `[Symbol.iterator]()`, `toArray()`, fail-fast structural iteration, and actionable `TypeError` / `RangeError` boundary validation across every structure.
+- **Predictable algorithmic complexity** — Power-of-2 ring buffers, Red-Black trees, Floyd O(n) heapify, expected O(1) LRU/LFU caches, word-level `Uint32Array` bitsets, and indexed heaps — up to 118x faster than naive `Array.shift()` baselines on V8.
 - **Strict TypeScript-native ergonomics** — Full generic inference, strict `isolatedDeclarations` + `exactOptionalPropertyTypes` + `noUncheckedIndexedAccess` declarations, and runtime-enforced ES2022 `#private` encapsulation.
 
 ---
@@ -121,27 +121,38 @@ seen.has("order:98765"); // true
 
 Every module is available as a dedicated tree-shakeable subpath and re-exported from the root entry `stellar-ds`.
 
-| Subpath                   | Exports                                                                                                | Highlights                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `stellar-ds/compare`      | `defaultCompare`, `reverseCompare`, `Comparable`, `Comparator`                                         | Total-order comparators (`number \| string \| bigint`) with `NaN`-safe ordering    |
-| `stellar-ds/stack`        | `Stack`                                                                                                | O(1) amortized `push`, O(1) `pop` / `peek`                                         |
-| `stellar-ds/deque`        | `Deque`                                                                                                | Power-of-2 ring buffer; O(1) amortized `push*` / `pop*`, O(1) `at`                 |
-| `stellar-ds/queue`        | `Queue`                                                                                                | FIFO facade over `Deque`; O(1) amortized `enqueue` / `dequeue`, O(1) `peek`        |
-| `stellar-ds/linked-list`  | `DoublyLinkedList`, `ListNode`                                                                         | Owner-tracked nodes; O(1) `insertBefore` / `insertAfter` / `remove` / `move*`      |
-| `stellar-ds/heap`         | `BinaryHeap`                                                                                           | O(n) Floyd heapify, O(log n) `push` / `pop` / `replace`, O(n log n) `drain`        |
-| `stellar-ds/indexed-heap` | `IndexedBinaryHeap`                                                                                    | O(log n) in-place reprioritization (`set`), `delete`, and `pop`                    |
-| `stellar-ds/lru-cache`    | `LRUCache`                                                                                             | Single-`Map` O(1) `get` / `set` / `peek` / `delete` / `evict`                      |
-| `stellar-ds/lfu-cache`    | `LFUCache`                                                                                             | Worst-case O(1) `get` / `set` / `delete` / `evict` with LRU tie-breaking           |
-| `stellar-ds/ring-buffer`  | `RingBuffer`                                                                                           | Fixed-capacity circular buffer; O(1) overwriting `push` with zero resizing         |
-| `stellar-ds/disjoint-set` | `DisjointSet`                                                                                          | Union-Find with path compression; O(α(n)) `union` / `find` / `connected`           |
-| `stellar-ds/bit-set`      | `BitSet`                                                                                               | `Uint32Array`-backed O(1) bit ops + word-level `union` / `intersection`            |
-| `stellar-ds/bloom-filter` | `BloomFilter`                                                                                          | O(k) probabilistic `add` / `has` with `BloomFilter.optimal(n, fpr)`                |
-| `stellar-ds/trie`         | `TrieMap`                                                                                              | O(m) `get` / `set` / `delete` + `prefixKeys` / `longestPrefixOf`                   |
-| `stellar-ds/graph`        | `Graph`, `bfs`, `dfs`, `topologicalSort`, `dijkstra`, `GraphOptions`, `GraphEdge`, `ShortestPathEntry` | Directed/undirected weighted graphs + traversal & shortest-path algorithms         |
-| `stellar-ds/tree-map`     | `TreeMap`                                                                                              | Red-Black tree; O(log n) `get` / `set` / `delete` / `floor` / `ceil`, `range`      |
-| `stellar-ds/tree-set`     | `TreeSet`                                                                                              | Sorted set over `TreeMap`; O(log n) `min` / `max` / `floor` / `ceil` / `range`     |
-| `stellar-ds/fenwick-tree` | `FenwickTree`                                                                                          | `Float64Array` BIT; O(n) `from`, O(log n) `add` / `set` / `prefixSum` / `rangeSum` |
-| `stellar-ds/segment-tree` | `SegmentTree`, `SegmentCombine`                                                                        | Iterative bottom-up monoid tree; O(log n) `set` / `query` + `sum`/`min`/`max`      |
+| Subpath                        | Exports                                                                                                                                                                                                  | Highlights                                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `stellar-ds/compare`           | `defaultCompare`, `reverseCompare`, `Comparable`, `Comparator`                                                                                                                                           | Total-order comparators (`number \| string \| bigint`) with `NaN`-safe ordering            |
+| `stellar-ds/stack`             | `Stack`                                                                                                                                                                                                  | O(1) amortized `push`, O(1) `pop` / `peek`                                                 |
+| `stellar-ds/deque`             | `Deque`                                                                                                                                                                                                  | Power-of-2 ring buffer; O(1) amortized `push*` / `pop*`, O(1) `at`                         |
+| `stellar-ds/queue`             | `Queue`                                                                                                                                                                                                  | FIFO facade over `Deque`; O(1) amortized `enqueue` / `dequeue`, O(1) `peek`                |
+| `stellar-ds/linked-list`       | `DoublyLinkedList`, `ListNode`                                                                                                                                                                           | Owner-tracked nodes; O(1) `insertBefore` / `insertAfter` / `remove` / `move*`              |
+| `stellar-ds/heap`              | `BinaryHeap`                                                                                                                                                                                             | O(n) Floyd heapify, O(log n) `push` / `pop` / `replace`, O(n log n) `drain`                |
+| `stellar-ds/indexed-heap`      | `IndexedBinaryHeap`                                                                                                                                                                                      | O(log n) in-place reprioritization (`set`), `delete`, and `pop`                            |
+| `stellar-ds/lru-cache`         | `LRUCache`                                                                                                                                                                                               | Expected O(1) `get` / `set` / `peek` / `delete` / `evict`                                  |
+| `stellar-ds/lfu-cache`         | `LFUCache`                                                                                                                                                                                               | Expected O(1) `get` / `set` / `delete` / `evict` with LRU tie-breaking                     |
+| `stellar-ds/ring-buffer`       | `RingBuffer`                                                                                                                                                                                             | Fixed-capacity circular buffer; O(1) overwriting `push` with zero resizing                 |
+| `stellar-ds/disjoint-set`      | `DisjointSet`                                                                                                                                                                                            | Union-Find with path compression; O(α(n)) `union` / `find` / `connected`                   |
+| `stellar-ds/bit-set`           | `BitSet`                                                                                                                                                                                                 | `Uint32Array`-backed O(1) in-capacity bit ops + word-level `union` / `intersection`        |
+| `stellar-ds/bloom-filter`      | `BloomFilter`                                                                                                                                                                                            | O(key length + k) probabilistic `add` / `has` with `BloomFilter.optimal(n, fpr)`           |
+| `stellar-ds/trie`              | `TrieMap`                                                                                                                                                                                                | O(m) `get` / `set` / `delete` + `prefixKeys` / `longestPrefixOf`                           |
+| `stellar-ds/graph`             | `Graph`, `bfs`, `dfs`, `topologicalSort`, `dijkstra`, `aStar`, `minimumSpanningTree`, `hasCycle`, `connectedComponents`, `stronglyConnectedComponents`, `GraphOptions`, `GraphEdge`, `ShortestPathEntry` | Directed/undirected weighted graphs + traversal & shortest-path algorithms                 |
+| `stellar-ds/tree-map`          | `TreeMap`                                                                                                                                                                                                | Red-Black tree; O(log n) `get` / `set` / `delete` / `floor` / `ceil`, O(log n + k) `range` |
+| `stellar-ds/tree-set`          | `TreeSet`                                                                                                                                                                                                | Sorted set over `TreeMap`; O(log n) `min` / `max` / `floor` / `ceil`, O(log n + k) `range` |
+| `stellar-ds/fenwick-tree`      | `FenwickTree`                                                                                                                                                                                            | `Float64Array` BIT; O(n) `from`, O(log n) `add` / `set` / `prefixSum` / `rangeSum`         |
+| `stellar-ds/segment-tree`      | `SegmentTree`, `SegmentCombine`                                                                                                                                                                          | Iterative bottom-up monoid tree; O(log n) `set` / `query` + `sum`/`min`/`max`              |
+| `stellar-ds/bi-map`            | `BiMap`                                                                                                                                                                                                  | Look up a status by name or recover its name from a code.                                  |
+| `stellar-ds/multi-map`         | `MultiMap`                                                                                                                                                                                               | Group distinct members under each team.                                                    |
+| `stellar-ds/multi-set`         | `MultiSet`                                                                                                                                                                                               | Count repeated items without allocating a separate entry for each copy.                    |
+| `stellar-ds/ordered-multi-map` | `OrderedMultiMap`                                                                                                                                                                                        | Group jobs under sorted deadlines.                                                         |
+| `stellar-ds/interval-tree`     | `IntervalTree`                                                                                                                                                                                           | Find all shifts covering a given time.                                                     |
+| `stellar-ds/sorted-array`      | `SortedArray`                                                                                                                                                                                            | Keep duplicate scores and find how many fall below a threshold.                            |
+| `stellar-ds/skip-list`         | `SkipList`                                                                                                                                                                                               | Keep unique sequence numbers in order.                                                     |
+| `stellar-ds/radix-tree`        | `RadixTree`                                                                                                                                                                                              | Match a request against the longest registered text prefix.                                |
+| `stellar-ds/count-min-sketch`  | `CountMinSketch`                                                                                                                                                                                         | Estimate request counts using a fixed grid of counters.                                    |
+
+Native map and set costs are expected. Comparisons and combines count as one operation. `BloomFilter` and `CountMinSketch` cannot enumerate inputs. Fixed-length trees iterate live values. See [time and space costs](https://stellar-ds.hamadeh.dev/guides/choosing-a-structure/).
 
 ---
 
@@ -160,8 +171,8 @@ Every module is available as a dedicated tree-shakeable subpath and re-exported 
 
 ## Documentation
 
-- **[Full Documentation & Guides](https://stellar-ds.hamadeh.dev)** — Getting started, choosing a structure, design contract, and cookbook recipes for all 18 structures.
-- **[API Reference](https://stellar-ds.hamadeh.dev/api/)** — Complete TypeDoc reference with complexity guarantees and examples.
+- **[Full Documentation & Guides](https://stellar-ds.hamadeh.dev)** — Getting started, choosing a structure, design contract, and cookbook recipes for all 27 structures.
+- **[API Reference](https://stellar-ds.hamadeh.dev/api/readme/)** — Complete TypeDoc reference with complexity guarantees and examples.
 - **[Benchmarks](https://stellar-ds.hamadeh.dev/guides/benchmarks/)** — Reproducible Node.js (V8) and Bun (JSC) benchmarks vs. naive baselines.
 - **[Specification](https://github.com/masomh-personal/stellar-ds/blob/main/docs/spec.md)** — Formal design contract, error semantics, and structural invariants.
 - **[Changelog](https://github.com/masomh-personal/stellar-ds/blob/main/CHANGELOG.md)** — Release history.

@@ -89,25 +89,25 @@ export const rangeSumRows = [
         label: "FenwickTree",
         detail: "O(log n) Binary Indexed Tree",
         href: "/api/classes/fenwicktree/",
-        node: { time: "0.62 ms", rate: "64.8M/s", highlight: true },
-        bun: { time: "0.31 ms", rate: "130.9M/s", highlight: true },
-        speedup: "35.9x",
+        node: { time: "2.14 ms", rate: "18.7M/s" },
+        bun: { time: "0.81 ms", rate: "49.4M/s" },
+        speedup: "10.9x",
         speedupTier: "fast",
     },
     {
         label: "SegmentTree.sum",
         detail: "O(log n) iterative segment tree",
         href: "/api/classes/segmenttree/",
-        node: { time: "1.10 ms", rate: "36.4M/s", highlight: true },
-        bun: { time: "1.53 ms", rate: "26.2M/s" },
-        speedup: "20.2x",
+        node: { time: "1.28 ms", rate: "31.2M/s" },
+        bun: { time: "1.53 ms", rate: "26.1M/s" },
+        speedup: "18.2x",
         speedupTier: "log",
     },
     {
         label: "Naive Array loop",
         detail: "O(n) linear scan baseline",
-        node: { time: "22.26 ms", rate: "1.8M/s" },
-        bun: { time: "19.55 ms", rate: "2.0M/s" },
+        node: { time: "23.29 ms", rate: "1.7M/s" },
+        bun: { time: "19.45 ms", rate: "2.1M/s" },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -138,15 +138,15 @@ export const standaloneRows = [
         label: "LRUCache<K, V>",
         href: "/api/classes/lrucache/",
         workload: "100k mixed set / get",
-        node: { time: "2.87 ms", rate: "34.8M/s" },
-        bun: { time: "1.25 ms", rate: "80.0M/s", highlight: true },
+        node: { time: "2.03 ms", rate: "49.2M/s" },
+        bun: { time: "1.41 ms", rate: "71.1M/s" },
     },
     {
         label: "LFUCache<K, V>",
         href: "/api/classes/lfucache/",
         workload: "100k mixed set / get",
-        node: { time: "3.39 ms", rate: "29.5M/s" },
-        bun: { time: "1.58 ms", rate: "63.3M/s", highlight: true },
+        node: { time: "3.59 ms", rate: "27.8M/s" },
+        bun: { time: "3.69 ms", rate: "27.1M/s" },
     },
     {
         label: "TreeMap<K, V>",
@@ -173,8 +173,8 @@ export const standaloneRows = [
         label: "BloomFilter",
         href: "/api/classes/bloomfilter/",
         workload: "50k add + 50k has",
-        node: { time: "9.33 ms", rate: "10.7M/s" },
-        bun: { time: "8.36 ms", rate: "12.0M/s", highlight: true },
+        node: { time: "11.55 ms", rate: "8.7M/s" },
+        bun: { time: "10.03 ms", rate: "10.0M/s" },
     },
     {
         label: "topologicalSort",
@@ -208,6 +208,8 @@ export const privateFieldRows = [
 ];
 
 Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.14.0 (V8)** and **Bun v1.4.5 (JSC)** (best of 5 local runs).
+
+Cache, Bloom filter and range results were refreshed on Node v26.15.0 and Bun v1.4.5. Cache rounds alternate a new key, a hot key, a hit and a miss. Full-cache insert timings exclude setup. All three range workloads assign identical values and check the same query checksum.
 
 ```bash title="Terminal"
 bun run build

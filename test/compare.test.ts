@@ -31,6 +31,26 @@ describe("compare", () => {
     });
 
     describe("Edge Cases", () => {
+        test("mixed primitives preserve a transitive order without coercion", () => {
+            const values = [
+                -Infinity,
+                0,
+                1,
+                Infinity,
+                NaN,
+                -1n,
+                1n,
+                "",
+                "1",
+                "x",
+            ];
+            for (const [i, a] of values.entries())
+                for (const [j, b] of values.entries()) {
+                    const expected = Math.sign(i - j);
+                    const result = defaultCompare(a, b);
+                    expect(result).toBe(expected);
+                }
+        });
         test("defaultCompare orders bigint values ascending", () => {
             const expected = [-1, 1, 0];
             const result = [

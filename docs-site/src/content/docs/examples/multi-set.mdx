@@ -1,0 +1,21 @@
+---
+title: "MultiSet: Inventory counts"
+description: Count repeated items without allocating a separate entry for each copy. Deletion removes one occurrence.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/multi-set.ts?raw";
+
+Count repeated items without allocating a separate entry for each copy. Deletion removes one occurrence.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/multi-set.ts" />
+
+## Expected Output
+
+```text title="Output"
+1
+```
+
+See the [MultiSet API](/api/classes/multiset/) for argument constraints and operation costs.

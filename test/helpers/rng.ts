@@ -14,5 +14,6 @@ export function createRng(seed: number): () => number {
  * Returns a deterministic integer in `[0, max)`.
  */
 export function randInt(rng: () => number, max: number): number {
-    return rng() % max;
+    // Low LCG bits cycle quickly, coupling operation choices to subsequent keys.
+    return Math.floor((rng() / 2 ** 32) * max);
 }

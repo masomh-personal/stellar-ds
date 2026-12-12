@@ -1,0 +1,21 @@
+---
+title: "BiMap: Status codes"
+description: Look up a status by name or recover its name from a code. A second owner of a code throws before either index changes.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/bi-map.ts?raw";
+
+Look up a status by name or recover its name from a code. A second owner of a code throws before either index changes.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/bi-map.ts" />
+
+## Expected Output
+
+```text title="Output"
+closed
+```
+
+See the [BiMap API](/api/classes/bimap/) for argument constraints and operation costs.
