@@ -1,0 +1,21 @@
+---
+title: "RadixTree: Route prefixes"
+description: Match a request against the longest registered text prefix. Compressed edges save nodes along unbranched paths. Prefixes match UTF-16 text without checking URL segment boundaries.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/radix-tree.ts?raw";
+
+Match a request against the longest registered text prefix. Compressed edges save nodes along unbranched paths. Prefixes match UTF-16 text without checking URL segment boundaries.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/radix-tree.ts" />
+
+## Expected Output
+
+```text title="Output"
+service
+```
+
+See the [RadixTree API](/api/classes/radixtree/) for argument constraints and operation costs.

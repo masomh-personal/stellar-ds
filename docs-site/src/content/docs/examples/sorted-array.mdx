@@ -1,0 +1,21 @@
+---
+title: "SortedArray: Percentile ranks"
+description: Keep duplicate scores and find how many fall below a threshold. Indexed reads are constant time but edits can shift the entire array.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/sorted-array.ts?raw";
+
+Keep duplicate scores and find how many fall below a threshold. Indexed reads are constant time but edits can shift the entire array.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/sorted-array.ts" />
+
+## Expected Output
+
+```text title="Output"
+3
+```
+
+See the [SortedArray API](/api/classes/sortedarray/) for argument constraints and operation costs.

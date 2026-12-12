@@ -1,0 +1,21 @@
+---
+title: "CountMinSketch: Traffic counts"
+description: Estimate request counts using a fixed grid of counters. Collisions can raise the estimate, and the sketch cannot enumerate keys.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/count-min-sketch.ts?raw";
+
+Estimate request counts using a fixed grid of counters. Collisions can raise the estimate, and the sketch cannot enumerate keys.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/count-min-sketch.ts" />
+
+## Expected Output
+
+```text title="Output"
+2
+```
+
+See the [CountMinSketch API](/api/classes/countminsketch/) for argument constraints and operation costs.

@@ -1,3 +1,5 @@
+import * as root from "stellar-ds";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 import {
@@ -20,26 +22,36 @@ import {
     TreeSet as RootTreeSet,
     TrieMap as RootTrieMap,
     defaultCompare as rootDefaultCompare,
-} from "../dist/index.js";
-import { defaultCompare, reverseCompare } from "../dist/compare.js";
-import { Stack } from "../dist/stack.js";
-import { Deque } from "../dist/deque.js";
-import { Queue } from "../dist/queue.js";
-import { DoublyLinkedList } from "../dist/linked-list.js";
-import { BinaryHeap } from "../dist/heap.js";
-import { LRUCache } from "../dist/lru-cache.js";
-import { DisjointSet } from "../dist/disjoint-set.js";
-import { RingBuffer } from "../dist/ring-buffer.js";
-import { BitSet } from "../dist/bit-set.js";
-import { TrieMap } from "../dist/trie.js";
-import { IndexedBinaryHeap } from "../dist/indexed-heap.js";
-import { Graph, bfs, dfs, dijkstra, topologicalSort } from "../dist/graph.js";
-import { TreeMap } from "../dist/tree-map.js";
-import { TreeSet } from "../dist/tree-set.js";
-import { BloomFilter } from "../dist/bloom-filter.js";
-import { FenwickTree } from "../dist/fenwick-tree.js";
-import { SegmentTree } from "../dist/segment-tree.js";
-import { LFUCache } from "../dist/lfu-cache.js";
+} from "stellar-ds";
+import { defaultCompare, reverseCompare } from "stellar-ds/compare";
+import { Stack } from "stellar-ds/stack";
+import { Deque } from "stellar-ds/deque";
+import { Queue } from "stellar-ds/queue";
+import { DoublyLinkedList } from "stellar-ds/linked-list";
+import { BinaryHeap } from "stellar-ds/heap";
+import { LRUCache } from "stellar-ds/lru-cache";
+import { DisjointSet } from "stellar-ds/disjoint-set";
+import { RingBuffer } from "stellar-ds/ring-buffer";
+import { BitSet } from "stellar-ds/bit-set";
+import { TrieMap } from "stellar-ds/trie";
+import { IndexedBinaryHeap } from "stellar-ds/indexed-heap";
+import { Graph, bfs, dfs, dijkstra, topologicalSort } from "stellar-ds/graph";
+import { TreeMap } from "stellar-ds/tree-map";
+import { TreeSet } from "stellar-ds/tree-set";
+import { BloomFilter } from "stellar-ds/bloom-filter";
+import { FenwickTree } from "stellar-ds/fenwick-tree";
+import { SegmentTree } from "stellar-ds/segment-tree";
+import { LFUCache } from "stellar-ds/lfu-cache";
+
+// Resolve every public package entry through its exports map.
+const pkg = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8")
+);
+for (const subpath of Object.keys(pkg.exports).slice(1)) {
+    const mod = await import(pkg.name + subpath.slice(1));
+    for (const [name, value] of Object.entries(mod))
+        assert.equal(root[name], value, `Missing root export: ${name}`);
+}
 
 // Verify root barrel re-exports match subpath exports by reference.
 assert.equal(RootStack, Stack);

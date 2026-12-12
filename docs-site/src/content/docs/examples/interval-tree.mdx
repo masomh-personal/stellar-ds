@@ -1,0 +1,21 @@
+---
+title: "IntervalTree: Overlapping shifts"
+description: Find all shifts covering a given time. Both ends are inclusive, so two shifts can meet at a single point. Broad searches may visit the entire tree.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/interval-tree.ts?raw";
+
+Find all shifts covering a given time. Both ends are inclusive, so two shifts can meet at a single point. Broad searches may visit the entire tree.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/interval-tree.ts" />
+
+## Expected Output
+
+```text title="Output"
+Sam, Jo
+```
+
+See the [IntervalTree API](/api/classes/intervaltree/) for argument constraints and operation costs.

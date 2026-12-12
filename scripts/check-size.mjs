@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 
-// Per-subpath gzipped byte budgets (unminified tsc ESM emit).
+// Per-file gzipped byte budgets (unminified tsc ESM emit).
 const BUDGETS = [
     { file: "dist/compare.js", maxGzipBytes: 1024 },
     { file: "dist/stack.js", maxGzipBytes: 2048 },
@@ -23,12 +23,21 @@ const BUDGETS = [
     { file: "dist/fenwick-tree.js", maxGzipBytes: 3072 },
     { file: "dist/segment-tree.js", maxGzipBytes: 3072 },
     { file: "dist/lfu-cache.js", maxGzipBytes: 3584 },
+    { file: "dist/bi-map.js", maxGzipBytes: 2048 },
+    { file: "dist/multi-map.js", maxGzipBytes: 2048 },
+    { file: "dist/multi-set.js", maxGzipBytes: 2048 },
+    { file: "dist/ordered-multi-map.js", maxGzipBytes: 2048 },
+    { file: "dist/interval-tree.js", maxGzipBytes: 3072 },
+    { file: "dist/sorted-array.js", maxGzipBytes: 2048 },
+    { file: "dist/skip-list.js", maxGzipBytes: 3072 },
+    { file: "dist/radix-tree.js", maxGzipBytes: 3072 },
+    { file: "dist/count-min-sketch.js", maxGzipBytes: 2048 },
     { file: "dist/index.js", maxGzipBytes: 1024 },
 ];
 
 let failed = false;
 
-console.log("Subpath bundle sizes (unminified ESM):");
+console.log("Entry module sizes (imports excluded) (unminified ESM):");
 for (const { file, maxGzipBytes } of BUDGETS) {
     const content = readFileSync(resolve(file));
     const rawBytes = content.byteLength;
@@ -46,6 +55,8 @@ for (const { file, maxGzipBytes } of BUDGETS) {
 }
 
 if (failed) {
-    console.error("One or more subpaths exceeded their gzipped size budget.");
+    console.error(
+        "One or more entry files exceeded their gzipped size budget."
+    );
     process.exit(1);
 }
