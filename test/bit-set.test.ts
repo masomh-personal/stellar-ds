@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { BitSet } from "../src/bit-set.js";
 
 describe("BitSet", () => {
@@ -49,6 +50,17 @@ describe("BitSet", () => {
     });
 
     describe("Edge Cases", () => {
+        test("sparse growth scans trailing words without changing the smaller set", () => {
+            const small = BitSet.from([31]);
+            const sparse = BitSet.from([2 ** 20]);
+            const expected = [31, 2 ** 20];
+            expect(sparse.bitLength).toBeGreaterThan(2 ** 20);
+            expect(small.union(sparse).toArray()).toEqual(expected);
+            expect(sparse.symmetricDifference(small).toArray()).toEqual(
+                expected
+            );
+            expect(small.toArray()).toEqual([31]);
+        });
         test("empty bit set returns safe defaults", () => {
             const bs = new BitSet();
 
@@ -189,15 +201,11 @@ describe("BitSet", () => {
             const ref = new Set<number>();
             const domain = 2048;
 
-            let seed = 20261204;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(20261204);
 
             for (let step = 0; step < 10_000; step++) {
-                const op = nextRand() % 4;
-                const index = nextRand() % domain;
+                const op = randInt(rng, 4);
+                const index = randInt(rng, domain);
 
                 if (op === 0) {
                     bs.set(index);

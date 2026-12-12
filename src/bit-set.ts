@@ -24,8 +24,7 @@ function assertBitSetInstance(
 /**
  * Compact bit set backed by a dynamically growing `Uint32Array`.
  *
- * Represents sets of non-negative integers using 1 bit per element (~32x
- * smaller than `boolean[]` or `Set<number>`), supporting O(1) bit queries and
+ * Stores one bit per index up to capacity, including gaps. Supports O(1) bit queries and
  * word-level bitwise set operations (`union`, `intersection`, `difference`,
  * `symmetricDifference`).
  *
@@ -66,7 +65,8 @@ export class BitSet {
     /**
      * Creates a `BitSet` with bits set for every index in `indices`.
      *
-     * Time complexity: O(n).
+     * Time complexity: O(n + W), including W allocated words. For sparse
+     * high indices, prefer a native Set to avoid allocating intervening words.
      *
      * @param indices - Iterable of non-negative integer bit indices.
      * @returns A new `BitSet`.
@@ -136,7 +136,7 @@ export class BitSet {
     /**
      * Sets the bit at `index` to `1`, growing the backing `Uint32Array` if needed.
      *
-     * Time complexity: O(1) amortized.
+     * O(1) within capacity, O(W) to grow to W words. Amortized O(1) for sequential indices.
      *
      * @param index - Non-negative integer bit index `< 1073741824`.
      * @returns `this` for method chaining.
@@ -186,7 +186,7 @@ export class BitSet {
     /**
      * Flips the bit at `index` (`0` to `1`, or `1` to `0`).
      *
-     * Time complexity: O(1) amortized.
+     * O(1) within capacity, O(W) to grow to W words. Amortized O(1) for sequential indices.
      *
      * @param index - Non-negative integer bit index `< 1073741824`.
      * @returns `this` for method chaining.
