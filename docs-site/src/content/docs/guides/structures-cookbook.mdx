@@ -89,7 +89,7 @@ const nextJob = jobs.dequeue(); // "send-email"
     </Fragment>
     <Fragment slot="summary">
 
-Double-ended queue backed by a power-of-2 circular ring buffer with O(1) push and pop at both ends plus O(1) indexed reads via `at(index)`.
+Double-ended queue backed by a power-of-2 circular ring buffer with amortized O(1) push and pop at both ends plus O(1) indexed reads via `at(index)`.
 
     </Fragment>
 
@@ -191,7 +191,7 @@ playlist.remove(first); // "Track 1"
     </Fragment>
     <Fragment slot="summary">
 
-O(1) Least-Recently-Used cache backed by a single native `Map<K, V>` with zero extra node allocations.
+Expected O(1) cache operations using one linked-list node per key and a map for direct access.
 
     </Fragment>
 
@@ -223,7 +223,7 @@ userCache.peek("u:2"); // Reads without changing recency
     </Fragment>
     <Fragment slot="summary">
 
-O(1) Least-Frequently-Used cache (with LRU tie-breaking) built over `DoublyLinkedList` frequency buckets.
+Expected O(1) Least-Frequently-Used cache (with LRU tie-breaking) built over `DoublyLinkedList` frequency buckets.
 
     </Fragment>
 
@@ -580,6 +580,234 @@ const p99Ms = SegmentTree.max([12, 45, 19, 88, 31, 24]);
 p99Ms.query(2, 5); // 88
 p99Ms.set(3, 20);
 p99Ms.query(2, 5); // 31
+```
+
+</CookbookRecipe>
+
+## Paths, components and network cost
+
+Use a directed graph to model one-way routes. For a physical network, undirected edges let you find the cheapest links that connect every site. A\* uses a lower bound on the cost to the goal. Here each hop costs at least the difference between the two vertex numbers.
+
+```ts title="network.ts"
+import {
+    Graph,
+    aStar,
+    connectedComponents,
+    hasCycle,
+    minimumSpanningTree,
+    stronglyConnectedComponents,
+} from "stellar-ds/graph";
+
+const routes = Graph.directed<number>()
+    .addEdge(0, 1)
+    .addEdge(1, 0)
+    .addEdge(1, 2);
+hasCycle(routes); // true
+stronglyConnectedComponents(routes); // [[0, 1], [2]]
+aStar(routes, 0, 2, (v, goal) => Math.abs(goal - v))?.path; // [0, 1, 2]
+
+const links = Graph.undirected<number>()
+    .addEdge(0, 1, 5)
+    .addEdge(0, 2, 3)
+    .addEdge(1, 2, 1);
+connectedComponents(links); // [[0, 1, 2]]
+minimumSpanningTree(links)?.map((edge) => edge.weight); // [1, 3]
+```
+
+## Indexes and Counting
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/bi-map"]} apiLinks={[{ label: "API Reference", href: "/api/classes/bimap/" }]} useCases={["Status codes"]}>
+    <Fragment slot="heading">
+
+### BiMap
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Look up a status by name or recover its name from a code. A second owner of a code throws before either index changes.
+
+    </Fragment>
+
+```ts title="bi-map.ts"
+import { BiMap } from "stellar-ds/bi-map";
+
+const codes = BiMap.from([
+    ["open", 1],
+    ["closed", 2],
+]);
+console.log(codes.getKey(2));
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/multi-map"]} apiLinks={[{ label: "API Reference", href: "/api/classes/multimap/" }]} useCases={["Team memberships"]}>
+    <Fragment slot="heading">
+
+### MultiMap
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Group distinct members under each team. Reading a bucket copies its values so callers cannot edit the index.
+
+    </Fragment>
+
+```ts title="multi-map.ts"
+import { MultiMap } from "stellar-ds/multi-map";
+
+const teams = new MultiMap<string, string>();
+teams.add("ops", "Sam").add("ops", "Jo").add("ops", "Sam");
+console.log(teams.get("ops").join(", "));
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/multi-set"]} apiLinks={[{ label: "API Reference", href: "/api/classes/multiset/" }]} useCases={["Inventory counts"]}>
+    <Fragment slot="heading">
+
+### MultiSet
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Count repeated items without allocating a separate entry for each copy. Deletion removes one occurrence.
+
+    </Fragment>
+
+```ts title="multi-set.ts"
+import { MultiSet } from "stellar-ds/multi-set";
+
+const stock = MultiSet.from(["pen", "pad", "pen"]);
+stock.delete("pen");
+console.log(stock.count("pen"));
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/ordered-multi-map"]} apiLinks={[{ label: "API Reference", href: "/api/classes/orderedmultimap/" }]} useCases={["Jobs by deadline"]}>
+    <Fragment slot="heading">
+
+### OrderedMultiMap
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Group jobs under sorted deadlines. Inclusive ranges preserve submission order among jobs with the same deadline.
+
+    </Fragment>
+
+```ts title="ordered-multi-map.ts"
+import { OrderedMultiMap } from "stellar-ds/ordered-multi-map";
+
+const jobs = new OrderedMultiMap<number, string>((a, b) => a - b);
+jobs.add(3, "ship").add(1, "test").add(1, "lint");
+console.log([...jobs.range(1, 2)].map(([, job]) => job).join(", "));
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/interval-tree"]} apiLinks={[{ label: "API Reference", href: "/api/classes/intervaltree/" }]} useCases={["Overlapping shifts"]}>
+    <Fragment slot="heading">
+
+### IntervalTree
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Find all shifts covering a given time. Both ends are inclusive, so two shifts can meet at a single point. Broad searches may visit the entire tree.
+
+    </Fragment>
+
+```ts title="interval-tree.ts"
+import { IntervalTree } from "stellar-ds/interval-tree";
+
+const shifts = new IntervalTree<string>().set(8, 12, "Sam").set(12, 16, "Jo");
+console.log([...shifts.atPoint(12)].map(([, , name]) => name).join(", "));
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/sorted-array"]} apiLinks={[{ label: "API Reference", href: "/api/classes/sortedarray/" }]} useCases={["Percentile ranks"]}>
+    <Fragment slot="heading">
+
+### SortedArray
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Keep duplicate scores and find how many fall below a threshold. Indexed reads are constant time but edits can shift the entire array.
+
+    </Fragment>
+
+```ts title="sorted-array.ts"
+import { SortedArray } from "stellar-ds/sorted-array";
+
+const scores = SortedArray.from([90, 70, 80, 80], (a, b) => a - b);
+console.log(scores.lowerBound(90));
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/skip-list"]} apiLinks={[{ label: "API Reference", href: "/api/classes/skiplist/" }]} useCases={["Active sequence numbers"]}>
+    <Fragment slot="heading">
+
+### SkipList
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Keep unique sequence numbers in order. Randomized levels give expected logarithmic searches and updates with a linear worst case.
+
+    </Fragment>
+
+```ts title="skip-list.ts"
+import { SkipList } from "stellar-ds/skip-list";
+
+const active = SkipList.from([9, 2, 5, 2], (a, b) => a - b);
+console.log([...active.range(2, 8)].join(", "));
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/radix-tree"]} apiLinks={[{ label: "API Reference", href: "/api/classes/radixtree/" }]} useCases={["Route prefixes"]}>
+    <Fragment slot="heading">
+
+### RadixTree
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Match a request against the longest registered text prefix. Compressed edges save nodes along unbranched paths. Prefixes match UTF-16 text without checking URL segment boundaries.
+
+    </Fragment>
+
+```ts title="radix-tree.ts"
+import { RadixTree } from "stellar-ds/radix-tree";
+
+const routes = new RadixTree<string>().set("/", "home").set("/api/", "service");
+console.log(routes.longestPrefixOf("/api/users")?.[1]);
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/count-min-sketch"]} apiLinks={[{ label: "API Reference", href: "/api/classes/countminsketch/" }]} useCases={["Traffic counts"]}>
+    <Fragment slot="heading">
+
+### CountMinSketch
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Estimate request counts using a fixed grid of counters. Collisions can raise the estimate, and the sketch cannot enumerate keys.
+
+    </Fragment>
+
+```ts title="count-min-sketch.ts"
+import { CountMinSketch } from "stellar-ds/count-min-sketch";
+
+const traffic = new CountMinSketch(1024, 4);
+traffic.add("/docs").add("/docs");
+console.log(traffic.estimate("/docs"));
 ```
 
 </CookbookRecipe>

@@ -3,7 +3,7 @@ title: stellar-ds
 description: Zero-dependency, pure-ESM, TypeScript-native data structures.
 template: splash
 hero:
-    tagline: Zero-dependency, pure-ESM TypeScript data structures. 18 production-tested collections built for clarity, tree-shaking, and predictable O(1) and O(log n) performance.
+    tagline: Zero-dependency, pure-ESM TypeScript data structures. 27 collections with typed APIs, runnable examples, and documented time and space costs.
     actions:
         - text: Getting Started
           link: /guides/getting-started/
@@ -25,7 +25,7 @@ import FeatureCard from "../../components/FeatureCard.astro";
 
 <div class="stellar-metrics">
     <a href="#complete-catalog" class="stellar-metric stellar-metric--sky">
-        <span class="stellar-metric-value">18</span>
+        <span class="stellar-metric-value">27</span>
         <span class="stellar-metric-title">Production Structures</span>
         <span class="stellar-metric-label">
             Caches, heaps, Red-Black trees, tries, graphs, and range trees.
@@ -56,8 +56,8 @@ import FeatureCard from "../../components/FeatureCard.astro";
         href="/guides/getting-started/"
         class="stellar-metric stellar-metric--violet"
     >
-        <span class="stellar-metric-value">&lt;= 4.1 KB</span>
-        <span class="stellar-metric-title">Per-Subpath Gzipped</span>
+        <span class="stellar-metric-value">&lt;= 5 KiB</span>
+        <span class="stellar-metric-title">Bundled Subpath (gzip)</span>
         <span class="stellar-metric-label">
             Import only the exact structure you need with CI-enforced budgets.
         </span>
@@ -113,11 +113,11 @@ import { Graph, dijkstra } from "stellar-ds/graph";
 import { LRUCache } from "stellar-ds/lru-cache";
 import { TreeMap } from "stellar-ds/tree-map";
 
-// Bounded O(1) cache backed by a single native Map
+// Bounded cache with direct eviction via a linked list
 const cache = new LRUCache<string, number>(500);
 cache.set("req:42", 200);
 
-// Red-Black TreeMap with O(log n) floor/ceil & range queries
+// Red-Black TreeMap with O(log n) bounds and O(log n + k) ranges
 const ticks = TreeMap.from([
     [1000, 42.5],
     [2000, 43.1],
@@ -142,8 +142,8 @@ dijkstra(net, "edge").get("db")?.distance; // 12
 
 <CardGrid>
     <FeatureCard title="Consistent Contract" icon="contract" accent="sky">
-        Every structure shares `size`, `isEmpty`, `clear()`, and native
-        iteration with fail-fast concurrent-modification checks and actionable
+        Iterable collections share `size`, `isEmpty`, `clear()`, and native
+        iteration. Structural changes invalidate iterators. Invalid inputs raise
         `TypeError` / `RangeError` messages.
     </FeatureCard>
     <FeatureCard
@@ -151,9 +151,8 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         icon="shield"
         accent="emerald"
     >
-        Verified with 258 tests, 439,000+ assertions, and 100% function / 99.99%
-        line coverage across 100k-element scale tests, differential model
-        suites, and Node LTS smoke checks. See [Engineering &amp;
+        Verified with 100k-element scale tests, differential model suites, and
+        Node LTS smoke checks. See [Engineering &amp;
         Testing](/guides/engineering-and-testing/).
     </FeatureCard>
     <FeatureCard title="TypeScript 7 Native" icon="code" accent="violet">
@@ -181,7 +180,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
     <CatalogCard
         title="Stack<T>"
         subpath="stellar-ds/stack"
-        badge="O(1) push/pop"
+        badge="Amortized O(1) push/pop"
         description="Explicit LIFO stack over a native array with constant-time push/pop and fail-fast iteration."
         href="/api/classes/stack/"
         accent="sky"
@@ -189,7 +188,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
     <CatalogCard
         title="Queue<T>"
         subpath="stellar-ds/queue"
-        badge="O(1) FIFO"
+        badge="Amortized O(1) FIFO"
         description="Strict FIFO queue composed over Deque to eliminate the O(n) copy cost of shifting arrays."
         href="/api/classes/queue/"
         accent="sky"
@@ -197,7 +196,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
     <CatalogCard
         title="Deque<T>"
         subpath="stellar-ds/deque"
-        badge="O(1) both ends"
+        badge="Amortized O(1) both ends"
         description="Power-of-2 circular ring buffer with bitmask indexing, random access, and hysteresis shrinking."
         href="/api/classes/deque/"
         accent="sky"
@@ -228,15 +227,15 @@ dijkstra(net, "edge").get("db")?.distance; // 12
     <CatalogCard
         title="LRUCache<K, V>"
         subpath="stellar-ds/lru-cache"
-        badge="O(1) LRU"
-        description="Single Map-backed Least-Recently-Used cache with non-promoting peeks, manual eviction, and zero node overhead."
+        badge="Expected O(1) LRU"
+        description="Linked-list recency tracking with a key index and direct eviction."
         href="/api/classes/lrucache/"
         accent="emerald"
     />
     <CatalogCard
         title="LFUCache<K, V>"
         subpath="stellar-ds/lfu-cache"
-        badge="O(1) LFU"
+        badge="Expected O(1) LFU"
         description="Least-Frequently-Used cache with LRU tie-breaking across O(1) frequency buckets."
         href="/api/classes/lfucache/"
         accent="emerald"
@@ -271,7 +270,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="TreeMap<K, V>"
         subpath="stellar-ds/tree-map"
         badge="Red-Black"
-        description="Self-balancing Red-Black tree with O(log n) floor, ceil, bounds, and inclusive range queries."
+        description="Red-Black tree with O(log n) bounds and O(log n + k) inclusive range queries."
         href="/api/classes/treemap/"
         accent="violet"
     />
@@ -279,7 +278,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="TreeSet<T>"
         subpath="stellar-ds/tree-set"
         badge="O(log n) bounds"
-        description="Sorted unique-value set composed over TreeMap with O(log n) bounds and range traversal."
+        description="Sorted unique-value set composed over TreeMap with O(log n) bounds and O(log n + k) range traversal."
         href="/api/classes/treeset/"
         accent="violet"
     />
@@ -295,7 +294,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="Graph<V, E>"
         subpath="stellar-ds/graph"
         badge="BFS / Dijkstra"
-        description="Directed or undirected weighted graph with standalone BFS, DFS, topological sort, and Dijkstra."
+        description="Weighted graphs with traversals, components, cycle detection, shortest paths, and minimum spanning trees."
         href="/api/classes/graph/"
         accent="violet"
     />
@@ -321,15 +320,15 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="BitSet"
         subpath="stellar-ds/bit-set"
         badge="Uint32Array"
-        description="Compact typed-array bit set (~32x smaller than Set) with word-level union, intersection, and difference."
+        description="Pack 32 consecutive flags per word for dense sets, with word-level union, intersection, and difference."
         href="/api/classes/bitset/"
         accent="amber"
     />
     <CatalogCard
         title="BloomFilter"
         subpath="stellar-ds/bloom-filter"
-        badge="O(k) lookup"
-        description="Probabilistic membership filter over BitSet with automatic optimal sizing for any target false-positive rate."
+        badge="O(m + k) lookup"
+        description="Probabilistic membership filter over BitSet with automatic sizing based on a target false-positive rate."
         href="/api/classes/bloomfilter/"
         accent="amber"
     />
@@ -352,9 +351,77 @@ dijkstra(net, "edge").get("db")?.distance; // 12
     <CatalogCard
         title="Comparators"
         subpath="stellar-ds/compare"
-        badge="O(1)"
+        badge="Total order"
         description="Safe relational ascending and reversed comparators for numbers, strings, and bigints with total NaN ordering."
         href="/api/functions/defaultcompare/"
         accent="amber"
+    />
+</CardGrid>
+
+## Indexes and Counting
+
+<CardGrid>
+    <CatalogCard
+        title="BiMap"
+        subpath="stellar-ds/bi-map"
+        description="Look up a status by name or recover its name from a code."
+        href="/api/classes/bimap/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="MultiMap"
+        subpath="stellar-ds/multi-map"
+        description="Group distinct members under each team."
+        href="/api/classes/multimap/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="MultiSet"
+        subpath="stellar-ds/multi-set"
+        description="Count repeated items without allocating a separate entry for each copy."
+        href="/api/classes/multiset/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="OrderedMultiMap"
+        subpath="stellar-ds/ordered-multi-map"
+        description="Group jobs under sorted deadlines."
+        href="/api/classes/orderedmultimap/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="IntervalTree"
+        subpath="stellar-ds/interval-tree"
+        description="Find all shifts covering a given time."
+        href="/api/classes/intervaltree/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="SortedArray"
+        subpath="stellar-ds/sorted-array"
+        description="Keep duplicate scores and find how many fall below a threshold."
+        href="/api/classes/sortedarray/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="SkipList"
+        subpath="stellar-ds/skip-list"
+        description="Keep unique sequence numbers in order."
+        href="/api/classes/skiplist/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="RadixTree"
+        subpath="stellar-ds/radix-tree"
+        description="Match a request against the longest registered text prefix."
+        href="/api/classes/radixtree/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="CountMinSketch"
+        subpath="stellar-ds/count-min-sketch"
+        description="Estimate request counts using a fixed grid of counters."
+        href="/api/classes/countminsketch/"
+        accent="violet"
     />
 </CardGrid>

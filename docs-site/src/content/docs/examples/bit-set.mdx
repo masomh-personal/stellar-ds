@@ -28,7 +28,7 @@ Allocated bit capacity: 64
 
 - **Word-level set algebra:** `union`, `intersection`, and `difference` combine 32 flags per CPU instruction across the backing `Uint32Array`, returning fresh `BitSet` instances without mutating the role templates.
 - **Exact subset check (`intersection` + `equals`):** Checking whether `effective` contains every permission in `requiredForExport` takes O(W) time with zero per-element allocations.
-- **Dense vs. sparse IDs:** `BitSet` allocates `ceil((maxIndex + 1) / 32)` words, so it shines for dense integer ranges (0..100,000). For sparse arbitrary IDs like 64-bit snowflakes or UUIDs, use native `Set` or [BloomFilter](/examples/bloom-filter/).
+- **Dense vs. sparse IDs:** `BitSet` allocates at least `ceil((maxIndex + 1) / 32)` words and can round capacity up when growing. A single high index can require megabytes. Use a native `Set` for sparse IDs that require exact membership.
 
 <Aside type="tip" title="Safe Out-of-Bounds Reads">
     `has(index)` returns `false` for out-of-bounds or non-integer indices

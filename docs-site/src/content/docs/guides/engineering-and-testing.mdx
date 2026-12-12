@@ -18,9 +18,9 @@ Picking a third-party data structures library is a risk decision. Every engineer
         conflicts, and no surprise install bloat in production builds.
     </FeatureCard>
     <FeatureCard title="Predictable Tail Latency" accent="emerald" icon="bolt">
-        Every advertised O(1) or O(log n) guarantee is worst-case or amortized
-        with explicit resizing bounds, avoiding sudden latency spikes under
-        load.
+        Balanced trees bound point operations by O(log n). Hash indexes use
+        expected costs, and growing buffers can occasionally copy their
+        contents.
     </FeatureCard>
     <FeatureCard title="Bugs Caught Before Runtime" accent="violet" icon="code">
         Strict TypeScript 7 signatures and compile-time type tests turn common
@@ -38,20 +38,20 @@ We treat classic software engineering principles as practical guardrails against
 
 ### Composition Over Inheritance
 
-None of the 18 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
+None of the 27 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
 
 - `Queue<T>` wraps `Deque<T>` and exposes only FIFO methods (`enqueue`, `dequeue`, `peek`) so callers cannot accidentally treat a queue like a random-access buffer.
 - `TreeSet<T>` wraps `TreeMap<T, undefined>` so Red-Black balancing code lives in one place.
 - `BloomFilter` wraps `BitSet` for compact bit storage rather than re-implementing `Uint32Array` math.
-- `LFUCache<K, V>` composes a `DoublyLinkedList` of ascending frequency buckets, each holding a `DoublyLinkedList` of entries, giving true worst-case O(1) eviction and deletion even across large frequency gaps.
+- `LFUCache<K, V>` composes a `DoublyLinkedList` of ascending frequency buckets, each holding a `DoublyLinkedList` of entries, giving expected O(1) eviction and deletion even across large frequency gaps.
 
 ### Explicit Boundaries & Single Responsibility
 
-Each module owns one job. Shared input validation lives in one internal module (`src/internal/validation.ts`) instead of being copy-pasted across 18 classes. Ordering logic lives in `src/compare.ts` and is injected into ordered structures via an explicit `Comparator<T>` argument in constructors, with convenient defaults on static factories (`BinaryHeap.min()`, `TreeMap.from()`).
+Each module owns one job. Shared input validation lives in one internal module (`src/internal/validation.ts`) instead of being copy-pasted across classes. Ordering logic lives in `src/compare.ts` and is injected into ordered structures via an explicit `Comparator<T>` argument in constructors, with convenient defaults on static factories (`BinaryHeap.min()`, `TreeMap.from()`).
 
 When a shared interface rule does not fit a structure honestly, we document the boundary rather than faking compliance:
 
-- `BloomFilter` hashes keys irreversibly and does not store original strings, so it intentionally omits `[Symbol.iterator]()` and `toArray()`.
+- `BloomFilter` and `CountMinSketch` hash keys and do not store original strings, so they omit `[Symbol.iterator]()` and `toArray()`.
 - `FenwickTree` and `SegmentTree` have fixed lengths after construction, so `clear()` resets every slot to `0` or `identity` without shrinking `size`.
 
 ### Keep It Simple & Iterative
@@ -217,7 +217,7 @@ Passing a few happy-path unit tests does not prove a data structure is safe for 
                     </td>
                     <td class="stellar-cx-desc">
                         Populates, queries, mutates, and drains 100,000 live
-                        elements on every single one of the 18 structures.
+                        elements in scale tests for core collections.
                     </td>
                     <td class="stellar-cx-desc">
                         Hidden O(n^2) slowdowns, call-stack overflows, resize
@@ -249,10 +249,7 @@ Passing a few happy-path unit tests does not prove a data structure is safe for 
         </table>
     </div>
     <div class="stellar-complexity-legend stellar-bench-footer">
-        <span>
-            All six layers run locally in under 1.5 seconds (258 tests, 439,000+
-            assertions, 100% function / 99.99% line coverage).
-        </span>
+        <span>Run the verification suite from the repository root.</span>
         <span class="stellar-legend-key">bun run check</span>
     </div>
 </div>
@@ -262,24 +259,34 @@ Passing a few happy-path unit tests does not prove a data structure is safe for 
 Writing assertions by hand only tests scenarios you already thought of. Differential testing compares a fast, complex structure against a slow, trivial reference model across tens of thousands of seeded random steps:
 
 ```ts title="differential-pattern.ts"
-// Fast O(log n) Red-Black tree verified against a simple O(n) sorted array
+import { TreeMap } from "stellar-ds/tree-map";
+
+const treeMap = TreeMap.from<number, number>([]);
+const reference = new Map<number, number>();
+let seed = 42;
+function draw(max: number) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor((seed / 2 ** 32) * max);
+}
 for (let step = 0; step < 100_000; step++) {
-    const op = randInt(rng, 4);
-    const key = randInt(rng, 256);
+    const op = draw(4);
+    const key = draw(256);
 
     if (op < 2) {
         treeMap.set(key, step);
         reference.set(key, step);
     } else if (op === 2) {
-        expect(treeMap.delete(key)).toBe(reference.delete(key));
-    } else {
-        expect(treeMap.get(key)).toBe(reference.get(key));
+        if (treeMap.delete(key) !== reference.delete(key))
+            throw Error(`delete at ${step}`);
+    } else if (treeMap.get(key) !== reference.get(key)) {
+        throw Error(`lookup at ${step}`);
     }
 
     if (step % 500 === 0) {
-        expect(treeMap.floor(key)).toEqual(reference.floor(key));
-        expect(treeMap.ceil(key)).toEqual(reference.ceil(key));
-        expect([...treeMap.range(0, key)]).toEqual(reference.range(0, key));
+        const expected = [...reference].sort(([a], [b]) => a - b);
+        if (JSON.stringify([...treeMap]) !== JSON.stringify(expected)) {
+            throw Error(`order at ${step}`);
+        }
     }
 }
 ```

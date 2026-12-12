@@ -4,6 +4,70 @@
  * @type {Record<string, { category: string; accent: "sky" | "emerald" | "violet" | "amber"; subpath: string; cookbookHref?: string; exampleHref?: string }>}
  */
 export const CLASS_META = {
+    bimap: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/bi-map",
+        cookbookHref: "/guides/structures-cookbook/#bimap",
+        exampleHref: "/examples/bi-map/",
+    },
+    multimap: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/multi-map",
+        cookbookHref: "/guides/structures-cookbook/#multimap",
+        exampleHref: "/examples/multi-map/",
+    },
+    multiset: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/multi-set",
+        cookbookHref: "/guides/structures-cookbook/#multiset",
+        exampleHref: "/examples/multi-set/",
+    },
+    orderedmultimap: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/ordered-multi-map",
+        cookbookHref: "/guides/structures-cookbook/#orderedmultimap",
+        exampleHref: "/examples/ordered-multi-map/",
+    },
+    intervaltree: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/interval-tree",
+        cookbookHref: "/guides/structures-cookbook/#intervaltree",
+        exampleHref: "/examples/interval-tree/",
+    },
+    sortedarray: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/sorted-array",
+        cookbookHref: "/guides/structures-cookbook/#sortedarray",
+        exampleHref: "/examples/sorted-array/",
+    },
+    skiplist: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/skip-list",
+        cookbookHref: "/guides/structures-cookbook/#skiplist",
+        exampleHref: "/examples/skip-list/",
+    },
+    radixtree: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/radix-tree",
+        cookbookHref: "/guides/structures-cookbook/#radixtree",
+        exampleHref: "/examples/radix-tree/",
+    },
+    countminsketch: {
+        category: "Indexes & Counting",
+        accent: "violet",
+        subpath: "stellar-ds/count-min-sketch",
+        cookbookHref: "/guides/structures-cookbook/#countminsketch",
+        exampleHref: "/examples/count-min-sketch/",
+    },
+
     stack: {
         category: "Linear & Bounded",
         accent: "sky",
@@ -191,6 +255,36 @@ export const SYMBOL_META = {
         links: [
             { label: "SegmentTree API", href: "/api/classes/segmenttree/" },
         ],
+    },
+    "api/functions/astar": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+    },
+    "api/functions/minimumspanningtree": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+    },
+    "api/functions/connectedcomponents": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+    },
+    "api/functions/stronglyconnectedcomponents": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+    },
+    "api/functions/hascycle": {
+        category: "Graph Algorithm",
+        accent: "violet",
+        subpath: "stellar-ds/graph",
+        links: [{ label: "Graph Example", href: "/examples/graph/" }],
     },
     "api/functions/bfs": {
         category: "Graph Algorithm",

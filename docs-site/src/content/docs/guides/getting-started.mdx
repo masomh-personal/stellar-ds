@@ -93,7 +93,7 @@ import { Deque, Queue, Stack } from "stellar-ds";
 
 ### Run your first priority queue
 
-Every collection shares a consistent surface (`size`, `isEmpty`, `clear()`, and native iteration) with O(1) or O(log n) guarantees and fail-fast concurrent-modification checks.
+Iterable collections share `size`, `isEmpty`, `clear()` and native iteration. `BloomFilter` and `CountMinSketch` retain no keys and cannot be iterated. See [operation and storage costs](/guides/choosing-a-structure/).
 
 </div>
 </div>
@@ -208,7 +208,7 @@ list.remove(a); // "a"
     />
     <CatalogCard
         title="Structures Cookbook"
-        description="Short summaries and runnable TypeScript recipes for all 18 structures."
+        description="Short summaries and runnable TypeScript recipes for all 27 structures."
         href="/guides/structures-cookbook/"
         badge="Recipes"
         accent="emerald"

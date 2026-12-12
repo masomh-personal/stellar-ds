@@ -26,8 +26,8 @@ All hourly buckets: [1200, 2300, 2500, 3100, 3050, 1900, 2200, 1600]
 
 ## Walkthrough & Tradeoffs
 
-- **O(log n) live increments (`add`) and replacements (`set`):** `add(index, delta)` updates only O(log n) Fenwick nodes, while `set(index, value)` writes the exact value to the backing array to avoid floating-point rounding drift.
-- **O(log n) window totals (`rangeSum`, `prefixSum`):** Any contiguous interval `[left, right]` resolves in two prefix lookups without scanning buckets.
+- **O(log n) updates:** The tree keeps the assigned value and compensates for rounding in aggregate nodes. Use integer cents and keep intermediate sums in the safe integer range for exact totals. Nonfinite intermediate sums throw `RangeError`.
+- **O(log n) window totals:** `rangeSum` cancels shared prefix nodes before adding the remaining terms.
 - **Sums only:** `FenwickTree` relies on subtraction (`prefixSum(right) - prefixSum(left - 1)`), so it applies to invertible sums. For range `min`, `max`, or custom monoid aggregates, use [SegmentTree](/examples/segment-tree/).
 
 <Aside type="note" title="Fixed-Length Semantics">

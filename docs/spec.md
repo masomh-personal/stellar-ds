@@ -1,4 +1,4 @@
-# `stellar-ds` Technical Specification (`1.0.0`)
+# `stellar-ds` Technical Specification (working tree)
 
 ## 1. Overview & Positioning
 
@@ -48,7 +48,7 @@ Every structure in `stellar-ds` adheres to the following contract:
 
 - Constructors require their essential dependencies explicitly (for example, `new BinaryHeap(compare)` always requires a `Comparator<T>`). No constructor-overload tricks to make comparators optional.
 - Convenience defaults live on static factories: `BinaryHeap.min()`, `BinaryHeap.max()`, `IndexedBinaryHeap.min()`, `IndexedBinaryHeap.max()`, and `X.from(iterable, ...)`.
-- `defaultCompare` uses relational `<` / `>` comparisons for `number | string | bigint`, never `a - b` (which fails on strings and overflows or produces `NaN` on `Infinity - Infinity`). On the fallback branch it establishes a total order on `NaN` (`NaN` equals `NaN` and sorts after every non-`NaN` value, including `Infinity`; `-0` and `+0` compare equal).
+- `defaultCompare` orders numbers before bigints before strings. Within each type it uses relational `<` / `>` comparisons for `number | string | bigint`, never `a - b` (which fails on strings and overflows or produces `NaN` on `Infinity - Infinity`). On the fallback branch it establishes a total order on `NaN` (`NaN` equals `NaN` and sorts after every non-`NaN` number, including `Infinity`; `-0` and `+0` compare equal).
 - Comparators must be pure and non-throwing. If a custom comparator throws mid-mutation, the structure is left in an unspecified state (matching Java `PriorityQueue` and `TreeMap`).
 
 ### 2.3 Shared Surface
@@ -66,8 +66,8 @@ toArray(): T[];
 - Mutators that do not return a removed element or node handle return `this` to allow chaining (`push`, `enqueue`, `pushFront`, `pushBack`, `clear`, `moveToFront`, `moveToBack`).
 - `DoublyLinkedList` insertion methods (`pushFront`, `pushBack`, `insertBefore`, `insertAfter`) return the newly created `ListNode<T>` handle so callers can perform O(1) subsequent operations.
 - `toArray()` always returns a fresh shallow array copy in the same order as `[Symbol.iterator]()`. Mutating the returned array never mutates the collection.
-- **Fixed-length structures (`FenwickTree`, `SegmentTree`):** `clear(): this` resets every slot to `0` or `identity` while keeping the fixed `size` unchanged.
-- **Non-iterable probabilistic structures (`BloomFilter`):** Because a Bloom filter hashes inputs irreversibly and does not store original items, it exposes `size`, `isEmpty`, and `clear(): this` but intentionally omits `[Symbol.iterator]()` and `toArray()`.
+- **Fixed-length structures (`FenwickTree`, `SegmentTree`):** `clear(): this` resets every slot to `0` or `identity` while keeping the fixed `size` unchanged. Iterators read live slots.
+- **Non-iterable probabilistic structures (`BloomFilter`, `CountMinSketch`):** Both expose `size`, `isEmpty`, and `clear(): this` but intentionally omit `[Symbol.iterator]()` and `toArray()`.
 
 ### 2.4 Error Policy
 
@@ -97,7 +97,27 @@ Every structurally mutable structure tracks an internal monotonic `#version` int
 
 ---
 
-## 3. Public API Signatures (`1.0.0`)
+## 3. Public API Signatures
+
+### Catalog extensions
+
+All iterable extensions have the shared surface in §2.3 and fail fast on membership or order changes. `from(items)` consumes iteration order. Native map and set costs are expected, growth is amortized, and ordering and combining costs count calls to user functions. See the selection guide for retained and temporary storage.
+
+| Export                 | Construction and operations                                                                                                                      | Order, cost and errors                                                                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BiMap<K,V>`           | `new BiMap()`, `from(entries)`, `set(k,v)`, `get(k)`, `getKey(v)`, `has(k)`, `hasValue(v)`, `delete(k)`, `deleteValue(v)`                        | Insertion order pairs, expected O(1). Reject a different owner of the same value with `RangeError` before changing either index.                                                                                                           |
+| `MultiMap<K,V>`        | `new MultiMap()`, `from(entries)`, `add(k,v)`, `get(k)`, `has(k,v)`, `delete(k,v)`, `deleteKey(k)`, `keyCount`                                   | Distinct pairs grouped in key then value insertion order. Expected O(1) except copying a bucket of b values costs O(b).                                                                                                                    |
+| `OrderedMultiMap<K,V>` | `new OrderedMultiMap(compare)`, `from(entries,compare)`, same operations as MultiMap plus inclusive `range(low,high)`                            | Comparator key order, insertion order within keys. O(log d) for d distinct keys plus output.                                                                                                                                               |
+| `MultiSet<T>`          | `new MultiSet()`, `from(items)`, `add(x)`, `count(x)`, `has(x)`, `delete(x)`, `deleteAll(x)`, `distinctSize`                                     | Repeats occurrences grouped by first insertion. Expected O(1) operations.                                                                                                                                                                  |
+| `SortedArray<T>`       | `new SortedArray(compare)`, `from(items,compare)`, `add(x)`, `delete(x)`, `has(x)`, `at(i)`, `lowerBound(x)`, `upperBound(x)`, `range(low,high)` | Stable sorted duplicates. O(log n) bounds, O(n) updates, O(1) indexed reads, O(log n + k) inclusive range.                                                                                                                                 |
+| `SkipList<T>`          | `new SkipList(compare, random?)`, `from(items,compare)`, `add(x)`, `has(x)`, `delete(x)`, `range(low,high)`                                      | Unique sorted items. Expected O(log n) search/update plus output, O(n) worst case.                                                                                                                                                         |
+| `IntervalTree<T>`      | `new IntervalTree()`, `from(entries)`, `set(start,end,value)`, `get(start,end)`, `delete(start,end)`, `overlaps(start,end)`, `atPoint(point)`    | Closed finite intervals keyed by endpoint pair, sorted by start then end. Augmented AVL, O(log n) updates, O(visited nodes) overlap traversal up to O(n). `RangeError` for reversed or nonfinite bounds.                                   |
+| `RadixTree<V>`         | `new RadixTree()`, `from(entries)`, `set(key,value)`, `get(key)`, `has(key)`, `delete(key)`, `prefixEntries(prefix)`, `longestPrefixOf(text)`    | Compressed UTF-16 paths, depth-first child insertion order. O(m) character comparisons for lookup plus subtree traversal for enumeration.                                                                                                  |
+| `CountMinSketch`       | `new CountMinSketch(width,depth)`, `add(key)`, `estimate(key)`, `width`, `depth`                                                                 | Non-iterable like BloomFilter. Counts string events, estimates can overcount. O(depth × (1 + key length)) time, O(width × depth) storage. Positive integer dimensions, depth <= 64 and product <= 2^30, invalid values throw `RangeError`. |
+
+Wrong string, numeric or comparator types throw `TypeError`. Deletions return a boolean except `deleteAll`, which returns the removed count. Multi-map reads return detached arrays. Counts and sizes include duplicates when supported.
+
+`connectedComponents(graph)` requires an undirected graph; `stronglyConnectedComponents(graph)` requires a directed graph. Both return `V[][]`. `hasCycle(graph)` supports both orientations. Except for amortized O(V + E α(V)) undirected cycle detection, these take O(V + E) time and at most O(V + E) space. Invalid instances throw `TypeError`, incompatible orientations throw `RangeError`.
 
 ### 3.1 `stellar-ds/compare`
 
@@ -111,7 +131,7 @@ export function defaultCompare<T extends Comparable>(a: T, b: T): number;
 export function reverseCompare<T>(compare: Comparator<T>): Comparator<T>;
 ```
 
-- `defaultCompare(a, b)` returns `-1` if `a < b`, `1` if `a > b`, otherwise `0` (with `NaN` equal to `NaN` and greater than every non-`NaN` value; `-0` and `+0` compare equal).
+- Within one type `defaultCompare(a, b)` returns `-1` if `a < b`, `1` if `a > b`, otherwise `0` (with `NaN` equal to `NaN` and greater than every non-`NaN` number; `-0` and `+0` compare equal).
 - `reverseCompare(compare)` throws `TypeError` if `typeof compare !== "function"`; returns `(a, b) => compare(b, a)`.
 
 ---
@@ -325,7 +345,7 @@ export class BinaryHeap<T> {
 
 ### 3.7 `stellar-ds/lru-cache`
 
-Least-Recently-Used (LRU) cache backed by a single native `Map<K, V>`.
+Least-Recently-Used (LRU) cache backed by a map from keys to doubly linked nodes.
 
 ```ts
 export class LRUCache<K, V> {
@@ -360,7 +380,7 @@ export class LRUCache<K, V> {
 - **Capacity:** Must be a finite positive integer `<= 1073741824`; otherwise throws `RangeError`.
 - **Order:** Entries are ordered from least-recently-used to most-recently-used (`keys()`, `values()`, `entries()`, `[Symbol.iterator]()`, `toArray()`).
 - **Recency:** `get(key)` and `set(key, value)` promote `key` to most-recently-used; `peek(key)` and `has(key)` do not mutate recency.
-- **Complexity:** `get`, `peek`, `has`, `set`, `delete`, `evict`, `clear`, `size`, `capacity`, `isEmpty`, `isFull` O(1); `toArray`, iterators O(n).
+- **Complexity:** `get`, `peek`, `has`, `set`, `delete`, `evict`, `size`, `capacity`, `isEmpty`, `isFull` expected O(1); `clear` O(n) or better; `toArray`, iterators O(n).
 
 ---
 
@@ -464,7 +484,7 @@ export class BitSet {
 ```
 
 - **Bounds & Errors:** `set`, `unset`, and `toggle` require a non-negative integer `< 1073741824` (`RangeError` otherwise). `has` returns `false` for out-of-bounds or non-integer indices. Set operations (`union`, `intersection`, `difference`, `symmetricDifference`, `equals`) throw `TypeError` if `other` is not a `BitSet`.
-- **Complexity:** `has`, `unset`, `size`, `isEmpty`, `bitLength` O(1); `set`, `toggle` O(1) amortized; set ops and `clear` O(W) where W is word count; `toArray`, `[Symbol.iterator]` O(W + k).
+- **Complexity:** `has`, `unset`, `size`, `isEmpty`, `bitLength` O(1); `set`, `toggle` O(1) in capacity or O(W) on growth, construction O(n + W); set ops and `clear` O(W) where W is word count; `toArray`, `[Symbol.iterator]` O(W + k).
 
 ---
 
@@ -473,7 +493,7 @@ export class BitSet {
 Prefix tree (`TrieMap<V>`) mapping string keys to arbitrary values with automatic branch pruning.
 
 - **Key operations:** `set`, `get`, `has`, `delete`, `hasPrefix`, `prefixEntries`, `prefixKeys`, `longestPrefixOf`, `keys`, `values`, `entries`, `toArray`, `[Symbol.iterator]`.
-- **Complexity:** O(m) where `m` is key/prefix length; prefix scans O(m + k).
+- **Complexity:** O(m) where `m` is key/prefix length; prefix scans O(m + k) for k matching characters.
 
 ---
 
@@ -487,6 +507,11 @@ Indexed binary heap (`IndexedBinaryHeap<K, V>`) combining a binary heap with a k
 ---
 
 ### 3.13 `stellar-ds/graph`
+
+Storage is O(V + E). Traversal frames use O(V) auxiliary space. Stop Dijkstra path reconstruction at the source, since `undefined` can be a vertex. Overflow yields an infinite distance, whereas unreachable vertices have no entry.
+
+- `aStar(graph, start, goal, heuristic)` returns `{ distance, path }` or `undefined` for missing or unreachable endpoints. Requires finite nonnegative numeric costs and consistent nonnegative finite estimates, zero at the goal. O((V + E) log V) time and O(V) extra space.
+- `minimumSpanningTree(graph)` returns Kruskal edges or `undefined` if disconnected. Undirected finite numeric weights, including negative values. O(V + E log(E + 1)) time and O(V + E) extra space. Both algorithms throw `TypeError` for wrong types and `RangeError` for invalid values, orientation or A* overflow.
 
 Directed or undirected weighted adjacency-map graph (`Graph<V, E>`) with standalone tree-shakeable algorithms: `bfs`, `dfs`, `topologicalSort` (Kahn's algorithm), and `dijkstra` (backed by `IndexedBinaryHeap`).
 
@@ -510,11 +535,13 @@ Sorted map (`TreeMap<K, V>`) backed by a Red-Black self-balancing BST, and sorte
 Probabilistic membership filter (`BloomFilter`) composed over `BitSet` using Kirsch-Mitzenmacher double hashing (`fnv1a32` + `murmix32`). Intentionally non-iterable (does not expose `[Symbol.iterator]` or `toArray`).
 
 - **Key operations:** `BloomFilter.optimal(expectedItems, falsePositiveRate?)`, `add`, `has`, `estimatedFalsePositiveRate`, `setBitCount`, `clear`.
-- **Complexity:** `add`, `has` O(k + len) where `k` is `hashCount`; zero false negatives.
+- **Complexity:** `add`, `has` O(k + len) where `k` is `hashCount`; zero false negatives. Automatic sizing reserves at least 32 bits. Coprime probe steps prevent early repetition but do not guarantee a false-positive rate.
 
 ---
 
 ### 3.16 `stellar-ds/fenwick-tree`
+
+Compensated sums reduce cancellation. Nonfinite node or query totals throw `RangeError`. Exact integer results require safe integer intermediates.
 
 Binary Indexed Tree (`FenwickTree`) backed by `Float64Array` for O(log n) point updates and prefix/range sums. Validates finite numeric inputs (`TypeError`/`RangeError`) and assigns values directly in `set()` to avoid float drift.
 
@@ -525,6 +552,8 @@ Binary Indexed Tree (`FenwickTree`) backed by `Float64Array` for O(log n) point 
 
 ### 3.17 `stellar-ds/segment-tree`
 
+Use immutable values, a pure non-throwing associative combine and a two-sided identity. Costs count combine calls.
+
 Iterative bottom-up segment tree (`SegmentTree<T>`) supporting any associative monoid `(combine, identity)`.
 
 - **Key operations:** `SegmentTree.sum`, `SegmentTree.min` (`Math.min`), `SegmentTree.max` (`Math.max`), `at`, `set`, `query(left, right)`, `clear` (resets slots to `identity`, preserves fixed `size`), `toArray`, `[Symbol.iterator]` (live reads).
@@ -534,27 +563,27 @@ Iterative bottom-up segment tree (`SegmentTree<T>`) supporting any associative m
 
 ### 3.18 `stellar-ds/lfu-cache`
 
-Worst-case O(1) Least-Frequently-Used cache (`LFUCache<K, V>`) composed over a `DoublyLinkedList` of ascending frequency buckets + `Map`.
+Expected O(1) Least-Frequently-Used cache (`LFUCache<K, V>`) composed over a `DoublyLinkedList` of ascending frequency buckets + `Map`.
 
 - **Key operations:** `from`, `get`, `peek`, `has`, `frequency`, `set`, `delete`, `evict`, `clear`, `keys`, `values`, `entries`, `toArray`, `[Symbol.iterator]`.
-- **Complexity:** `get`, `set`, `peek`, `has`, `frequency`, `delete`, `evict`, `clear` worst-case O(1).
+- **Complexity:** `get`, `set`, `peek`, `has`, `frequency`, `delete`, `evict` expected O(1).
 
 ---
 
 ### 3.19 `stellar-ds` (Root Barrel)
 
-Re-exports all public classes, functions, and types from every subpath (`./compare`, `./stack`, `./deque`, `./queue`, `./linked-list`, `./heap`, `./lru-cache`, `./disjoint-set`, `./ring-buffer`, `./bit-set`, `./trie`, `./indexed-heap`, `./graph`, `./tree-map`, `./tree-set`, `./bloom-filter`, `./fenwick-tree`, `./segment-tree`, and `./lfu-cache`). Because `"sideEffects": false` is set, bundlers tree-shake unused exports when importing from the root, while subpath imports guarantee minimal load even without a bundler.
+Re-exports all public classes, functions and types from the package subpaths. Because `"sideEffects": false` is set, bundlers tree-shake unused exports when importing from the root, while subpath imports guarantee minimal load even without a bundler.
 
 ---
 
 ## 4. Packaging, Tooling & Verification
 
-- **Package exports:** `.` plus all 19 structure/utility subpaths, each exposing `"types"` before `"import"` pointing to `dist/*.d.ts` and `dist/*.js`.
+- **Package exports:** `.` plus all 28 structure/utility subpaths, each exposing `"types"` before `"import"` pointing to `dist/*.d.ts` and `dist/*.js`.
 - **Published files:** `"files": ["dist", "README.md", "LICENSE"]`.
 - **Node.js LTS policy:** `"engines": { "node": ">=22" }`; `.node-version` pins `26` (Active LTS) for CI/publish tooling, with a Node 22/24/26 smoke-test matrix in CI.
 - **Dev tooling (`devDependencies` only):** `typescript`, `oxlint`, `oxfmt`, `@types/bun`.
 - **Tests & Coverage:** `bun:test` (`describe` + `test()`, never `it()`), organized into `Basics`, `Edge Cases`, and `Stress Tests` (deterministic seeded LCG inputs), with an enforced `bunfig.toml` coverage gate (`100%` functions, `98%` lines).
-- **CI gates:** Oxlint, Oxfmt `--check`, `tsc` typecheck (`isolatedDeclarations` + `verbatimModuleSyntax`) & build, `bun test` (with coverage thresholds), zero-dep Node LTS smoke test (`scripts/smoke-node.mjs` across Node 22, 24, and 26), `npx --yes publint`, and per-subpath bundle-size budget check (`scripts/check-size.mjs`).
+- **CI gates:** Oxlint, Oxfmt `--check`, `tsc` typecheck (`isolatedDeclarations` + `verbatimModuleSyntax`) & build, `bun test` (with coverage thresholds), zero-dep Node LTS smoke test (`scripts/smoke-node.mjs` across Node 22, 24, and 26), `npx --yes publint`, and separate entry and bundled gzip budgets. CI checks consumer types and snippets, tree invariants, example output, generated links and anchors.
 - **Benchmarks:** Committed in `benchmarks/` (`Deque` vs `Queue` vs `DoublyLinkedList` vs `Array.shift()`, `#private` vs TS `private`, and structure suites), runnable on both Bun and Node.
 - **Docs site (`docs-site/`):** Isolated Astro Starlight + `starlight-typedoc` project with its own `package.json`, deployed to Vercel at `stellar-ds.hamadeh.dev`.
 - **Publishing:** GitHub Actions OIDC trusted publishing with `--provenance` on published GitHub Releases.
@@ -563,4 +592,4 @@ Re-exports all public classes, functions, and types from every subpath (`./compa
 
 ## 5. Roadmap (`1.1.0+`)
 
-See [`docs/roadmap.md`](./roadmap.md) for the prioritized backlog of candidate structures (`BiMap`, `MultiMap`, `IntervalTree`, additional graph algorithms, and demand-driven candidates) along with explicit non-goals.
+See [`docs/roadmap.md`](./roadmap.md) for the implementation status and remaining candidates along with explicit non-goals.

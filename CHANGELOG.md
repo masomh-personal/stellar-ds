@@ -5,6 +5,25 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added BiMap, MultiMap, MultiSet, OrderedMultiMap, SortedArray, SkipList, IntervalTree, RadixTree and CountMinSketch with subpath exports and runnable examples.
+- Added connected components, strong components, cycle detection, A* and Kruskal minimum spanning trees to `stellar-ds/graph`.
+- Added standalone consumer type and snippet checks, internal link checks, bundled gzip budgets and Red-Black invariant checks. Corrected cache and range benchmark workloads.
+
+### Changed
+
+- Mixed primitive keys now sort by type (number, bigint, string). Supply a custom comparator for a different order. Numeric graph edges accept an omitted weight but reject explicit `undefined` in TypeScript.
+- LRU eviction now uses a linked list and one node per entry. DFS keeps one iterator per active vertex.
+- Bloom filters use coprime strides and a 32-bit minimum for automatic sizing. False positives can differ.
+
+### Fixed
+
+- Heap snapshots respect custom `undefined` priority. Fenwick nodes use compensated sums and reject nonfinite intermediate sums with `RangeError`.
+- Corrected deployment ordering, path reconstruction, API links and complexity guidance.
+
 ## [1.0.1] - 2026-12-09
 
 ### Changed

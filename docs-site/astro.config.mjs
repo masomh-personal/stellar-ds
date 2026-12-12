@@ -51,6 +51,7 @@ function expandApiSidebarPlugin() {
 
 export default defineConfig({
     site: "https://stellar-ds.hamadeh.dev",
+    redirects: { "/api": "/api/readme/" },
     prefetch: {
         prefetchAll: true,
         defaultStrategy: "hover",
@@ -198,6 +199,44 @@ export default defineConfig({
                                 {
                                     label: "Graph",
                                     slug: "examples/graph",
+                                },
+                            ],
+                        },
+                        {
+                            label: "Indexes & Counting",
+                            items: [
+                                { label: "BiMap", slug: "examples/bi-map" },
+                                {
+                                    label: "MultiMap",
+                                    slug: "examples/multi-map",
+                                },
+                                {
+                                    label: "MultiSet",
+                                    slug: "examples/multi-set",
+                                },
+                                {
+                                    label: "OrderedMultiMap",
+                                    slug: "examples/ordered-multi-map",
+                                },
+                                {
+                                    label: "IntervalTree",
+                                    slug: "examples/interval-tree",
+                                },
+                                {
+                                    label: "SortedArray",
+                                    slug: "examples/sorted-array",
+                                },
+                                {
+                                    label: "SkipList",
+                                    slug: "examples/skip-list",
+                                },
+                                {
+                                    label: "RadixTree",
+                                    slug: "examples/radix-tree",
+                                },
+                                {
+                                    label: "CountMinSketch",
+                                    slug: "examples/count-min-sketch",
                                 },
                             ],
                         },
