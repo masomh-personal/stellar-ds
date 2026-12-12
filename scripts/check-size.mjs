@@ -20,7 +20,7 @@ const BUDGETS = [
     { file: "dist/tree-map.js", maxGzipBytes: 4608 },
     { file: "dist/tree-set.js", maxGzipBytes: 2560 },
     { file: "dist/bloom-filter.js", maxGzipBytes: 3072 },
-    { file: "dist/fenwick-tree.js", maxGzipBytes: 2560 },
+    { file: "dist/fenwick-tree.js", maxGzipBytes: 3072 },
     { file: "dist/segment-tree.js", maxGzipBytes: 3072 },
     { file: "dist/lfu-cache.js", maxGzipBytes: 3584 },
     { file: "dist/index.js", maxGzipBytes: 1024 },

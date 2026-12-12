@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { SegmentTree } from "../src/segment-tree.js";
 
 describe("SegmentTree", () => {
@@ -42,6 +43,18 @@ describe("SegmentTree", () => {
     });
 
     describe("Edge Cases", () => {
+        test("noncommutative object values and identity can be frozen and reused", () => {
+            const identity = Object.freeze({ text: "" });
+            const tree = new SegmentTree(
+                [{ text: "a" }, { text: "b" }, { text: "c" }],
+                (a, b) => ({ text: a.text + b.text }),
+                identity
+            );
+            expect(tree.query(0, 2).text).toBe("abc");
+            tree.clear().set(1, { text: "x" });
+            expect(tree.query(0, 2).text).toBe("x");
+            expect(tree.at(0)).toBe(identity);
+        });
         test("validates combine function and index bounds", () => {
             expect(
                 () =>
@@ -150,21 +163,17 @@ describe("SegmentTree", () => {
             const ref = Array.from({ length: n }, (_, i) => (i * 37) % 1000);
             const tree = SegmentTree.min(ref);
 
-            let seed = 88888;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(88888);
 
             for (let step = 0; step < 5000; step++) {
-                if (nextRand() % 2 === 0) {
-                    const idx = nextRand() % n;
-                    const val = nextRand() % 1000;
+                if (randInt(rng, 2) === 0) {
+                    const idx = randInt(rng, n);
+                    const val = randInt(rng, 1000);
                     tree.set(idx, val);
                     ref[idx] = val;
                 } else {
-                    const a = nextRand() % n;
-                    const b = nextRand() % n;
+                    const a = randInt(rng, n);
+                    const b = randInt(rng, n);
                     const left = Math.min(a, b);
                     const right = Math.max(a, b);
                     let expected = Number.POSITIVE_INFINITY;
