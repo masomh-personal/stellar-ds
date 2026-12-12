@@ -1,6 +1,7 @@
 import { IndexedBinaryHeap } from "./indexed-heap.js";
+import { DisjointSet } from "./disjoint-set.js";
 import { Queue } from "./queue.js";
-import { Stack } from "./stack.js";
+import { assertFiniteNumber } from "./internal/validation.js";
 
 /**
  * Options for constructing a {@link Graph}.
@@ -50,7 +51,8 @@ export interface GraphEdge<V, E> {
 
 /**
  * Shortest-path entry returned for each reachable vertex by {@link dijkstra}.
- * Walk `previous` backward until `undefined` to reconstruct the path.
+ * Walk `previous` backward until reaching the source vertex. `undefined`
+ * can itself be a vertex, so it is not a reliable stopping condition.
  *
  * @typeParam V - Vertex identifier type.
  *
@@ -85,9 +87,11 @@ function assertGraph(graph: unknown, fnName: string): void {
 /**
  * Directed or undirected weighted graph backed by adjacency maps.
  *
- * Supports O(1) amortized vertex/edge insertion and lookup, O(deg(v))
+ * Uses O(V + E) storage. Supports expected amortized O(1) vertex/edge insertion and lookup, O(deg(v))
  * neighbor queries, and composes with standalone tree-shakeable algorithms
- * ({@link bfs}, {@link dfs}, {@link topologicalSort}, {@link dijkstra}).
+ * including {@link bfs}, {@link dfs}, {@link topologicalSort}, {@link dijkstra},
+ * {@link aStar}, {@link minimumSpanningTree}, {@link connectedComponents},
+ * {@link stronglyConnectedComponents} and {@link hasCycle}.
  *
  * @typeParam V - Vertex identifier type.
  * @typeParam E - Edge weight/metadata type (defaults to `number`).
@@ -279,7 +283,7 @@ export class Graph<V, E = number> {
     addEdge(
         from: V,
         to: V,
-        ...args: number extends E ? [weight?: E] : [weight: E]
+        ...args: number extends E ? [] | [weight: E] : [weight: E]
     ): this {
         const weight = args.length === 0 ? (1 as E) : (args[0] as E);
         this.addVertex(from);
@@ -585,35 +589,29 @@ function* dfsIterate<V, E>(
     if (!graph.hasVertex(start)) {
         return;
     }
-    const visited = new Set<V>();
-    const stack = new Stack<V>([start]);
-
-    while (!stack.isEmpty) {
-        const current = stack.pop() as V;
-        if (visited.has(current)) {
-            continue;
-        }
-        visited.add(current);
-        yield current;
+    const visited = new Set<V>([start]);
+    const stack = [graph.neighbors(start)];
+    yield start;
+    while (stack.length > 0) {
         if (getGraphVersion(graph) !== expectedVersion) {
             throw new Error("Graph was modified during traversal");
         }
-
-        const neighbors: V[] = [];
-        for (const [neighbor] of graph.neighbors(current)) {
-            if (!visited.has(neighbor)) {
-                neighbors.push(neighbor);
-            }
+        const next = stack.at(-1)!.next();
+        if (next.done) {
+            stack.pop();
+            continue;
         }
-        for (let i = neighbors.length - 1; i >= 0; i--) {
-            stack.push(neighbors[i] as V);
-        }
+        const [neighbor] = next.value;
+        if (visited.has(neighbor)) continue;
+        visited.add(neighbor);
+        stack.push(graph.neighbors(neighbor));
+        yield neighbor;
     }
 }
 
 /**
  * Iterative depth-first search starting from `start` using an explicit
- * {@link Stack} so deep graphs never overflow the call stack.
+ * stack of neighbor iterators so each vertex occupies at most one frame.
  *
  * Time complexity: O(V + E).
  *
@@ -706,11 +704,251 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
 }
 
 /**
+ * Groups undirected vertices in breadth-first order. O(V + E) time, O(V) space.
+ * @param graph - Undirected graph, including any isolated vertices.
+ * @returns Components in first vertex insertion order.
+ * @throws {TypeError} For a non-graph argument.
+ * @throws {RangeError} For a directed graph.
+ * @example
+ * ```ts
+ * import { Graph, connectedComponents } from "stellar-ds/graph";
+ * connectedComponents(Graph.undirected<number>().addEdge(1,2).addVertex(3)); // [[1,2],[3]]
+ * ```
+ */
+export function connectedComponents<V, E>(graph: Graph<V, E>): V[][] {
+    assertGraph(graph, "connectedComponents");
+    if (graph.isDirected)
+        throw new RangeError(
+            "connectedComponents() requires an undirected Graph, received a directed Graph"
+        );
+    const seen = new Set<V>();
+    const groups: V[][] = [];
+    for (const v of graph) {
+        if (seen.has(v)) continue;
+        const group = Array.from(bfs(graph, v));
+        for (const item of group) seen.add(item);
+        groups.push(group);
+    }
+    return groups;
+}
+
+/**
+ * Finds mutually reachable groups by iterative Kosaraju traversal.
+ * O(V + E) time and space.
+ * @param graph - Directed graph.
+ * @returns Strong components in topological order of their condensation.
+ * @throws {TypeError} For a non-graph argument.
+ * @throws {RangeError} For an undirected graph.
+ * @example
+ * ```ts
+ * import { Graph, stronglyConnectedComponents } from "stellar-ds/graph";
+ * stronglyConnectedComponents(Graph.directed<number>().addEdge(1,2).addEdge(2,1)); // [[1,2]]
+ * ```
+ */
+export function stronglyConnectedComponents<V, E>(graph: Graph<V, E>): V[][] {
+    assertGraph(graph, "stronglyConnectedComponents");
+    if (!graph.isDirected)
+        throw new RangeError(
+            "stronglyConnectedComponents() requires a directed Graph, received an undirected Graph"
+        );
+    const reverse = new Map<V, V[]>();
+    for (const v of graph) reverse.set(v, []);
+    const finish: V[] = [];
+    const seen = new Set<V>();
+    for (const v of graph) {
+        if (seen.has(v)) continue;
+        seen.add(v);
+        const frames = [{ vertex: v, edges: graph.neighbors(v) }];
+        while (frames.length) {
+            const frame = frames.at(-1)!;
+            const next = frame.edges.next();
+            if (next.done) {
+                finish.push(frame.vertex);
+                frames.pop();
+                continue;
+            }
+            const [to] = next.value;
+            reverse.get(to)!.push(frame.vertex);
+            if (!seen.has(to)) {
+                seen.add(to);
+                frames.push({ vertex: to, edges: graph.neighbors(to) });
+            }
+        }
+    }
+    seen.clear();
+    const groups: V[][] = [];
+    for (const v of finish.reverse()) {
+        if (seen.has(v)) continue;
+        const group = [v];
+        seen.add(v);
+        for (const current of group) {
+            for (const from of reverse.get(current)!) {
+                if (seen.has(from)) continue;
+                seen.add(from);
+                group.push(from);
+            }
+        }
+        groups.push(group);
+    }
+    return groups;
+}
+
+/**
+ * Checks for cycles, including self-loops. O(V + E) directed or
+ * O(V + E α(V)) amortized undirected time and O(V) space.
+ * @param graph - Graph of either orientation.
+ * @returns Whether any component contains a cycle.
+ * @throws {TypeError} For a non-graph argument.
+ * @example
+ * ```ts
+ * import { Graph, hasCycle } from "stellar-ds/graph";
+ * hasCycle(Graph.directed<number>().addEdge(1,1)); // true
+ * ```
+ */
+export function hasCycle<V, E>(graph: Graph<V, E>): boolean {
+    assertGraph(graph, "hasCycle");
+    if (graph.isDirected) return topologicalSort(graph) === undefined;
+    const components = new DisjointSet<V>();
+    for (const { from, to } of graph.edges()) {
+        if (!components.union(from, to)) return true;
+    }
+    return false;
+}
+
+/**
+ * Finds a minimum spanning tree by Kruskal's algorithm. Negative weights are
+ * allowed. O(V + E log(E + 1)) time and O(V + E) auxiliary space.
+ * @param graph - Undirected graph with finite numeric weights.
+ * @returns Selected edges in ascending weight order, or undefined if disconnected.
+ * Empty and singleton graphs return an empty array.
+ * @throws {TypeError} For a non-graph or non-numeric weight.
+ * @throws {RangeError} For directed graphs or nonfinite weights.
+ * @example
+ * ```ts
+ * import { Graph, minimumSpanningTree } from "stellar-ds/graph";
+ * const g = Graph.undirected<number>().addEdge(1,2,3).addEdge(2,3,1);
+ * minimumSpanningTree(g)?.map(edge => edge.weight); // [1,3]
+ * ```
+ */
+export function minimumSpanningTree<V>(
+    graph: Graph<V, number>
+): GraphEdge<V, number>[] | undefined {
+    assertGraph(graph, "minimumSpanningTree");
+    if (graph.isDirected)
+        throw new RangeError(
+            "minimumSpanningTree() requires an undirected Graph, received a directed Graph"
+        );
+    const edges = [...graph.edges()];
+    for (const edge of edges)
+        assertFiniteNumber(edge.weight, "minimumSpanningTree() weight");
+    edges.sort((a, b) => a.weight - b.weight);
+    const sets = new DisjointSet<V>();
+    const tree: GraphEdge<V, number>[] = [];
+    for (const edge of edges) {
+        if (sets.union(edge.from, edge.to)) tree.push(edge);
+    }
+    return tree.length + 1 >= graph.size ? tree : undefined;
+}
+
+/**
+ * Searches for a shortest path using A*. Validates consistency before early
+ * exit. O((V + E) log V) time and O(V) space for constant-cost estimates.
+ * @param graph - Graph with finite nonnegative numeric weights.
+ * @param start - Source vertex.
+ * @param goal - Destination vertex.
+ * @param heuristic - Pure, finite nonnegative estimate, zero at the goal.
+ * For every edge u to v, h(u) must not exceed weight + h(v).
+ * @returns Distance and inclusive path, or undefined for absent or unreachable endpoints.
+ * @throws {TypeError} For invalid graph, callback or numeric types.
+ * @throws {RangeError} For invalid weights, estimates or overflowing priorities.
+ * @example
+ * ```ts
+ * import { Graph, aStar } from "stellar-ds/graph";
+ * const g = Graph.directed<number>().addEdge(0,1).addEdge(1,2);
+ * aStar(g,0,2,(v,goal)=>Math.abs(goal-v))?.path; // [0,1,2]
+ * ```
+ */
+export function aStar<V>(
+    graph: Graph<V, number>,
+    start: V,
+    goal: V,
+    heuristic: (vertex: V, goal: V) => number
+): { distance: number; path: V[] } | undefined {
+    assertGraph(graph, "aStar");
+    if (typeof heuristic !== "function")
+        throw new TypeError(
+            `aStar() expects a heuristic function, received ${typeof heuristic}`
+        );
+    if (!graph.hasVertex(start) || !graph.hasVertex(goal)) return undefined;
+    const estimates = new Map<V, number>();
+    for (const vertex of graph) {
+        const h = heuristic(vertex, goal);
+        assertFiniteNumber(h, "aStar() estimate");
+        if (h < 0)
+            throw new RangeError(
+                `aStar() requires nonnegative estimates, received ${h}`
+            );
+        estimates.set(vertex, h);
+    }
+    if (estimates.get(goal) !== 0)
+        throw new RangeError(
+            `aStar() requires zero estimate at goal, received ${estimates.get(goal)}`
+        );
+    for (const u of graph) {
+        for (const [v, w] of graph.neighbors(u)) {
+            assertFiniteNumber(w, "aStar() weight");
+            if (w < 0)
+                throw new RangeError(
+                    `aStar() requires nonnegative weights, received ${w}`
+                );
+            const limit = w + estimates.get(v)!;
+            if (estimates.get(u)! > limit)
+                throw new RangeError(
+                    `aStar() requires consistent estimates <= ${limit}, received ${estimates.get(u)}`
+                );
+        }
+    }
+    const distances = new Map<V, number>([[start, 0]]);
+    const previous = new Map<V, V>();
+    const queue = IndexedBinaryHeap.min<V, number>([
+        [start, estimates.get(start)!],
+    ]);
+    const settled = new Set<V>();
+    while (!queue.isEmpty) {
+        const [u] = queue.pop()!;
+        const distance = distances.get(u)!;
+        if (u === goal || Object.is(u, goal)) {
+            const path = [u];
+            let cursor = u;
+            while (previous.has(cursor)) {
+                cursor = previous.get(cursor) as V;
+                path.push(cursor);
+            }
+            return { distance, path: path.reverse() };
+        }
+        settled.add(u);
+        for (const [v, w] of graph.neighbors(u)) {
+            if (settled.has(v)) continue;
+            const next = distance + w;
+            if (distances.has(v) && distances.get(v)! <= next) continue;
+            const priority = next + estimates.get(v)!;
+            assertFiniteNumber(priority, "aStar() priority");
+            distances.set(v, next);
+            previous.set(v, u);
+            queue.set(v, priority);
+        }
+    }
+    return undefined;
+}
+
+/**
  * Computes single-source shortest paths from `start` using Dijkstra's
  * algorithm backed by {@link IndexedBinaryHeap}. All traversed weights must be
  * finite non-negative numbers.
  *
- * Time complexity: O((V + E) log V).
+ * Time complexity: O((V + E) log V). Auxiliary space: O(V).
+ * Distances use JavaScript numbers. An overflowing shortest distance is
+ * `Infinity`; an unreachable vertex has no entry.
  *
  * @typeParam V - Vertex type.
  * @typeParam E - Edge weight type.

@@ -8,7 +8,7 @@ import source from "../../../../../examples/graph.ts?raw";
 
 ## The Problem
 
-A platform team models microservice dependencies as a directed weighted graph where each edge carries both network latency and protocol metadata. They need three distinct analyses on the same topology: a cycle-safe rollout order (`topologicalSort`), downstream blast-radius inspection (`bfs` and `dfs`), and the lowest-latency request path from the API gateway to the ledger database (`dijkstra`). Hand-rolling adjacency maps and priority queues for each query duplicates error-prone boilerplate. `Graph<V, E>` pairs O(1) adjacency storage with tree-shakeable standalone graph algorithms.
+A platform team models microservice dependencies as a directed weighted graph where each edge carries both network latency and protocol metadata. They need three distinct analyses on the same topology: a cycle-safe rollout order (`topologicalSort`), downstream blast-radius inspection (`bfs` and `dfs`), and the lowest-latency request path from the API gateway to the ledger database (`dijkstra`). Hand-rolling adjacency maps and priority queues for each query duplicates error-prone boilerplate. `Graph<V, E>` pairs O(V + E) adjacency storage with tree-shakeable standalone graph algorithms.
 
 ## Complete Example
 
@@ -17,13 +17,15 @@ A platform team models microservice dependencies as a directed weighted graph wh
 ## Expected Output
 
 ```text title="Output"
-Topological order: gateway -> auth -> orders -> users-db -> inventory -> ledger-db
+Deployment order: ledger-db -> inventory -> users-db -> orders -> auth -> gateway
 BFS from orders: orders, inventory, ledger-db
 DFS from orders: orders, inventory, ledger-db
 Fastest path to ledger-db: gateway -> orders -> inventory -> ledger-db (18ms)
 ```
 
 ## Walkthrough & Tradeoffs
+
+- **Dependencies first:** Edges run from callers to services they need. Reverse the topological order for deployment. When tracing predecessors, stop at the source because `undefined` can be a valid vertex. A distance of `Infinity` can indicate numeric overflow. An unreachable target has no entry.
 
 - **Typed edge payloads (`Graph<string, ServiceLink>`):** When the edge type `E` does not accept `number`, `addEdge(from, to, weight)` requires the third argument at compile time, and `dijkstra(mesh, start, getWeight)` requires a `getWeight` extractor.
 - **Shortest latency path (`dijkstra`):** Routing through `inventory` (6 + 5 + 7 = 18ms) beats the direct `orders -> ledger-db` link (6 + 28 = 34ms). `dijkstra` uses `IndexedBinaryHeap` internally for O((V + E) log V) runtime.

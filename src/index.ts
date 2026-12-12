@@ -11,7 +11,12 @@ export { DisjointSet } from "./disjoint-set.js";
 export { FenwickTree } from "./fenwick-tree.js";
 export {
     Graph,
+    aStar,
+    minimumSpanningTree,
     bfs,
+    connectedComponents,
+    stronglyConnectedComponents,
+    hasCycle,
     dfs,
     dijkstra,
     topologicalSort,

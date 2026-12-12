@@ -1,5 +1,15 @@
-import { Graph, bfs, dfs, dijkstra, topologicalSort } from "../src/graph.js";
+import {
+    Graph,
+    bfs,
+    dfs,
+    dijkstra,
+    topologicalSort,
+    hasCycle,
+    connectedComponents,
+    stronglyConnectedComponents,
+} from "../src/graph.js";
 import { bellmanFord } from "./helpers/models.js";
+import { aStar, minimumSpanningTree } from "../src/graph.js";
 import { createRng, randInt } from "./helpers/rng.js";
 
 function hasDirectedCycle(graph: Graph<number, number>): boolean {
@@ -40,8 +50,146 @@ function hasDirectedCycle(graph: Graph<number, number>): boolean {
 }
 
 describe("Graph Algorithm Properties", () => {
+    describe("Basics", () => {
+        test("A* decreases priorities and reconstructs paths through undefined", () => {
+            const g = Graph.directed<number | undefined>()
+                .addEdge(1, 3, 8)
+                .addEdge(1, undefined, 1)
+                .addEdge(undefined, 3, 1);
+            const result = aStar(g, 1, 3, (v) => (v === 3 ? 0 : 1));
+            expect(result).toEqual({ distance: 2, path: [1, undefined, 3] });
+            expect(aStar(g, 3, 1, () => 0)).toBeUndefined();
+            expect(aStar(g, 1, 9, () => 0)).toBeUndefined();
+            expect(aStar(g.addVertex(NaN), NaN, NaN, () => 0)?.path).toEqual([
+                NaN,
+            ]);
+        });
+        test("Kruskal ignores loops and cycles and rejects disconnected inputs", () => {
+            const g = Graph.undirected<number>()
+                .addEdge(1, 2, 4)
+                .addEdge(2, 3, -1)
+                .addEdge(1, 3, 1)
+                .addEdge(3, 3, -10);
+            expect(minimumSpanningTree(g)?.map((e) => e.weight)).toEqual([
+                -1, 1,
+            ]);
+            expect(minimumSpanningTree(g.addVertex(4))).toBeUndefined();
+            expect(minimumSpanningTree(g.clear())).toEqual([]);
+        });
+        test("components include isolates and detect cycles in either orientation", () => {
+            const graph = Graph.undirected<number>().addEdge(2, 1).addVertex(3);
+            expect(connectedComponents(graph)).toEqual([[2, 1], [3]]);
+            expect(hasCycle(graph)).toBe(false);
+            expect(hasCycle(graph.addEdge(1, 3).addEdge(2, 3))).toBe(true);
+            const dag = Graph.directed<number>()
+                .addEdge(0, 1)
+                .addEdge(0, 2)
+                .addEdge(1, 2)
+                .addEdge(2, 1)
+                .addEdge(2, 3);
+            expect(stronglyConnectedComponents(dag)).toEqual([
+                [0],
+                [1, 2],
+                [3],
+            ]);
+            expect([...dfs(dag, 0)]).toEqual([0, 1, 2, 3]);
+        });
+    });
+    describe("Edge Cases", () => {
+        test("validates weights, orientation and heuristic consistency before early exit", () => {
+            const g = Graph.directed<number>().addEdge(1, 2, 1);
+            expect(() => minimumSpanningTree(g)).toThrow(RangeError);
+            expect(() =>
+                minimumSpanningTree(
+                    Graph.undirected<number>().addEdge(1, 2, NaN)
+                )
+            ).toThrow(RangeError);
+            expect(() => aStar(g, 1, 2, null as never)).toThrow(TypeError);
+            for (const estimate of [NaN, -1, 2])
+                expect(() =>
+                    aStar(g, 1, 2, (v) => (v === 1 ? estimate : 0))
+                ).toThrow(RangeError);
+            expect(() => aStar(g, 1, 2, () => 1)).toThrow(RangeError);
+            expect(() => aStar(g.addEdge(2, 3, -1), 1, 2, () => 0)).toThrow(
+                RangeError
+            );
+            expect(() =>
+                aStar(
+                    g.addEdge(2, 3, 1e308).addEdge(3, 4, 1e308),
+                    1,
+                    4,
+                    () => 0
+                )
+            ).toThrow(RangeError);
+        });
+        test("rejects invalid orientations and supports undefined vertices and infinite distances", () => {
+            expect(() => connectedComponents(new Graph())).toThrow(RangeError);
+            expect(() =>
+                stronglyConnectedComponents(Graph.undirected())
+            ).toThrow(RangeError);
+            for (const fn of [
+                connectedComponents,
+                stronglyConnectedComponents,
+                hasCycle,
+            ])
+                expect(() => fn(null as never)).toThrow(TypeError);
+            const graph = Graph.directed<string | undefined>()
+                .addEdge("a", undefined, 1e308)
+                .addEdge(undefined, "b", 1e308);
+            const paths = dijkstra(graph, "a");
+            expect(paths.get("b")).toEqual({
+                distance: Infinity,
+                previous: undefined,
+            });
+            expect(paths.get(paths.get("b")!.previous)?.previous).toBe("a");
+            expect(stronglyConnectedComponents(graph)).toEqual([
+                ["a"],
+                [undefined],
+                ["b"],
+            ]);
+            expect(hasCycle(Graph.undirected<number>().addEdge(0, 0))).toBe(
+                true
+            );
+        });
+    });
     describe("Stress Tests", () => {
-        test("dijkstra matches Bellman-Ford across 30 seeded random directed and undirected weighted graphs", () => {
+        test("Kruskal agrees with a minimum crossing-edge scan on seeded graphs", () => {
+            const rng = createRng(12345);
+            for (let trial = 0; trial < 100; trial++) {
+                const graph = Graph.undirected<number>();
+                for (let i = 1; i < 12; i++)
+                    graph.addEdge(i - 1, i, randInt(rng, 20) - 10);
+                for (let i = 0; i < 30; i++)
+                    graph.addEdge(
+                        randInt(rng, 12),
+                        randInt(rng, 12),
+                        randInt(rng, 20) - 10
+                    );
+                const reached = new Set([0]);
+                let expected = 0;
+                while (reached.size < graph.size) {
+                    let best = Infinity,
+                        next = -1;
+                    for (const u of reached) {
+                        for (const [v, w] of graph.neighbors(u)) {
+                            if (!reached.has(v) && w < best) {
+                                best = w;
+                                next = v;
+                            }
+                        }
+                    }
+                    expect(next).not.toBe(-1);
+                    reached.add(next);
+                    expected += best;
+                }
+                const result = minimumSpanningTree(graph)!;
+                expect(result.length).toBe(graph.size - 1);
+                expect(result.reduce((sum, edge) => sum + edge.weight, 0)).toBe(
+                    expected
+                );
+            }
+        });
+        test("Dijkstra and zero-heuristic A* match Bellman-Ford across 30 seeded random directed and undirected weighted graphs", () => {
             const rng = createRng(20261205);
 
             for (let trial = 0; trial < 30; trial++) {
@@ -78,6 +226,9 @@ describe("Graph Algorithm Properties", () => {
                 for (const [v, expectedDist] of expected.entries()) {
                     const entry = result.get(v);
                     expect(entry?.distance).toBe(expectedDist);
+                    expect(aStar(g, start, v, () => 0)?.distance).toBe(
+                        expectedDist
+                    );
                 }
             }
         });
@@ -106,7 +257,21 @@ describe("Graph Algorithm Properties", () => {
                     }
                 }
 
+                if (!forceDag) g.addEdge(0, 1).addEdge(1, 0);
                 const cyclic = hasDirectedCycle(g);
+                expect(cyclic).toBe(!forceDag);
+                expect(hasCycle(g)).toBe(cyclic);
+                const components = stronglyConnectedComponents(g);
+                const reach = Array.from(g, (v) => new Set(bfs(g, v)));
+                expect(components.flat().length).toBe(n);
+                for (const v of g) {
+                    const expected = new Set(
+                        [...reach[v]!].filter((w) => reach[w]!.has(v))
+                    );
+                    expect(
+                        new Set(components.find((group) => group.includes(v)))
+                    ).toEqual(expected);
+                }
                 const order = topologicalSort(g);
 
                 if (cyclic) {

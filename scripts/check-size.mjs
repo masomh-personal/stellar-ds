@@ -16,7 +16,7 @@ const BUDGETS = [
     { file: "dist/bit-set.js", maxGzipBytes: 3584 },
     { file: "dist/trie.js", maxGzipBytes: 3584 },
     { file: "dist/indexed-heap.js", maxGzipBytes: 3584 },
-    { file: "dist/graph.js", maxGzipBytes: 4096 },
+    { file: "dist/graph.js", maxGzipBytes: 6656 },
     { file: "dist/tree-map.js", maxGzipBytes: 4608 },
     { file: "dist/tree-set.js", maxGzipBytes: 2560 },
     { file: "dist/bloom-filter.js", maxGzipBytes: 3072 },
