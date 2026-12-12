@@ -189,14 +189,16 @@
         "format": "oxfmt --write .",
         "format:check": "oxfmt --check .",
         "smoke:node": "node scripts/smoke-node.mjs",
-        "check:size": "node scripts/check-size.mjs",
+        "check:size": "node scripts/check-size.mjs && bun scripts/check-bundles.mjs",
+        "check:consumer": "node scripts/check-consumer.mjs",
+        "check:trees": "node scripts/check-tree-invariants.mjs",
         "bench": "bun run benchmarks/queue-vs-array.mjs && bun run benchmarks/private-fields.mjs && bun run benchmarks/structures.mjs",
         "docs": "bun run --cwd docs-site preview",
         "docs:dev": "bun run --cwd docs-site dev",
-        "docs:build": "bun run --cwd docs-site build",
+        "docs:build": "bun run --cwd docs-site build && bun scripts/check-links.mjs",
         "docs:preview": "bun run --cwd docs-site preview",
         "docs:verify-examples": "node scripts/verify-docs-examples.mjs",
-        "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size && bun run docs:verify-examples"
+        "check": "bun run format:check && bun run lint && bun run typecheck && bun run build && bun run test && bun run smoke:node && bun run check:size && bun run check:trees && bun run check:consumer && bun run docs:verify-examples"
     },
     "dependencies": {},
     "devDependencies": {
