@@ -1,0 +1,19 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+---
+
+<Search {...Astro.props} />
+<script>
+    // Starlight chooses Ctrl or ⌘ at runtime. Include the displayed keys in
+    // the button name without changing Pagefind's translated search label.
+    const button = document.querySelector("site-search button[data-open-modal]");
+    const label = button?.querySelector("span");
+    const keys = button?.querySelectorAll("kbd kbd");
+    if (button && label && keys?.length) {
+        const shortcut = Array.from(keys, (key) => key.textContent).join(" ");
+        // Starlight renders adjacent inline elements without word separators.
+        label.after(" ");
+        keys[0]?.after(" ");
+        button.setAttribute("aria-label", `${label.textContent} ${shortcut}`);
+    }
+</script>
