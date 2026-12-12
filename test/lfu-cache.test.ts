@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { LFUCache } from "../src/lfu-cache.js";
 
 describe("LFUCache", () => {
@@ -177,15 +178,11 @@ describe("LFUCache", () => {
             >();
             let tick = 0;
 
-            let seed = 654321;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(654321);
 
             for (let step = 0; step < 3000; step++) {
-                const op = nextRand() % 4;
-                const key = nextRand() % 48;
+                const op = randInt(rng, 4);
+                const key = randInt(rng, 48);
 
                 if (op === 0 || op === 1) {
                     cache.set(key, step);

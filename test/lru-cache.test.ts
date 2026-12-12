@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { LRUCache } from "../src/lru-cache.js";
 
 describe("LRUCache", () => {
@@ -100,6 +101,17 @@ describe("LRUCache", () => {
     });
 
     describe("Edge Cases", () => {
+        test("entry snapshots never expose internal list nodes or mutable tuples", () => {
+            const cache = new LRUCache<number, string>(2)
+                .set(-0, "zero")
+                .set(1, "one");
+            const result = cache.toArray();
+            expect(result[0]![0]).toBe(0);
+            result[0]![0] = 3;
+            result[0]![1] = "changed";
+            expect(cache.evict()).toEqual([0, "zero"]);
+            expect(cache.has(0)).toBe(false);
+        });
         test("empty cache returns undefined on get, peek, and evict", () => {
             const cache = new LRUCache<string, number>(3);
 
@@ -226,15 +238,11 @@ describe("LRUCache", () => {
             const capacity = 32;
             const cache = new LRUCache<number, number>(capacity);
             const reference: [number, number][] = [];
-            let seed = 1337;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(1337);
 
             for (let step = 0; step < 5000; step++) {
-                const op = nextRand() % 4;
-                const key = nextRand() % 64;
+                const op = randInt(rng, 4);
+                const key = randInt(rng, 64);
 
                 if (op === 0 || op === 1) {
                     const value = step;

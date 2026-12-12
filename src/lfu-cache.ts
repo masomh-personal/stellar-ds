@@ -13,8 +13,8 @@ interface LFUEntry<K, V> {
 }
 
 /**
- * Least-Frequently-Used (LFU) cache with worst-case O(1) `get`, `set`,
- * `delete`, `evict`, and `clear`, composed over a {@link DoublyLinkedList} of
+ * Least-Frequently-Used (LFU) cache with expected O(1) `get`, `set`,
+ * `delete` and `evict`, composed over a {@link DoublyLinkedList} of
  * ascending frequency buckets.
  *
  * Evicts the entry with the lowest access frequency, breaking ties by evicting
@@ -120,7 +120,7 @@ export class LFUCache<K, V> {
     /**
      * Returns whether `key` exists in the cache without incrementing its frequency.
      *
-     * Time complexity: O(1).
+     * Time complexity: expected O(1).
      *
      * @param key - Key to check.
      * @returns `true` if present, `false` otherwise.
@@ -133,7 +133,7 @@ export class LFUCache<K, V> {
      * Returns the cached value for `key` without incrementing its frequency,
      * or `undefined` if absent.
      *
-     * Time complexity: O(1).
+     * Time complexity: expected O(1).
      *
      * @param key - Key to look up.
      * @returns Cached value, or `undefined` when absent.
@@ -145,7 +145,7 @@ export class LFUCache<K, V> {
     /**
      * Returns the current access frequency of `key`, or `0` if absent.
      *
-     * Time complexity: O(1).
+     * Time complexity: expected O(1).
      *
      * @param key - Key to inspect.
      * @returns Positive access frequency, or `0` when absent.
@@ -158,7 +158,7 @@ export class LFUCache<K, V> {
      * Returns the cached value for `key` and increments its access frequency,
      * or returns `undefined` if absent.
      *
-     * Time complexity: O(1).
+     * Time complexity: expected O(1).
      *
      * @param key - Key to look up.
      * @returns Cached value, or `undefined` when absent.
@@ -178,7 +178,7 @@ export class LFUCache<K, V> {
      * - Updating an existing key increments its frequency and marks it most-recently-used in its new bucket.
      * - Inserting a new key when full evicts the least-frequently-used (LRU tie-broken) entry first.
      *
-     * Time complexity: O(1).
+     * Time complexity: expected O(1).
      *
      * @param key - Key to insert or update.
      * @param value - Value to associate with `key`.
@@ -218,7 +218,7 @@ export class LFUCache<K, V> {
     /**
      * Removes `key` from the cache if present.
      *
-     * Time complexity: O(1).
+     * Time complexity: expected O(1).
      *
      * @param key - Key to remove.
      * @returns `true` if `key` existed and was removed, `false` otherwise.
@@ -243,7 +243,7 @@ export class LFUCache<K, V> {
      * Explicitly removes and returns the least-frequently-used (LRU tie-broken)
      * `[key, value]` pair, or `undefined` if empty.
      *
-     * Time complexity: O(1).
+     * Time complexity: expected O(1).
      *
      * @returns The evicted `[key, value]` tuple, or `undefined` when empty.
      */
@@ -259,7 +259,7 @@ export class LFUCache<K, V> {
     /**
      * Removes all entries from the cache.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(n) or better, depending on Map.clear().
      *
      * @returns `this` for method chaining.
      */
