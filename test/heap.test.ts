@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { BinaryHeap } from "../src/heap.js";
 
 interface ScheduledJob {
@@ -120,6 +121,16 @@ describe("BinaryHeap", () => {
     });
 
     describe("Edge Cases", () => {
+        test("sorted snapshots honor undefined priority without consuming entries", () => {
+            const heap = new BinaryHeap<number | undefined>(
+                (a, b) => (a ?? 0) - (b ?? 0),
+                [1, undefined, 2, undefined]
+            );
+            const expected = [undefined, undefined, 1, 2];
+            const result = heap.toSortedArray();
+            expect(result).toEqual(expected);
+            expect([...heap.drain()]).toEqual(expected);
+        });
         test("constructor validates comparator and throws descriptive TypeError", () => {
             expect(
                 () =>
@@ -265,10 +276,9 @@ describe("BinaryHeap", () => {
             const count = 10_000;
             const values: number[] = [];
 
-            let seed = 123456789;
+            const rng = createRng(123456789);
             for (let i = 0; i < count; i++) {
-                seed = (1664525 * seed + 1013904223) >>> 0;
-                values.push((seed % 20_000) - 10_000);
+                values.push(randInt(rng, 20_000) - 10_000);
             }
 
             const minHeap = BinaryHeap.min(values);

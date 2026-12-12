@@ -62,15 +62,16 @@ export type Comparator<T> = (a: T, b: T) => number;
 /**
  * Default ascending comparator for `number`, `string`, and `bigint` values.
  *
- * Uses `<` / `>` instead of subtraction. Orders `NaN` equal to `NaN` and
+ * Orders numbers before bigints before strings, without coercion.
+ * Uses `<` / `>` within a type. Orders `NaN` equal to `NaN` and
  * greater than all non-`NaN` numbers; `-0` and `+0` compare equal (`0`).
  *
- * Time complexity: O(1).
+ * Time complexity: O(1) for numbers, up to O(L) for L digits or code units.
  *
  * @typeParam T - A `number`, `string`, or `bigint` subtype.
  * @param a - First value.
  * @param b - Second value.
- * @returns `-1` if `a < b`, `1` if `a > b`, otherwise `0` (`NaN` sorts last).
+ * @returns `-1`, `1` or `0` for earlier, later or equivalent values.
  *
  * @example
  * ```ts
@@ -83,6 +84,9 @@ export type Comparator<T> = (a: T, b: T) => number;
  * ```
  */
 export function defaultCompare<T extends Comparable>(a: T, b: T): number {
+    if (typeof a !== typeof b) {
+        return typeof a === "number" || typeof b === "string" ? -1 : 1;
+    }
     if (a < b) {
         return -1;
     }
