@@ -5,6 +5,29 @@ import spaceGroteskLatin from "@fontsource-variable/space-grotesk/files/space-gr
 import haskligBold from "../styles/fonts/Hasklig-Bold.woff2?url";
 import haskligRegular from "../styles/fonts/Hasklig-Regular.woff2?url";
 
+const { entry, id, head } = Astro.locals.starlightRoute;
+if (id.startsWith("api/")) {
+    const index = id === "api/readme";
+    const title = index ? "API Reference" : entry.data.title;
+    // TypeDoc puts the symbol summary after the first source link.
+    const summary = entry.body?.match(/^Defined in:[^\n]*\n\n(.+?)\n\n/ms)?.[1]
+        ?.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/[`\\]/g, "")
+        .replace(/\s+/g, " ")
+        .split(/(?<=\.) /)[0];
+    const description = index
+        ? "Browse the stellar-ds TypeScript API by class, function, interface, or type alias."
+        : `${title}: ${summary || "TypeScript API reference and usage examples for stellar-ds."}`;
+    for (const item of head) {
+        if (item.tag === "title" && index) item.content = "API Reference | stellar-ds";
+        if (item.tag !== "meta" || !item.attrs) continue;
+        if (item.attrs.property === "og:title") item.attrs.content = title;
+        if (item.attrs.name === "description" || item.attrs.property === "og:description") {
+            item.attrs.content = description;
+        }
+    }
+}
+
 // Preload the 4 above-the-fold font files (2 variable + 2 static mono weights)
 // so `font-display: optional` resolves before first paint with zero FOUT or FOIT.
 const preloadedFonts = [
@@ -16,6 +39,8 @@ const preloadedFonts = [
 ---
 
 <Default><slot /></Default>
+<meta property="og:image" content={new URL("/social.png", Astro.site).href} />
+<meta property="og:image:alt" content="stellar-ds: TypeScript data structures and algorithms" />
 {/* Hold Chrome Paint Holding until header, left sidebar, right TOC, and main content
     are parsed so MPA navigation paints in one atomic frame with no partial blackout. */}
 <link rel="expect" href="#stellar-footer" blocking="render" />
