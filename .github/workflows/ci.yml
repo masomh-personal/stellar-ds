@@ -62,7 +62,7 @@ jobs:
             - name: Consumer declarations and snippets (TypeScript 5)
               run: node scripts/check-consumer.mjs docs-site/node_modules/typescript/bin/tsc
 
-            - name: Build documentation and verify internal links
+            - name: Build documentation and verify links, SEO metadata and sitemap
               run: bun run docs:build
 
     smoke-node:
