@@ -1,8 +1,8 @@
-# `stellar-ds` Roadmap (`1.1.0+`)
+# `stellar-ds` Roadmap (`2.0.0+`)
 
 Prioritized backlog of candidate data structures and graph algorithms for future releases. Every addition follows the core library contract (zero runtime dependencies, pure ESM subpath export, TypeScript 7 strict + `isolatedDeclarations`, full fail-fast semantics where applicable, deterministic differential tests, and per-subpath gzip size budgets).
 
-## Implemented in the working tree
+## Implemented in 2.0.0
 
 - BiMap, MultiMap, MultiSet and OrderedMultiMap.
 - SortedArray, SkipList, RadixTree and CountMinSketch.

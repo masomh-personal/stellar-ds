@@ -1,6 +1,6 @@
 {
     "name": "stellar-ds",
-    "version": "1.0.1",
+    "version": "2.0.0",
     "description": "Zero-dependency, pure-ESM, TypeScript-native data structures and algorithms",
     "keywords": [
         "algorithms",

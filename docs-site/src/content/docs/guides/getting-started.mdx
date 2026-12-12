@@ -9,6 +9,10 @@ import CookbookRecipe from "../../../components/CookbookRecipe.astro";
 
 Get up and running with `stellar-ds` in under a minute. Every structure ships as a standalone, zero-dependency pure-ESM subpath with full TypeScript types.
 
+## Upgrading from 1.x
+
+Version 2 orders mixed keys by type: numbers, then bigints, then strings. Rebuild any persisted sorted data using the new order or pass a custom comparator. For numeric graphs, omit the third argument to `addEdge` to use weight `1` instead of passing `undefined`. Fenwick trees now throw `RangeError` on nonfinite intermediate sums.
+
 ## Installation & Setup
 
 <div class="stellar-steps">

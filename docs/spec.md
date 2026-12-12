@@ -590,6 +590,6 @@ Re-exports all public classes, functions and types from the package subpaths. Be
 
 ---
 
-## 5. Roadmap (`1.1.0+`)
+## 5. Roadmap (`2.0.0+`)
 
 See [`docs/roadmap.md`](./roadmap.md) for the implementation status and remaining candidates along with explicit non-goals.
