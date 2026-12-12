@@ -18,9 +18,11 @@ import {
 import { createRng, randInt } from "./helpers/rng.js";
 
 describe("Differential Model Tests", () => {
-    describe("Stress Tests", () => {
+    describe.each([0, 987654])("Stress Tests (seed offset %i)", (offset) => {
         test("TreeMap matches SortedArrayMap across 100,000 mixed ops including floor/ceil/range", () => {
-            const rng = createRng(10001);
+            let deletions = 0;
+            let hits = 0;
+            const rng = createRng(offset + 10001);
             const map = TreeMap.from<number, number>([]);
             const ref = new SortedArrayMap<number, number>(defaultCompare);
             const domain = 256;
@@ -32,8 +34,10 @@ describe("Differential Model Tests", () => {
                     map.set(key, step);
                     ref.set(key, step);
                 } else if (op === 2) {
+                    if (ref.get(key) !== undefined) deletions++;
                     expect(map.delete(key)).toBe(ref.delete(key));
                 } else {
+                    if (ref.get(key) !== undefined) hits++;
                     expect(map.get(key)).toBe(ref.get(key));
                 }
 
@@ -53,10 +57,12 @@ describe("Differential Model Tests", () => {
             const expected = ref.toArray();
             const result = map.toArray();
             expect(result).toEqual(expected);
+            expect(deletions).toBeGreaterThan(0);
+            expect(hits).toBeGreaterThan(0);
         });
 
         test("TreeSet matches SortedArrayMap across 100,000 mixed ops", () => {
-            const rng = createRng(10002);
+            const rng = createRng(offset + 10002);
             const set = TreeSet.from<number>([]);
             const ref = new SortedArrayMap<number, undefined>(defaultCompare);
             const domain = 256;
@@ -84,7 +90,7 @@ describe("Differential Model Tests", () => {
         });
 
         test("IndexedBinaryHeap matches reference Map across 100,000 mixed ops", () => {
-            const rng = createRng(10003);
+            const rng = createRng(offset + 10003);
             const pq = IndexedBinaryHeap.min<number, number>();
             const ref = new Map<number, number>();
             const domain = 128;
@@ -120,7 +126,12 @@ describe("Differential Model Tests", () => {
         });
 
         test("LFUCache matches reference LFU model across 100,000 mixed ops", () => {
-            const rng = createRng(10004);
+            let evictions = 0;
+            let hits = 0;
+            let misses = 0;
+            let deleted = 0;
+            let updates = 0;
+            const rng = createRng(offset + 10004);
             const capacity = 32;
             const cache = new LFUCache<number, number>(capacity);
             const ref = new Map<
@@ -137,11 +148,13 @@ describe("Differential Model Tests", () => {
                     cache.set(key, step);
                     const existing = ref.get(key);
                     if (existing !== undefined) {
+                        updates++;
                         existing.value = step;
                         existing.freq++;
                         existing.tick = ++tick;
                     } else {
                         if (ref.size >= capacity) {
+                            evictions++;
                             let victimKey = -1;
                             let minFreq = Number.POSITIVE_INFINITY;
                             let minTick = Number.POSITIVE_INFINITY;
@@ -161,6 +174,8 @@ describe("Differential Model Tests", () => {
                         ref.set(key, { value: step, freq: 1, tick: ++tick });
                     }
                 } else if (op === 2) {
+                    if (ref.has(key)) hits++;
+                    else misses++;
                     const actual = cache.get(key);
                     const existing = ref.get(key);
                     if (existing !== undefined) {
@@ -169,6 +184,7 @@ describe("Differential Model Tests", () => {
                     }
                     expect(actual).toBe(existing?.value);
                 } else {
+                    if (ref.has(key)) deleted++;
                     expect(cache.delete(key)).toBe(ref.delete(key));
                 }
             }
@@ -178,10 +194,20 @@ describe("Differential Model Tests", () => {
                 expect(cache.peek(k)).toBe(meta.value);
                 expect(cache.frequency(k)).toBe(meta.freq);
             }
+            expect(evictions).toBeGreaterThan(0);
+            expect(hits).toBeGreaterThan(0);
+            expect(misses).toBeGreaterThan(0);
+            expect(deleted).toBeGreaterThan(0);
+            expect(updates).toBeGreaterThan(0);
         });
 
         test("LRUCache matches reference LRU model across 100,000 mixed ops", () => {
-            const rng = createRng(10005);
+            let evictions = 0;
+            let hits = 0;
+            let misses = 0;
+            let deleted = 0;
+            let updates = 0;
+            const rng = createRng(offset + 10005);
             const capacity = 32;
             const cache = new LRUCache<number, number>(capacity);
             const ref = new Map<number, number>();
@@ -193,13 +219,17 @@ describe("Differential Model Tests", () => {
                 if (op < 2) {
                     cache.set(key, step);
                     if (ref.has(key)) {
+                        updates++;
                         ref.delete(key);
                     } else if (ref.size >= capacity) {
+                        evictions++;
                         const oldest = ref.keys().next().value as number;
                         ref.delete(oldest);
                     }
                     ref.set(key, step);
                 } else if (op === 2) {
+                    if (ref.has(key)) hits++;
+                    else misses++;
                     const actual = cache.get(key);
                     if (ref.has(key)) {
                         const val = ref.get(key) as number;
@@ -210,6 +240,7 @@ describe("Differential Model Tests", () => {
                         expect(actual).toBe(undefined);
                     }
                 } else {
+                    if (ref.has(key)) deleted++;
                     expect(cache.delete(key)).toBe(ref.delete(key));
                 }
             }
@@ -217,18 +248,25 @@ describe("Differential Model Tests", () => {
             const expected = [...ref.entries()];
             const result = cache.toArray();
             expect(result).toEqual(expected);
+            expect(evictions).toBeGreaterThan(0);
+            expect(hits).toBeGreaterThan(0);
+            expect(misses).toBeGreaterThan(0);
+            expect(deleted).toBeGreaterThan(0);
+            expect(updates).toBeGreaterThan(0);
         });
 
         test("Deque matches reference array across 100,000 mixed ops", () => {
-            const rng = createRng(10006);
+            let resizes = 0;
+            const rng = createRng(offset + 10006);
             const deque = new Deque<number>();
-            // Use a circular reference buffer so 100k shift/unshift is also O(1)
+            // Bound the reference array to keep shifts cheap.
             const ref: number[] = [];
 
             for (let step = 0; step < 100_000; step++) {
                 const op = randInt(rng, 4);
                 // Keep length modest (< 256) so ref.unshift/shift stays fast while still crossing 16/32/64/128 resize bounds
                 const forcePop = ref.length >= 200;
+                if (ref.length > 128) resizes++;
                 if (!forcePop && op === 0) {
                     deque.pushBack(step);
                     ref.push(step);
@@ -245,10 +283,11 @@ describe("Differential Model Tests", () => {
             const expected = ref;
             const result = deque.toArray();
             expect(result).toEqual(expected);
+            expect(resizes).toBeGreaterThan(0);
         });
 
         test("FenwickTree matches brute-force sums across 10,000 mixed ops", () => {
-            const rng = createRng(10007);
+            const rng = createRng(offset + 10007);
             const n = 256;
             const ref = new Array<number>(n).fill(0);
             const ft = new FenwickTree(n);
@@ -277,7 +316,7 @@ describe("Differential Model Tests", () => {
         });
 
         test("SegmentTree matches brute-force min and non-commutative monoid across 10,000 ops", () => {
-            const rng = createRng(10008);
+            const rng = createRng(offset + 10008);
             const n = 64;
             const chars = ["a", "b", "c", "d"];
             const ref = Array.from(
@@ -306,7 +345,7 @@ describe("Differential Model Tests", () => {
         });
 
         test("DisjointSet matches naive BFS component labeling across 10,000 ops", () => {
-            const rng = createRng(10009);
+            const rng = createRng(offset + 10009);
             const n = 300;
             const ds = new DisjointSet<number>();
             for (let i = 0; i < n; i++) {
@@ -331,7 +370,7 @@ describe("Differential Model Tests", () => {
         });
 
         test("BitSet set operations match native Set across 10,000 ops and word boundaries", () => {
-            const rng = createRng(10010);
+            const rng = createRng(offset + 10010);
             const a = new BitSet();
             const b = new BitSet();
             const refA = new Set<number>();
@@ -384,6 +423,8 @@ describe("Differential Model Tests", () => {
             expect(a.symmetricDifference(b).toArray()).toEqual(expectedSymDiff);
             expect(a.equals(BitSet.from(refA))).toBe(true);
             expect(b.equals(BitSet.from(refB))).toBe(true);
+            expect(refA.size).toBeGreaterThan(0);
+            expect(refB.size).toBeGreaterThan(0);
         });
     });
 });

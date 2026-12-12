@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { TreeMap } from "../src/tree-map.js";
 
 describe("TreeMap", () => {
@@ -258,15 +259,11 @@ describe("TreeMap", () => {
             const map = TreeMap.from<number, number>([]);
             const ref = new Map<number, number>();
 
-            let seed = 314159;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(314159);
 
             for (let step = 0; step < 8000; step++) {
-                const op = nextRand() % 3;
-                const key = nextRand() % 512;
+                const op = randInt(rng, 3);
+                const key = randInt(rng, 512);
                 if (op === 0 || op === 1) {
                     map.set(key, step);
                     ref.set(key, step);

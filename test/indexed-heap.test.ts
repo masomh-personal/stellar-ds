@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { IndexedBinaryHeap } from "../src/indexed-heap.js";
 
 describe("IndexedBinaryHeap", () => {
@@ -213,18 +214,14 @@ describe("IndexedBinaryHeap", () => {
             const pq = IndexedBinaryHeap.min<number, number>();
             const ref = new Map<number, number>();
 
-            let seed = 77777;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(77777);
 
             for (let step = 0; step < 5000; step++) {
-                const op = nextRand() % 4;
-                const key = nextRand() % 128;
+                const op = randInt(rng, 4);
+                const key = randInt(rng, 128);
 
                 if (op === 0 || op === 1) {
-                    const val = nextRand() % 1000;
+                    const val = randInt(rng, 1000);
                     pq.set(key, val);
                     ref.set(key, val);
                 } else if (op === 2) {

@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { RingBuffer } from "../src/ring-buffer.js";
 
 describe("RingBuffer", () => {
@@ -171,14 +172,10 @@ describe("RingBuffer", () => {
             const rb = new RingBuffer<number>(capacity);
             const ref: number[] = [];
 
-            let seed = 987654321;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(987654321);
 
             for (let step = 0; step < 10_000; step++) {
-                const op = nextRand() % 5;
+                const op = randInt(rng, 5);
                 if (op < 3) {
                     rb.push(step);
                     if (ref.length === capacity) {

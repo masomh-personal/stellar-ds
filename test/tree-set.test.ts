@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { TreeSet } from "../src/tree-set.js";
 
 describe("TreeSet", () => {
@@ -91,15 +92,11 @@ describe("TreeSet", () => {
             const set = TreeSet.from<number>([]);
             const ref = new Set<number>();
 
-            let seed = 271828;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(271828);
 
             for (let step = 0; step < 5000; step++) {
-                const op = nextRand() % 3;
-                const val = nextRand() % 400;
+                const op = randInt(rng, 3);
+                const val = randInt(rng, 400);
                 if (op < 2) {
                     set.add(val);
                     ref.add(val);

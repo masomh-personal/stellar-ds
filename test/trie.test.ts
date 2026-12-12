@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { TrieMap } from "../src/trie.js";
 
 describe("TrieMap", () => {
@@ -206,22 +207,18 @@ describe("TrieMap", () => {
             const ref = new Map<string, number>();
             const alphabet = "abcd";
 
-            let seed = 10101;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(10101);
             const makeKey = (): string => {
-                const len = (nextRand() % 5) + 1;
+                const len = randInt(rng, 5) + 1;
                 let s = "";
                 for (let i = 0; i < len; i++) {
-                    s += alphabet[nextRand() % alphabet.length];
+                    s += alphabet[randInt(rng, alphabet.length)];
                 }
                 return s;
             };
 
             for (let step = 0; step < 5000; step++) {
-                const op = nextRand() % 3;
+                const op = randInt(rng, 3);
                 const key = makeKey();
                 if (op === 0 || op === 1) {
                     trie.set(key, step);

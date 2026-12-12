@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { DisjointSet } from "../src/disjoint-set.js";
 
 describe("DisjointSet", () => {
@@ -182,15 +183,11 @@ describe("DisjointSet", () => {
                 ds.add(i);
             }
 
-            let seed = 424242;
-            const nextRand = (): number => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(424242);
 
             for (let e = 0; e < 250; e++) {
-                const u = nextRand() % n;
-                const v = nextRand() % n;
+                const u = randInt(rng, n);
+                const v = randInt(rng, n);
                 ds.union(u, v);
                 adj[u]?.push(v);
                 adj[v]?.push(u);
@@ -219,8 +216,8 @@ describe("DisjointSet", () => {
 
             expect(ds.componentCount).toBe(compCount);
             for (let q = 0; q < 500; q++) {
-                const u = nextRand() % n;
-                const v = nextRand() % n;
+                const u = randInt(rng, n);
+                const v = randInt(rng, n);
                 const expected = compId[u] === compId[v];
                 const result = ds.connected(u, v);
                 expect(result).toBe(expected);

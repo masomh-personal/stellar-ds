@@ -1,3 +1,4 @@
+import { createRng, randInt } from "./helpers/rng.js";
 import { Deque } from "../src/deque.js";
 
 describe("Deque", () => {
@@ -185,14 +186,10 @@ describe("Deque", () => {
             const deque = new Deque<number>();
             const reference: number[] = [];
 
-            let seed = 987654321;
-            const nextRand = (): number => {
-                seed = (1664525 * seed + 1013904223) >>> 0;
-                return seed;
-            };
+            const rng = createRng(987654321);
 
             for (let i = 0; i < 10_000; i++) {
-                const op = nextRand() % 4;
+                const op = randInt(rng, 4);
                 if (op === 0) {
                     deque.pushBack(i);
                     reference.push(i);
