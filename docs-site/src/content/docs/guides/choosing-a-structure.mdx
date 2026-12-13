@@ -120,6 +120,61 @@ export const setRangeDecisions = [
     },
 ];
 
+export const indexCountingDecisions = [
+    {
+        need: "Bidirectional 1:1 lookup between keys and unique values",
+        detail: "Maintains synchronized forward and reverse maps in expected O(1).",
+        targets: [{ label: "BiMap<K, V>", href: "/api/classes/bimap/" }],
+    },
+    {
+        need: "One-to-many key-to-value buckets without manual Set bookkeeping",
+        detail: "Choose MultiMap for expected O(1) insertion order, or OrderedMultiMap for sorted keys and range scans.",
+        targets: [
+            { label: "MultiMap<K, V>", href: "/api/classes/multimap/" },
+            {
+                label: "OrderedMultiMap<K, V>",
+                href: "/api/classes/orderedmultimap/",
+            },
+        ],
+    },
+    {
+        need: "Exact item multiplicity tracking (bags, histograms, inventory counts)",
+        detail: "Stores O(d) entries for d distinct values with expected O(1) add, delete, and count.",
+        targets: [{ label: "MultiSet<T>", href: "/api/classes/multiset/" }],
+    },
+    {
+        need: "Overlap or point-containment queries across time windows or spans",
+        detail: "AVL-balanced interval tree tracking subtree maximum endpoints.",
+        targets: [
+            { label: "IntervalTree<T>", href: "/api/classes/intervaltree/" },
+        ],
+    },
+    {
+        need: "Read-heavy sorted data with duplicates and O(1) positional indexing",
+        detail: "Compact array with O(log n) lowerBound, upperBound, and inclusive range slices.",
+        targets: [
+            { label: "SortedArray<T>", href: "/api/classes/sortedarray/" },
+        ],
+    },
+    {
+        need: "Probabilistic sorted unique set with simple expected O(log n) range scans",
+        detail: "Layered linked towers with injectable RNG for deterministic testing.",
+        targets: [{ label: "SkipList<T>", href: "/api/classes/skiplist/" }],
+    },
+    {
+        need: "Memory-compact prefix search and longest-prefix route matching",
+        detail: "Path-compressed UTF-16 edges reduce node overhead compared to a character-by-character TrieMap.",
+        targets: [{ label: "RadixTree<V>", href: "/api/classes/radixtree/" }],
+    },
+    {
+        need: "Fixed-memory approximate frequency estimation over high-volume streams",
+        detail: "Never underestimates counts; trades bounded over-counting for O(wr) space.",
+        targets: [
+            { label: "CountMinSketch", href: "/api/classes/countminsketch/" },
+        ],
+    },
+];
+
 export const complexityGroups = [
     {
         label: "Indexes & Counting",
@@ -500,6 +555,15 @@ Match your workload to the right structure below. Each chip opens its full API r
 </h3>
 
 <DecisionList accent="amber" items={setRangeDecisions} />
+
+<h3
+    id="indexes-and-counting"
+    class="stellar-catalog-heading stellar-accent--violet"
+>
+    Indexes &amp; Counting
+</h3>
+
+<DecisionList accent="violet" items={indexCountingDecisions} />
 
 ## Time Complexity Summary
 

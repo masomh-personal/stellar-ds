@@ -8,39 +8,98 @@ import BenchmarkTable from "../../../components/BenchmarkTable.astro";
 
 export const fifoRows = [
     {
-        label: "Deque<T>",
-        detail: "power-of-2 ring buffer",
-        href: "/api/classes/deque/",
-        node: { time: "0.46 ms", rate: "218M/s", highlight: true },
-        bun: { time: "0.66 ms", rate: "151M/s", highlight: true },
-        speedup: "118x",
-        speedupTier: "fast",
-    },
-    {
-        label: "Queue<T>",
-        detail: "wraps Deque",
+        label: "Queue<T> (d=10, alternating)",
+        detail: "smi · p50 / p95 per op",
         href: "/api/classes/queue/",
-        node: { time: "0.59 ms", rate: "171M/s", highlight: true },
-        bun: { time: "0.48 ms", rate: "207M/s", highlight: true },
-        speedup: "92x",
-        speedupTier: "fast",
-    },
-    {
-        label: "DoublyLinkedList<T>",
-        detail: "owner-tracked nodes",
-        href: "/api/classes/doublylinkedlist/",
-        node: { time: "0.83 ms", rate: "120M/s" },
-        bun: { time: "0.54 ms", rate: "185M/s" },
-        speedup: "65x",
+        node: { time: "4.5 / 5.0 ns", rate: "222M/s", highlight: true },
+        bun: { time: "7.5 / 8.2 ns", rate: "133M/s" },
+        speedup: "1.2x vs shift",
         speedupTier: "log",
     },
     {
-        label: "Array.push + Array.shift",
-        detail: "native array baseline",
-        node: { time: "54.33 ms", rate: "1.8M/s" },
-        bun: { time: "1.41 ms", rate: "71M/s" },
+        label: "Array.shift (d=10, alternating)",
+        detail: "smi · native wins on Bun at tiny depth",
+        node: { time: "5.6 / 6.1 ns", rate: "179M/s" },
+        bun: { time: "2.7 / 5.1 ns", rate: "370M/s", highlight: true },
         speedup: "baseline",
         speedupTier: "baseline",
+    },
+    {
+        label: "Queue<T> (d=10k, alternating)",
+        detail: "object-ref · steady-state p50 / p95",
+        href: "/api/classes/queue/",
+        node: { time: "4.9 / 5.3 ns", rate: "204M/s", highlight: true },
+        bun: { time: "2.6 / 2.8 ns", rate: "385M/s" },
+        speedup: "3.2x vs shift",
+        speedupTier: "fast",
+    },
+    {
+        label: "ArrayHeadPointer (d=10k, alternating)",
+        detail: "object-ref · cleared slots + compaction",
+        node: { time: "6.9 / 9.8 ns", rate: "145M/s" },
+        bun: { time: "2.1 / 4.3 ns", rate: "476M/s", highlight: true },
+        speedup: "2.3x vs shift",
+        speedupTier: "log",
+    },
+    {
+        label: "Array.shift (d=10k, alternating)",
+        detail: "object-ref · native naive baseline",
+        node: { time: "15.9 / 16.0 ns", rate: "63M/s" },
+        bun: { time: "15.7 / 17.5 ns", rate: "64M/s" },
+        speedup: "baseline",
+        speedupTier: "baseline",
+    },
+    {
+        label: "Queue<T> (d=1M, alternating)",
+        detail: "object-ref · zero compaction copies",
+        href: "/api/classes/queue/",
+        node: { time: "4.9 / 6.2 ns", rate: "204M/s", highlight: true },
+        bun: { time: "2.6 / 3.0 ns", rate: "385M/s" },
+        speedup: "2.4x vs head",
+        speedupTier: "fast",
+    },
+    {
+        label: "ArrayHeadPointer (d=1M, alternating)",
+        detail: "object-ref · periodic slice() copy",
+        node: { time: "11.8 / 12.6 ns", rate: "85M/s" },
+        bun: { time: "1.6 / 3.1 ns", rate: "625M/s", highlight: true },
+        speedup: "baseline",
+        speedupTier: "baseline",
+    },
+];
+
+export const queueMemoryRows = [
+    {
+        label: "Queue<T> (100k object-ref)",
+        detail: "peak -> retained after drain",
+        href: "/api/classes/queue/",
+        node: {
+            time: "8.6 MiB -> 21.1 KiB",
+            rate: "0.2% retained",
+            highlight: true,
+        },
+        bun: {
+            time: "10.6 MiB -> 0.2 KiB",
+            rate: "<0.1% retained",
+            highlight: true,
+        },
+    },
+    {
+        label: "ArrayHeadPointer (100k object-ref)",
+        detail: "cleared slots + compaction",
+        node: { time: "8.4 MiB -> 6.8 KiB", rate: "0.1% retained" },
+        bun: { time: "10.6 MiB -> 0.0 KiB", rate: "0.0% retained" },
+    },
+    {
+        label: "Queue<T> (100k smi)",
+        detail: "peak -> retained after drain",
+        href: "/api/classes/queue/",
+        node: { time: "1.0 MiB -> 16.8 KiB", rate: "1.6% retained" },
+        bun: {
+            time: "1.0 MiB -> 0.3 KiB",
+            rate: "<0.1% retained",
+            highlight: true,
+        },
     },
 ];
 
@@ -207,30 +266,50 @@ export const privateFieldRows = [
     },
 ];
 
-Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.14.0 (V8)** and **Bun v1.4.5 (JSC)** (best of 5 local runs).
+Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.15.0 (V8)** and **Bun v1.4.5 (JSC)**.
 
-Cache, Bloom filter and range results were refreshed on Node v26.15.0 and Bun v1.4.5. Cache rounds alternate a new key, a hot key, a hit and a miss. Full-cache insert timings exclude setup. All three range workloads assign identical values and check the same query checksum.
+The Queue suite runs a deterministic pre-timing correctness gate (verifying FIFO checksum, empty-read counts, and final size), warmups, and **30 rotated trials** (`seed=20261212`) across live depths `10` to `1,000,000`, four operation mixes (`fill-drain`, `alternating`, `sustained-depth`, `burst-idle`), and both `smi` and `object-ref` payloads. Memory retention is measured separately with explicit GC (`node --expose-gc` and `Bun.gc(true)`).
 
 ```bash title="Terminal"
 bun run build
 bun run bench
-node benchmarks/queue-vs-array.mjs
-node benchmarks/private-fields.mjs
-node benchmarks/structures.mjs
+
+# Full 30-trial Queue crossover suite + JSON artifact export
+node benchmarks/queue-vs-array.mjs --full --seed 20261212 --trials 30 --json /tmp/queue-node.json
+node --expose-gc benchmarks/queue-memory.mjs --full --seed 20261212 --json /tmp/memory-node.json
+bun run benchmarks/queue-vs-array.mjs --full --seed 20261212 --trials 30 --json /tmp/queue-bun.json
+bun run benchmarks/queue-memory.mjs --full --seed 20261212 --json /tmp/memory-bun.json
 ```
 
-## FIFO Throughput
+## Queue Crossover vs. Native Arrays
 
 <BenchmarkTable
     rows={fifoRows}
-    footerNote="50,000 enqueues followed by 50,000 dequeues"
-    script="benchmarks/queue-vs-array.mjs"
+    footerNote="Amortized per-op latency (p50 / p95 ns/op) across 30 rotated trials, seed=20261212; Array.shift skipped at d >= 100k"
+    script="benchmarks/queue-vs-array.mjs --full"
 />
 
-<Aside type="tip" title="Why Deque is ~118x faster on V8">
-    `Array.shift()` copies remaining elements in O(n) on every dequeue, while
-    `Deque` advances a bitmasked head index in O(1) with contiguous memory
-    locality.
+### Where Native Arrays Win, Tie, or Lose
+
+- **Tiny depths (`d <= 10–100`):** Native `Array.shift()` ties or wins on JavaScriptCore (`2.7 ns/op` vs. `7.5 ns/op` at `d = 10` alternating `smi`) and stays within ~1–2 ns on V8. If your queue is always tiny, a plain array is simpler.
+- **Fair native baseline (`ArrayHeadPointer`):** On linear `fill-drain` and `burst-idle` batches, a hand-rolled array with a moving `head` pointer and periodic `slice()` compaction often edges out `Queue` by ~1–2 ns/op (`4.3` vs. `6.3 ns/op` on Node at `d = 10k` `smi`) because `Array.push` grows without bitmask wrapping.
+- **Where `Queue<T>` wins clearly:** Starting around `d = 1,000`, `Queue` is **2x–6.7x faster** than `Array.shift()` across all mixes on both engines (`4.9 ns/op` vs. `15.9 ns/op` on V8 at `d = 10k` alternating `object-ref`), and stays flat at **4.7–10.5 ns/op** up to `d = 1,000,000` where `Array.shift()` degrades quadratically. On V8 steady-state `object-ref` workloads at large depth (`d = 1,000,000`), `Queue` also beats `ArrayHeadPointer` (**4.9 / 6.2 ns/op** vs. **11.8 / 12.6 ns/op**) by avoiding compaction copies while giving you fail-fast iteration and automatic shrinkage.
+
+### Memory Retention After Drain
+
+<BenchmarkTable
+    firstColLabel="Implementation & Workload"
+    showSpeedup={false}
+    rows={queueMemoryRows}
+    footerNote="Median peak heap delta -> retained heap delta after full drain across 7 trials (node --expose-gc / Bun.gc(true))"
+    script="benchmarks/queue-memory.mjs --full"
+/>
+
+<Aside type="note" title="Zero leaked references after drain">
+    Both `Queue` and `ArrayHeadPointer` clear dequeued slots to `undefined`.
+    After filling and draining 100,000 unique objects (~8.6–10.6 MiB peak),
+    `Queue` shrinks its ring buffer and retains &lt; 0.3% of peak heap on Node
+    and &lt; 0.1% on Bun.
 </Aside>
 
 ## Head-to-Head vs. Naive Baselines
