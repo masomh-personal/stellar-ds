@@ -46,8 +46,8 @@ jobs:
             - name: Entry and bundled size budgets
               run: bun run check:size
 
-            - name: Red-Black invariants
-              run: bun run check:trees
+            - name: Private structural invariants
+              run: bun run check:invariants
 
             - name: Consumer declarations and snippets (TypeScript 7)
               run: bun run check:consumer

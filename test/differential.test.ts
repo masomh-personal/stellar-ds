@@ -3,10 +3,17 @@ import { defaultCompare } from "../src/compare.js";
 import { Deque } from "../src/deque.js";
 import { DisjointSet } from "../src/disjoint-set.js";
 import { FenwickTree } from "../src/fenwick-tree.js";
+import { BinaryHeap } from "../src/heap.js";
 import { IndexedBinaryHeap } from "../src/indexed-heap.js";
 import { LFUCache } from "../src/lfu-cache.js";
 import { LRUCache } from "../src/lru-cache.js";
+import { OrderedMultiMap } from "../src/ordered-multi-map.js";
+import { Queue } from "../src/queue.js";
+import { RadixTree } from "../src/radix-tree.js";
+import { RingBuffer } from "../src/ring-buffer.js";
 import { SegmentTree } from "../src/segment-tree.js";
+import { SkipList } from "../src/skip-list.js";
+import { SortedArray } from "../src/sorted-array.js";
 import { TreeMap } from "../src/tree-map.js";
 import { TreeSet } from "../src/tree-set.js";
 import {
@@ -15,7 +22,12 @@ import {
     bruteRangeSum,
     naiveComponentLabels,
 } from "./helpers/models.js";
-import { createRng, randInt } from "./helpers/rng.js";
+import {
+    createRng,
+    formatStepContext,
+    randInt,
+    resolveSeed,
+} from "./helpers/rng.js";
 
 describe("Differential Model Tests", () => {
     describe.each([0, 987654])("Stress Tests (seed offset %i)", (offset) => {
@@ -425,6 +437,367 @@ describe("Differential Model Tests", () => {
             expect(b.equals(BitSet.from(refB))).toBe(true);
             expect(refA.size).toBeGreaterThan(0);
             expect(refB.size).toBeGreaterThan(0);
+        });
+
+        test("Queue matches FIFO array across 50,000 mixed ops including stored undefined, shrink and clear reuse", () => {
+            const seed = resolveSeed(offset + 10011);
+            const rng = createRng(seed);
+            const queue = new Queue<number | undefined>();
+            const ref: (number | undefined)[] = [];
+            let clears = 0;
+            let maxDepth = 0;
+
+            for (let step = 0; step < 50_000; step++) {
+                const op = randInt(rng, 1000);
+                if (op < 520 && ref.length < 220) {
+                    const val = op % 7 === 0 ? undefined : step;
+                    queue.enqueue(val);
+                    ref.push(val);
+                    if (ref.length > maxDepth) maxDepth = ref.length;
+                } else if (op < 980) {
+                    const expected = ref.shift();
+                    const actual = queue.dequeue();
+                    if (actual !== expected) {
+                        throw new Error(
+                            `Queue dequeue mismatch (${formatStepContext(seed, step)})`
+                        );
+                    }
+                } else if (op < 998) {
+                    expect(queue.peek()).toBe(ref[0]);
+                } else {
+                    queue.clear();
+                    ref.length = 0;
+                    clears++;
+                }
+            }
+
+            const expected = ref;
+            const result = queue.toArray();
+            expect(result).toEqual(expected);
+            expect(maxDepth).toBeGreaterThan(64);
+            expect(clears).toBeGreaterThan(0);
+        });
+
+        test("BinaryHeap matches sorted reference with comparator ties and object identity across 30,000 ops", () => {
+            interface Task {
+                priority: number;
+                id: number;
+            }
+            const seed = resolveSeed(offset + 10012);
+            const rng = createRng(seed);
+            const heap = new BinaryHeap<Task>(
+                (a, b) => a.priority - b.priority
+            );
+            const ref: Task[] = [];
+            let nextId = 0;
+
+            for (let step = 0; step < 30_000; step++) {
+                const op = randInt(rng, 10);
+                if (op < 6 || ref.length === 0) {
+                    const task: Task = {
+                        priority: randInt(rng, 16),
+                        id: nextId++,
+                    };
+                    heap.push(task);
+                    ref.push(task);
+                } else if (op < 9) {
+                    let minPrio = Number.POSITIVE_INFINITY;
+                    for (const item of ref) {
+                        if (item.priority < minPrio) minPrio = item.priority;
+                    }
+                    const popped = heap.pop();
+                    expect(popped).toBeDefined();
+                    expect(popped?.priority).toBe(minPrio);
+                    const idx = ref.indexOf(popped as Task);
+                    if (idx === -1) {
+                        throw new Error(
+                            `BinaryHeap object identity mismatch (${formatStepContext(seed, step)})`
+                        );
+                    }
+                    ref.splice(idx, 1);
+                } else {
+                    const top = heap.peek();
+                    const minPrio = Math.min(...ref.map((x) => x.priority));
+                    expect(top?.priority).toBe(minPrio);
+                }
+            }
+
+            const expectedPriorities = ref
+                .map((x) => x.priority)
+                .sort((a, b) => a - b);
+            const drained = [...heap.drain()];
+            const resultPriorities = drained.map((x) => x.priority);
+            expect(resultPriorities).toEqual(expectedPriorities);
+            expect(heap.isEmpty).toBe(true);
+        });
+
+        test("RingBuffer matches bounded overwrite array across 30,000 ops including stored undefined", () => {
+            const seed = resolveSeed(offset + 10013);
+            const rng = createRng(seed);
+            const capacity = 32;
+            const rb = new RingBuffer<number | undefined>(capacity);
+            const ref: (number | undefined)[] = [];
+
+            for (let step = 0; step < 30_000; step++) {
+                const op = randInt(rng, 100);
+                if (op < 55) {
+                    const val = op % 9 === 0 ? undefined : step;
+                    if (ref.length === capacity) {
+                        ref.shift();
+                    }
+                    ref.push(val);
+                    rb.push(val);
+                    if (rb.size !== ref.length || rb.peekFront() !== ref[0]) {
+                        throw new Error(
+                            `RingBuffer push mismatch (${formatStepContext(seed, step)})`
+                        );
+                    }
+                } else if (op < 75) {
+                    expect(rb.popFront()).toBe(ref.shift());
+                } else if (op < 95) {
+                    expect(rb.popBack()).toBe(ref.pop());
+                } else if (op < 99) {
+                    const idx = randInt(rng, capacity + 4) - 2;
+                    expect(rb.at(idx)).toBe(
+                        idx >= -ref.length && idx < ref.length
+                            ? ref.at(idx)
+                            : undefined
+                    );
+                } else {
+                    rb.clear();
+                    ref.length = 0;
+                }
+            }
+
+            const expected = ref;
+            const result = rb.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("SortedArray matches sorted array with duplicates, bounds, range and NaN across 10,000 ops", () => {
+            const seed = resolveSeed(offset + 10014);
+            const rng = createRng(seed);
+            const sa = new SortedArray<number>(defaultCompare);
+            const ref: number[] = [];
+
+            for (let step = 0; step < 10_000; step++) {
+                const op = randInt(rng, 5);
+                const val =
+                    randInt(rng, 25) === 0 ? Number.NaN : randInt(rng, 64);
+
+                if (op < 3 && ref.length < 180) {
+                    sa.add(val);
+                    ref.push(val);
+                    ref.sort(defaultCompare);
+                } else if (op === 3) {
+                    const idx = ref.findIndex(
+                        (x) => defaultCompare(x, val) === 0
+                    );
+                    const expectedDeleted = idx !== -1;
+                    if (expectedDeleted) ref.splice(idx, 1);
+                    expect(sa.delete(val)).toBe(expectedDeleted);
+                } else {
+                    const expectedHas = ref.some(
+                        (x) => defaultCompare(x, val) === 0
+                    );
+                    expect(sa.has(val)).toBe(expectedHas);
+                }
+
+                if (step % 250 === 0) {
+                    const lo = randInt(rng, 64);
+                    const hi = randInt(rng, 64);
+                    const expectedRange = ref.filter(
+                        (x) =>
+                            defaultCompare(x, lo) >= 0 &&
+                            defaultCompare(x, hi) <= 0
+                    );
+                    expect([...sa.range(lo, hi)]).toEqual(expectedRange);
+                    expect(sa.toArray()).toEqual(ref);
+                }
+            }
+
+            const expected = ref;
+            const result = sa.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("SkipList matches sorted Set across 25,000 mixed ops including range", () => {
+            const seed = resolveSeed(offset + 10015);
+            const rng = createRng(seed);
+            const coinRng = createRng(seed ^ 0x517cc1b7);
+            const list = new SkipList<number>(
+                defaultCompare,
+                () => coinRng() / 2 ** 32
+            );
+            const ref = new Set<number>();
+
+            for (let step = 0; step < 25_000; step++) {
+                const op = randInt(rng, 4);
+                const val = randInt(rng, 256);
+                if (op < 2) {
+                    list.add(val);
+                    ref.add(val);
+                } else if (op === 2) {
+                    expect(list.delete(val)).toBe(ref.delete(val));
+                } else {
+                    expect(list.has(val)).toBe(ref.has(val));
+                }
+
+                if (step % 500 === 0) {
+                    const lo = randInt(rng, 256);
+                    const hi = randInt(rng, 256);
+                    const expectedRange = [...ref]
+                        .filter((x) => x >= lo && x <= hi)
+                        .sort((a, b) => a - b);
+                    expect([...list.range(lo, hi)]).toEqual(expectedRange);
+                    expect(list.size).toBe(ref.size);
+                }
+            }
+
+            const expected = [...ref].sort((a, b) => a - b);
+            const result = list.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("OrderedMultiMap matches reference Map<K, Set<V>> across 25,000 mixed ops", () => {
+            const seed = resolveSeed(offset + 10016);
+            const rng = createRng(seed);
+            const mm = new OrderedMultiMap<number, string>(defaultCompare);
+            const ref = new Map<number, Set<string>>();
+            const values = ["a", "b", "c", "d", "e"];
+
+            for (let step = 0; step < 25_000; step++) {
+                const op = randInt(rng, 10);
+                const key = randInt(rng, 64);
+                const val = values[randInt(rng, values.length)] as string;
+
+                if (op < 5) {
+                    mm.add(key, val);
+                    let bucket = ref.get(key);
+                    if (!bucket) {
+                        bucket = new Set();
+                        ref.set(key, bucket);
+                    }
+                    bucket.add(val);
+                } else if (op < 8) {
+                    const bucket = ref.get(key);
+                    const expectedDeleted = bucket?.delete(val) ?? false;
+                    if (bucket && bucket.size === 0) ref.delete(key);
+                    expect(mm.delete(key, val)).toBe(expectedDeleted);
+                } else if (op === 8) {
+                    expect(mm.deleteKey(key)).toBe(ref.delete(key));
+                } else {
+                    expect(mm.has(key, val)).toBe(
+                        ref.get(key)?.has(val) ?? false
+                    );
+                    expect(mm.get(key)).toEqual([...(ref.get(key) ?? [])]);
+                }
+
+                if (step % 500 === 0) {
+                    const lo = randInt(rng, 64);
+                    const hi = randInt(rng, 64);
+                    const expectedRange: [number, string][] = [];
+                    const sortedKeys = [...ref.keys()].sort((a, b) => a - b);
+                    for (const k of sortedKeys) {
+                        if (k >= lo && k <= hi) {
+                            for (const v of ref.get(k) as Set<string>) {
+                                expectedRange.push([k, v]);
+                            }
+                        }
+                    }
+                    expect([...mm.range(lo, hi)]).toEqual(expectedRange);
+                    expect(mm.keyCount).toBe(ref.size);
+                }
+            }
+
+            const expected: [number, string][] = [];
+            for (const k of [...ref.keys()].sort((a, b) => a - b)) {
+                for (const v of ref.get(k) as Set<string>) {
+                    expected.push([k, v]);
+                }
+            }
+            const result = mm.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("RadixTree matches native Map across 20,000 ops including empty key, undefined values, prefixes and merges", () => {
+            const seed = resolveSeed(offset + 10017);
+            const rng = createRng(seed);
+            const tree = new RadixTree<number | undefined>();
+            const ref = new Map<string, number | undefined>();
+            const tokens = [
+                "",
+                "a",
+                "ab",
+                "abc",
+                "abd",
+                "b",
+                "ba",
+                "/api",
+                "/api/v1",
+                "/api/v2",
+                "/app",
+            ];
+            const pool: string[] = [];
+            for (const a of tokens) {
+                pool.push(a);
+                for (const b of tokens) {
+                    pool.push(`${a}${b}`);
+                }
+            }
+
+            for (let step = 0; step < 20_000; step++) {
+                const op = randInt(rng, 5);
+                const key = pool[randInt(rng, pool.length)] as string;
+
+                if (op < 2) {
+                    const val = step % 11 === 0 ? undefined : step;
+                    tree.set(key, val);
+                    ref.set(key, val);
+                } else if (op === 2) {
+                    expect(tree.delete(key)).toBe(ref.delete(key));
+                } else if (op === 3) {
+                    expect(tree.has(key)).toBe(ref.has(key));
+                    expect(tree.get(key)).toBe(ref.get(key));
+                } else {
+                    const prefix = tokens[
+                        randInt(rng, tokens.length)
+                    ] as string;
+                    const expectedPrefix = [...ref.entries()]
+                        .filter(([k]) => k.startsWith(prefix))
+                        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+                    const actualPrefix = [...tree.prefixEntries(prefix)].sort(
+                        ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)
+                    );
+                    expect(actualPrefix).toEqual(expectedPrefix);
+
+                    let bestKey: string | undefined;
+                    for (const k of ref.keys()) {
+                        if (
+                            key.startsWith(k) &&
+                            (bestKey === undefined || k.length > bestKey.length)
+                        ) {
+                            bestKey = k;
+                        }
+                    }
+                    const expectedLongest:
+                        | [string, number | undefined]
+                        | undefined =
+                        bestKey === undefined
+                            ? undefined
+                            : [bestKey, ref.get(bestKey)];
+                    expect(tree.longestPrefixOf(key)).toEqual(expectedLongest);
+                }
+            }
+
+            const expected = [...ref.entries()].sort(([a], [b]) =>
+                a < b ? -1 : a > b ? 1 : 0
+            );
+            const result = tree
+                .toArray()
+                .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+            expect(result).toEqual(expected);
+            expect(tree.size).toBe(ref.size);
         });
     });
 });

@@ -1,16 +1,25 @@
+import { BiMap } from "../src/bi-map.js";
 import { BitSet } from "../src/bit-set.js";
+import { defaultCompare } from "../src/compare.js";
 import { Deque } from "../src/deque.js";
 import { DisjointSet } from "../src/disjoint-set.js";
 import { FenwickTree } from "../src/fenwick-tree.js";
 import { Graph } from "../src/graph.js";
 import { BinaryHeap } from "../src/heap.js";
 import { IndexedBinaryHeap } from "../src/indexed-heap.js";
+import { IntervalTree } from "../src/interval-tree.js";
 import { LFUCache } from "../src/lfu-cache.js";
 import { DoublyLinkedList } from "../src/linked-list.js";
 import { LRUCache } from "../src/lru-cache.js";
+import { MultiMap } from "../src/multi-map.js";
+import { MultiSet } from "../src/multi-set.js";
+import { OrderedMultiMap } from "../src/ordered-multi-map.js";
 import { Queue } from "../src/queue.js";
+import { RadixTree } from "../src/radix-tree.js";
 import { RingBuffer } from "../src/ring-buffer.js";
 import { SegmentTree } from "../src/segment-tree.js";
+import { SkipList } from "../src/skip-list.js";
+import { SortedArray } from "../src/sorted-array.js";
 import { Stack } from "../src/stack.js";
 import { TreeMap } from "../src/tree-map.js";
 import { TreeSet } from "../src/tree-set.js";
@@ -430,6 +439,184 @@ const STRUCTURES: readonly StructureDescriptor<IterableStructure>[] = [
         },
         failFast: false,
         fixedLength: true,
+    }),
+    makeDescriptor({
+        name: "BiMap",
+        createEmpty: () => new BiMap<string, number>(),
+        createSample: () =>
+            BiMap.from([
+                ["a", 1],
+                ["b", 2],
+                ["c", 3],
+            ]),
+        insert: (s) => {
+            s.set("z", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [string, number];
+            s.delete(k);
+        },
+        valueUpdate: (s) => {
+            s.set("a", 100);
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "MultiMap",
+        createEmpty: () => new MultiMap<string, number>(),
+        createSample: () =>
+            MultiMap.from([
+                ["a", 1],
+                ["a", 2],
+                ["b", 3],
+            ]),
+        insert: (s) => {
+            s.add("z", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k, v] = first as [string, number];
+            s.delete(k, v);
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "MultiSet",
+        createEmpty: () => new MultiSet<number>(),
+        createSample: () => MultiSet.from([1, 1, 2]),
+        insert: (s) => {
+            s.add(99);
+        },
+        removeCurrent: (s, first) => {
+            s.delete(first as number);
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "OrderedMultiMap",
+        createEmpty: () => new OrderedMultiMap<number, string>(defaultCompare),
+        createSample: () =>
+            OrderedMultiMap.from(
+                [
+                    [1, "a"],
+                    [1, "b"],
+                    [2, "c"],
+                ],
+                defaultCompare
+            ),
+        insert: (s) => {
+            s.add(99, "z");
+        },
+        removeCurrent: (s, first) => {
+            const [k, v] = first as [number, string];
+            s.delete(k, v);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "range()",
+                create: (s) => s.range(1, 2),
+                expectedError: /OrderedMultiMap was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "IntervalTree",
+        createEmpty: () => new IntervalTree<string>(),
+        createSample: () =>
+            IntervalTree.from([
+                [1, 5, "a"],
+                [2, 6, "b"],
+                [4, 8, "c"],
+            ]),
+        insert: (s) => {
+            s.set(90, 99, "z");
+        },
+        removeCurrent: (s, first) => {
+            const [start, end] = first as [number, number, string];
+            s.delete(start, end);
+        },
+        valueUpdate: (s) => {
+            s.set(1, 5, "A");
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "overlaps()",
+                create: (s) => s.overlaps(1, 8),
+                expectedError: /IntervalTree was modified during iteration/,
+            },
+            {
+                label: "atPoint()",
+                create: (s) => s.atPoint(5),
+                expectedError: /IntervalTree was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "SortedArray",
+        createEmpty: () => new SortedArray<number>(defaultCompare),
+        createSample: () => SortedArray.from([3, 1, 2], defaultCompare),
+        insert: (s) => {
+            s.add(99);
+        },
+        removeCurrent: (s, first) => {
+            s.delete(first as number);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "range()",
+                create: (s) => s.range(1, 3),
+                expectedError: /SortedArray was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "SkipList",
+        createEmpty: () => new SkipList<number>(defaultCompare),
+        createSample: () => SkipList.from([3, 1, 2], defaultCompare),
+        insert: (s) => {
+            s.add(99);
+        },
+        removeCurrent: (s, first) => {
+            s.delete(first as number);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "range()",
+                create: (s) => s.range(1, 3),
+                expectedError: /SkipList was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "RadixTree",
+        createEmpty: () => new RadixTree<number>(),
+        createSample: () =>
+            RadixTree.from([
+                ["a", 1],
+                ["ab", 2],
+                ["abc", 3],
+            ]),
+        insert: (s) => {
+            s.set("zzz", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [string, number];
+            s.delete(k);
+        },
+        valueUpdate: (s) => {
+            s.set("a", 100);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "prefixEntries()",
+                create: (s) => s.prefixEntries("a"),
+                expectedError: /RadixTree was modified during iteration/,
+            },
+        ],
     }),
 ];
 
