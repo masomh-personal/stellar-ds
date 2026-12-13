@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
     cpSync,
@@ -9,29 +10,85 @@ import {
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve, basename } from "node:path";
-import assert from "node:assert/strict";
+import { basename, join, resolve } from "node:path";
 
+function parseArgs(argv) {
+    let mode = "local";
+    let source = null;
+    let compilerArg = null;
+
+    for (let i = 0; i < argv.length; i++) {
+        const arg = argv[i];
+        if (arg === "--tarball" && i + 1 < argv.length) {
+            mode = "tarball";
+            source = resolve(argv[++i]);
+        } else if (arg === "--published" && i + 1 < argv.length) {
+            mode = "published";
+            source = argv[++i];
+        } else if (arg === "--compiler" && i + 1 < argv.length) {
+            compilerArg = argv[++i];
+        } else if (!arg.startsWith("-") && compilerArg === null) {
+            compilerArg = arg;
+        } else {
+            throw new Error(`Unknown argument: ${arg}`);
+        }
+    }
+
+    return {
+        mode,
+        source,
+        compiler: resolve(compilerArg ?? "node_modules/typescript/bin/tsc"),
+    };
+}
+
+const { mode, source, compiler } = parseArgs(process.argv.slice(2));
 const dir = mkdtempSync(join(tmpdir(), "stellar-consumer-"));
 const root = resolve(dir, "node_modules/stellar-ds");
 const guides = "docs-site/src/content/docs/guides";
-const compiler = resolve(process.argv[2] ?? "node_modules/typescript/bin/tsc");
 const list = (folder, ext) =>
     readdirSync(folder)
         .filter((name) => name.endsWith(ext))
         .map((name) => join(folder, name));
+
 try {
-    mkdirSync(root, { recursive: true });
-    for (const part of ["package.json", "dist"])
-        cpSync(part, join(root, part), { recursive: true });
-    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-    const imports = Object.keys(pkg.exports).map(
+    writeFileSync(
+        join(dir, "package.json"),
+        JSON.stringify(
+            { name: "stellar-consumer-check", private: true, type: "module" },
+            null,
+            2
+        )
+    );
+
+    if (mode === "local") {
+        mkdirSync(root, { recursive: true });
+        for (const part of ["package.json", "dist"]) {
+            cpSync(part, join(root, part), { recursive: true });
+        }
+    } else {
+        const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
+        execFileSync(
+            npmBin,
+            ["install", "--no-save", "--ignore-scripts", source],
+            {
+                cwd: dir,
+                stdio: "inherit",
+            }
+        );
+    }
+
+    const installedPkg = JSON.parse(
+        readFileSync(join(root, "package.json"), "utf8")
+    );
+    const imports = Object.keys(installedPkg.exports).map(
         (key, i) => `import * as mod${i} from "stellar-ds${key.slice(1)}";`
     );
     writeFileSync(join(dir, "imports.mts"), imports.join("\n"));
+
     for (const path of list("examples", ".ts")) {
         cpSync(path, join(dir, `${basename(path)}.mts`));
     }
+
     const snippets = [];
     for (const path of [
         "README.md",
@@ -51,6 +108,7 @@ try {
             });
         }
     }
+
     // No repository path aliases, Bun globals, or skipLibCheck in the consumer.
     const options = {
         strict: true,
@@ -77,6 +135,7 @@ try {
             stdio: "inherit",
         });
     }
+
     for (const { file, expectedThrow } of snippets) {
         const run = () =>
             execFileSync(process.execPath, [file], {
@@ -84,12 +143,15 @@ try {
                 stdio: "pipe",
                 timeout: 10000,
             });
-        if (expectedThrow)
+        if (expectedThrow) {
             assert.throws(run, /Deque was modified during iteration/);
-        else run();
+        } else {
+            run();
+        }
     }
+
     console.log(
-        `Verified ${imports.length} package entrypoints and ${snippets.length} standalone snippets.`
+        `Verified ${imports.length} package entrypoints and ${snippets.length} standalone snippets (mode=${mode}${source ? `, source=${source}` : ""}).`
     );
 } finally {
     rmSync(dir, { recursive: true, force: true });

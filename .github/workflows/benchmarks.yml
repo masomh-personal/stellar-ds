@@ -1,0 +1,63 @@
+name: Benchmarks
+
+on:
+    workflow_dispatch:
+        inputs:
+            seed:
+                description: "Deterministic LCG seed"
+                required: false
+                default: "20261212"
+                type: string
+            trials:
+                description: "Number of measured trials per case"
+                required: false
+                default: "30"
+                type: string
+    schedule:
+        - cron: "0 6 * * 1"
+
+permissions:
+    contents: read
+
+jobs:
+    queue-benchmarks:
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.4.5"
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "26.15.0"
+
+            - name: Install dependencies
+              run: bun install --frozen-lockfile
+
+            - name: Build dist
+              run: bun run build
+
+            - name: Run Queue timing & memory benchmarks (Node)
+              env:
+                  BENCH_SEED: ${{ inputs.seed || '20261212' }}
+                  BENCH_TRIALS: ${{ inputs.trials || '30' }}
+              run: |
+                  node benchmarks/queue-vs-array.mjs --full --seed "${BENCH_SEED}" --trials "${BENCH_TRIALS}" --json bench-artifacts/queue-node.json
+                  node --expose-gc benchmarks/queue-memory.mjs --full --seed "${BENCH_SEED}" --json bench-artifacts/memory-node.json
+
+            - name: Run Queue timing & memory benchmarks (Bun)
+              env:
+                  BENCH_SEED: ${{ inputs.seed || '20261212' }}
+                  BENCH_TRIALS: ${{ inputs.trials || '30' }}
+              run: |
+                  bun run benchmarks/queue-vs-array.mjs --full --seed "${BENCH_SEED}" --trials "${BENCH_TRIALS}" --json bench-artifacts/queue-bun.json
+                  bun run benchmarks/queue-memory.mjs --full --seed "${BENCH_SEED}" --json bench-artifacts/memory-bun.json
+
+            - name: Upload benchmark artifacts
+              uses: actions/upload-artifact@v4
+              with:
+                  name: queue-benchmarks-${{ github.run_id }}
+                  path: bench-artifacts/*.json
+                  retention-days: 90

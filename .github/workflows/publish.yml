@@ -52,3 +52,34 @@ jobs:
                     exit 0
                   fi
                   npm publish --provenance --access public
+
+    verify-published:
+        needs: publish
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: latest
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: .node-version
+
+            - name: Install devDependencies for TypeScript consumer check
+              run: bun install --frozen-lockfile
+
+            - name: Wait for npm registry propagation and verify published package
+              run: |
+                  PKG_NAME=$(node -p "require('./package.json').name")
+                  PKG_VERSION=$(node -p "require('./package.json').version")
+                  SPEC="${PKG_NAME}@${PKG_VERSION}"
+                  for i in $(seq 1 12); do
+                    if npm view "${SPEC}" version >/dev/null 2>&1; then
+                      break
+                    fi
+                    echo "Waiting for ${SPEC} on npmjs.org (${i}/12)..."
+                    sleep 10
+                  done
+                  node scripts/check-consumer.mjs --published "${SPEC}"
