@@ -5,6 +5,19 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-13
+
+### Added
+
+- Added a reusable deterministic benchmark harness (`benchmarks/lib/`), a 30-trial rotated Queue crossover suite comparing `Queue` against `Array.shift()` and a slot-clearing `ArrayHeadPointer` baseline, and a separate explicit-GC memory retention profiler (`benchmarks/queue-memory.mjs`).
+- Added private structural invariant verification (`scripts/check-invariants.mjs`) covering `TreeMap`, `IntervalTree`, `SkipList`, `RadixTree`, and `Deque`, plus `STELLAR_SEED` replay support and minimized regression fixtures (`test/regressions.test.ts`).
+- Added a weekly pinned Node/Bun benchmark workflow (`.github/workflows/benchmarks.yml`) and post-release npm artifact verification (`--tarball` and `--published` consumer modes wired into `publish.yml`).
+
+### Changed
+
+- Synced all 25 iterable structures and secondary iterators into `test/contract.test.ts` and expanded `test/differential.test.ts` with reference models for `Queue`, `BinaryHeap`, `RingBuffer`, `SortedArray`, `SkipList`, `OrderedMultiMap`, and `RadixTree`.
+- Updated the Benchmarks, Choosing a Structure, and Engineering & Testing docs guides with reproducible Queue crossover numbers, memory retention results, and the 9 `v2.0.0` structures in the Decision Guide.
+
 ## [2.0.0] - 2026-12-11
 
 ### Breaking changes
