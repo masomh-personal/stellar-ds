@@ -70,7 +70,8 @@ export class FenwickTree {
             assertFiniteNumber(v, "FenwickTree.from() value");
             ft.#values[i] = v;
             const idx = i + 1;
-            ft.#accumulate(idx, v);
+            // Parent nodes may still receive cancelling terms before completion.
+            assertFiniteNumber(ft.#accumulate(idx, v), "FenwickTree node sum");
             const parent = idx + (idx & -idx);
             if (parent <= len) {
                 ft.#accumulate(parent, ft.#tree[idx]!);
@@ -152,15 +153,16 @@ export class FenwickTree {
         assertIndex(index, this.#values.length, "FenwickTree.set()");
         assertFiniteNumber(value, "FenwickTree.set() value");
         const old = this.#values[index]!;
-        // Validate the entire update before changing any node. Removing the old
-        // value first avoids rounding the replacement out of a single delta.
+        if (Object.is(old, value)) return this;
+        // Preflight the same compensated arithmetic before committing any node.
         for (let i = index + 1; i <= this.size; i += i & -i) {
-            const base = this.#tree[i]! - old;
-            assertFiniteNumber(base + value, "FenwickTree node sum");
+            assertFiniteNumber(
+                this.#accumulate(i, value, old, false),
+                "FenwickTree node sum"
+            );
         }
         for (let i = index + 1; i <= this.size; i += i & -i) {
-            this.#accumulate(i, -old);
-            this.#accumulate(i, value);
+            this.#accumulate(i, value, old);
         }
         this.#values[index] = value;
         return this;
@@ -244,12 +246,19 @@ export class FenwickTree {
         }
     }
 
-    #accumulate(i: number, value: number): void {
-        const old = this.#tree[i]!;
-        const sum = old + value;
-        assertFiniteNumber(sum, "FenwickTree node sum");
-        this.#correction[i] = this.#correction[i]! + residual(old, value, sum);
-        this.#tree[i] = sum;
+    #accumulate(i: number, value: number, old = 0, commit = true): number {
+        const current = this.#tree[i]!;
+        const base = current - old;
+        const sum = base + value;
+        const correction =
+            this.#correction[i]! +
+            residual(current, -old, base) +
+            residual(base, value, sum);
+        if (commit) {
+            this.#correction[i] = correction;
+            this.#tree[i] = sum;
+        }
+        return sum + correction;
     }
 
     #prefixSum(index: number, left = 0): number {
