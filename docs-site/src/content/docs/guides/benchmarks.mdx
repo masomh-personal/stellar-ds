@@ -175,7 +175,7 @@ export const rangeSumRows = [
 export const prefixSearchRows = [
     {
         label: "TrieMap.prefixKeys",
-        detail: "O(m) prefix traversal",
+        detail: "O(m + k) for m prefix characters and k matching characters",
         href: "/api/classes/triemap/",
         node: { time: "111.11 ms", rate: "45k/s", highlight: true },
         bun: { time: "35.19 ms", rate: "142k/s", highlight: true },
@@ -293,7 +293,8 @@ bun run benchmarks/queue-memory.mjs --full --seed 20261212 --json /tmp/memory-bu
 
 - **Tiny depths (`d <= 10–100`):** Native `Array.shift()` ties or wins on JavaScriptCore (`2.7 ns/op` vs. `7.5 ns/op` at `d = 10` alternating `smi`) and stays within ~1–2 ns on V8. If your queue is always tiny, a plain array is simpler.
 - **Fair native baseline (`ArrayHeadPointer`):** On linear `fill-drain` and `burst-idle` batches, a hand-rolled array with a moving `head` pointer and periodic `slice()` compaction often edges out `Queue` by ~1–2 ns/op (`4.3` vs. `6.3 ns/op` on Node at `d = 10k` `smi`) because `Array.push` grows without bitmask wrapping.
-- **Where `Queue<T>` wins clearly:** Starting around `d = 1,000`, `Queue` is **2x–6.7x faster** than `Array.shift()` across all mixes on both engines (`4.9 ns/op` vs. `15.9 ns/op` on V8 at `d = 10k` alternating `object-ref`), and stays flat at **4.7–10.5 ns/op** up to `d = 1,000,000` where `Array.shift()` degrades quadratically. On V8 steady-state `object-ref` workloads at large depth (`d = 1,000,000`), `Queue` also beats `ArrayHeadPointer` (**4.9 / 6.2 ns/op** vs. **11.8 / 12.6 ns/op**) by avoiding compaction copies while giving you fail-fast iteration and automatic shrinkage.
+- **Alternating object references at depth 10,000:** On V8, `Queue` took 4.9 ns/op at the median versus 15.9 for `Array.shift()` (3.2x faster). On JavaScriptCore, the same comparison was 2.6 versus 15.7 ns/op (6.0x faster).
+- **At depth 1,000,000:** The suite skips `Array.shift()` at depths of 100,000 and above. For alternating object references, `Queue` beat `ArrayHeadPointer` on V8 (4.9 vs. 11.8 ns/op median), but `ArrayHeadPointer` won on JavaScriptCore (1.6 vs. 2.6 ns/op).
 
 ### Memory Retention After Drain
 
@@ -311,6 +312,21 @@ bun run benchmarks/queue-memory.mjs --full --seed 20261212 --json /tmp/memory-bu
     `Queue` shrinks its ring buffer and retains &lt; 0.3% of peak heap on Node
     and &lt; 0.1% on Bun.
 </Aside>
+
+## When indexing pays off
+
+These are the first sampled sizes where a structure beat its baseline, not universal thresholds. On a Ryzen 7 9800X3D, we compared median time across 30 rotated trials after five warmups at sizes 8, 32, 128, 512, 2,048 and 8,192. Each trial used 4,096 operations (1,024 for prefix matching), with seed `20261212`. Setup is excluded. The harness compares every result before timing.
+
+- **Replace the minimum:** `BinaryHeap` beat a linear array scan at 32 items on Node and already at 8 on Bun. For a priority update by numeric ID followed by reading the minimum, `IndexedBinaryHeap` beat an array indexed by ID at 128 on both engines.
+- **Longest matching prefix:** Both `TrieMap` and `RadixTree` beat scanning all routes from 8 entries onward. `RadixTree` was faster for these shared `/team/` prefixes. For exact matches, start with a `Map`.
+- **Find intervals covering a point:** With at most four matches, `IntervalTree` overtook a scan at 2,048 entries on Node. On Bun the two tied at 128 (about 307 ns per query), with a clear tree advantage at 512. More matches mean more work for the tree.
+- **Read a cached value:** Native `Map` won at every size. All requests hit, so this measures the cost of maintaining recency or frequency, not the benefit of eviction. Choose `LRUCache` or `LFUCache` when you need a bound on entries.
+- **Advance a fixed window and read its oldest value:** `RingBuffer` beat array shift and push from 8 entries on Node. Bun was close at 8 and favored the ring from 32.
+
+```bash title="Terminal"
+node benchmarks/crossovers.mjs --full --json /tmp/crossovers-node.json
+bun run benchmarks/crossovers.mjs --full --json /tmp/crossovers-bun.json
+```
 
 ## Head-to-Head vs. Naive Baselines
 
