@@ -88,7 +88,7 @@ All internal state uses native `#private` fields initialized in consistent const
 
 ### Actionable Errors & Structural Fail-Fast Checks
 
-Public entrypoints separate wrong runtime types (`TypeError`) from invalid numeric values or state (`RangeError`), always naming the context, expected rule, and received value. Empty reads (`pop`, `peek`, `dequeue`, `at`, `get`) return `undefined` and never throw.
+Public entrypoints distinguish wrong runtime types (`TypeError`) from invalid numeric values or state (`RangeError`). Empty `pop`, `peek`, `dequeue`, and `at` reads return `undefined`. For a missing key, `TreeMap.get()` returns `undefined`, while `MultiMap.get()` and `OrderedMultiMap.get()` return a fresh empty array.
 
 Iterators follow structural-only (`modCount`) fail-fast semantics:
 
@@ -108,7 +108,7 @@ Iterators follow structural-only (`modCount`) fail-fast semantics:
 
 ## Six-Layer Verification Strategy
 
-Passing a few happy-path unit tests does not prove a data structure is safe for production. `stellar-ds` runs six distinct layers of deterministic verification on every check (zero `Math.random()` calls; every randomized test uses a fixed seed so any failure reproduces identically on every machine).
+The verification suite covers six layers. Differential tests use fixed seeds so you can replay the same sequence of operations. Some `SkipList` tests use the default `Math.random()` for node heights and assert the resulting order, not the internal layout.
 
 <div class="stellar-complexity-frame not-content">
     <div class="stellar-complexity-scroll">

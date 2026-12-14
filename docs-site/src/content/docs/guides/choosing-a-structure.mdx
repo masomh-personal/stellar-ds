@@ -151,13 +151,13 @@ export const indexCountingDecisions = [
     },
     {
         need: "Read-heavy sorted data with duplicates and O(1) positional indexing",
-        detail: "Compact array with O(log n) lowerBound, upperBound, and inclusive range slices.",
+        detail: "O(log n) lowerBound and upperBound. Inclusive ranges take O(log n + k) for k results.",
         targets: [
             { label: "SortedArray<T>", href: "/api/classes/sortedarray/" },
         ],
     },
     {
-        need: "Probabilistic sorted unique set with simple expected O(log n) range scans",
+        need: "Sorted unique values with expected O(log n + k) range scans for k results",
         detail: "Layered linked towers with injectable RNG for deterministic testing.",
         targets: [{ label: "SkipList<T>", href: "/api/classes/skiplist/" }],
     },

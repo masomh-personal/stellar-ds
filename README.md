@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/stellar-ds"><img src="https://img.shields.io/npm/v/stellar-ds?color=8ecae6&label=npm" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/stellar-ds?activeTab=dependencies"><img src="https://img.shields.io/badge/dependencies-0-95d5b2" alt="zero dependencies" /></a>
-  <a href="https://stellar-ds.hamadeh.dev/guides/design-contract/"><img src="https://img.shields.io/badge/TypeScript-5%2B%20%2F%207-c4b5fd" alt="TypeScript" /></a>
+  <a href="https://stellar-ds.hamadeh.dev/guides/design-contract/"><img src="https://img.shields.io/badge/TypeScript-types%20included-c4b5fd" alt="TypeScript types included" /></a>
   <a href="https://github.com/masomh-personal/stellar-ds/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-94a3b8" alt="License: MIT" /></a>
   <a href="https://stellar-ds.hamadeh.dev"><img src="https://img.shields.io/badge/docs-stellar--ds.hamadeh.dev-8ecae6" alt="Docs" /></a>
 </p>
@@ -22,11 +22,11 @@
 
 ## Why `stellar-ds`?
 
-- **Zero runtime dependencies** — `"dependencies": {}`, pure ESM (`"type": "module"`), and zero runtime polyfills or native addons.
-- **28 tree-shakeable subpath exports** — `"sideEffects": false` with separate gzip budgets for entry files and minified browser bundles including imports. Import only what you use (`stellar-ds/heap`, `stellar-ds/graph`, etc.) or from the root barrel.
-- **Consistent API contract** — Iterable collections share `size`, `isEmpty`, `clear()`, `[Symbol.iterator]()`, `toArray()`, fail-fast structural iteration, and actionable `TypeError` / `RangeError` boundary validation across every structure.
-- **Predictable algorithmic complexity** — Power-of-2 ring buffers, Red-Black trees, Floyd O(n) heapify, expected O(1) LRU/LFU caches, word-level `Uint32Array` bitsets, and indexed heaps — up to 118x faster than naive `Array.shift()` baselines on V8.
-- **Strict TypeScript-native ergonomics** — Full generic inference, strict `isolatedDeclarations` + `exactOptionalPropertyTypes` + `noUncheckedIndexedAccess` declarations, and runtime-enforced ES2022 `#private` encapsulation.
+Keep native arrays, maps and sets for simple lookups and short queues. Use `stellar-ds` when you need a priority queue, bounded eviction, sorted range queries, prefix matching or graph algorithms.
+
+- Import any of 27 structures from the root or use one of 28 tree-shakeable subpaths, including `stellar-ds/compare`.
+- Iterable collections share `size`, `isEmpty`, `clear()` and `toArray()`. Structural changes invalidate active iterators. Fixed-length trees read live values.
+- Compare [native alternatives and tradeoffs](https://stellar-ds.hamadeh.dev/guides/structures-cookbook/#when-to-switch-from-native-collections) and [benchmark results](https://stellar-ds.hamadeh.dev/guides/benchmarks/) for Node and Bun.
 
 ---
 
@@ -43,6 +43,15 @@ pnpm add stellar-ds
 ---
 
 ## Quick Start
+
+```ts
+import { Queue } from "stellar-ds/queue";
+
+const jobs = Queue.from(["resize", "upload"]);
+jobs.enqueue("notify");
+console.log(jobs.dequeue()); // resize
+console.log(jobs.peek()); // upload
+```
 
 ### Priority Queues, Graphs & Prefix Routing
 
@@ -75,7 +84,7 @@ net.addEdge("edge", "us-east", 12)
     .addEdge("edge", "db", 35);
 dijkstra(net, "edge").get("db")?.distance; // 20
 
-// 4. Longest-prefix HTTP route matching (TrieMap)
+// 4. Longest text prefix (not a path-segment boundary check)
 const routes = TrieMap.from([
     ["/", "home"],
     ["/api/v1/users", "users-v1"],
@@ -158,14 +167,13 @@ Native map and set costs are expected. Comparisons and combines count as one ope
 
 ## Runtime & TypeScript Support
 
-| Environment                                             | Module Format | Setup                |
-| ------------------------------------------------------- | ------------- | -------------------- |
-| **Node.js >= 22** (tested on 22, 24, 26 LTS)            | Pure ESM      | Works out of the box |
-| **Bun**, **Deno**, **Cloudflare Workers**, **Browsers** | Pure ESM      | Works out of the box |
+The package ships ES2022 modules only. CI runs Node.js smoke tests on 22, 24 and 26, and the unit suite on Bun. There is no CommonJS build.
+
+For modern browsers, resolve package imports with a bundler or import map. Use an npm-aware bundler for Workers or an `npm:` specifier in Deno. For server rendering, create mutable collections per request unless you intend to share state.
 
 ### TypeScript
 
-`stellar-ds` ships strict ES2022 `.d.ts` declarations authored with TypeScript 7 (`strict`, `isolatedDeclarations`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`). Works with **TypeScript 5+** and **TypeScript 7** using `"moduleResolution": "NodeNext"` or `"Bundler"`.
+Types are included. Use `"moduleResolution": "NodeNext"` or `"Bundler"` to resolve package exports. CI checks consumer declarations and snippets with TypeScript 5.9 and 7.
 
 ---
 

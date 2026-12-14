@@ -7,6 +7,50 @@ import CookbookRecipe from "../../../components/CookbookRecipe.astro";
 
 A practical quick-reference for every structure in `stellar-ds`. Each recipe gives a plain-English summary, common production use cases, and a runnable TypeScript snippet.
 
+## When to switch from native collections
+
+### Array or Queue for pending jobs
+
+Keep an `Array` for a stack or a short queue. At depth 10, `shift()` beat `Queue` on Bun in the [queue benchmarks](/guides/benchmarks/#queue-crossover-vs-native-arrays). If a backlog builds and workers repeatedly remove the oldest job, `Queue` avoids shifting the remaining jobs. Enqueue and dequeue take amortized O(1) time.
+
+```ts title="pending-jobs.ts"
+import { Queue } from "stellar-ds/queue";
+
+const pending = ["resize", "upload"];
+const jobs = Queue.from(pending);
+jobs.enqueue("notify");
+console.log(jobs.dequeue(), jobs.peek()); // resize upload
+```
+
+### Map or TreeMap for price history
+
+Keep a `Map` for exact timestamps. If you rarely need the last price before a cutoff, scan once in O(n). For frequent lookups while prices change, `TreeMap.floor()` finds the latest price at or before the cutoff in O(log n). Writes also cost O(log n), up from expected O(1) with `Map`.
+
+```ts title="price-history.ts"
+import { TreeMap } from "stellar-ds/tree-map";
+
+const prices = new Map([
+    [1000, 42],
+    [2000, 45],
+]);
+console.log(prices.get(1500)); // undefined
+const history = TreeMap.from(prices);
+console.log(history.floor(1500)?.[1]); // 42
+```
+
+### Set or BitSet for feature flags
+
+Keep a `Set` for strings or sparse IDs. For dense, non-negative integer IDs, `BitSet` packs 32 flags per word and intersects whole words at a time. Check the highest ID first: even one flag at index 8,000,000 needs about 1 MB of bit storage.
+
+```ts title="shared-flags.ts"
+import { BitSet } from "stellar-ds/bit-set";
+
+const enabled = new Set([0, 1, 2, 3]);
+const requested = BitSet.from([1, 3, 4]);
+const shared = BitSet.from(enabled).intersection(requested);
+console.log(shared.toArray()); // [1, 3]
+```
+
 ## Linear & Bounded Collections
 
 <CookbookRecipe
@@ -474,7 +518,7 @@ accounts.connected("email:a@x.com", "crm:42"); // true
     </Fragment>
     <Fragment slot="summary">
 
-Compact `Uint32Array`-backed integer set (~32x smaller than `Set<number>`) with word-level union, intersection, difference, and symmetric difference.
+`Uint32Array`-backed integer set with word-level union, intersection, difference, and symmetric difference. Storage grows with the highest index, not just the number of set bits.
 
     </Fragment>
 

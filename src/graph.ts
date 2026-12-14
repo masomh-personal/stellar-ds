@@ -853,6 +853,8 @@ export function minimumSpanningTree<V>(
 /**
  * Searches for a shortest path using A*. Validates consistency before early
  * exit. O((V + E) log V) time and O(V) space for constant-cost estimates.
+ * Floating-point rounding can change which path wins when costs are close.
+ * For exact comparisons, keep weights, estimates and sums within safe integers.
  * @param graph - Graph with finite nonnegative numeric weights.
  * @param start - Source vertex.
  * @param goal - Destination vertex.
