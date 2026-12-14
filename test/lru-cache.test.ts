@@ -55,6 +55,16 @@ describe("LRUCache", () => {
             expect(result).toEqual(expected);
         });
 
+        test("reading or updating the newest entry preserves iteration", () => {
+            const cache = new LRUCache<string, number>(2);
+            cache.set("a", 1).set("b", 2);
+            const values = cache.values();
+            expect(values.next().value).toBe(1);
+            cache.get("b");
+            cache.set("b", 3);
+            expect([...values]).toEqual([3]);
+        });
+
         test("peek and has do not change recency order", () => {
             const cache = new LRUCache<string, number>(2);
             cache.set("a", 1).set("b", 2);

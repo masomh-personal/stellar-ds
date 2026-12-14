@@ -184,6 +184,16 @@ describe("IndexedBinaryHeap", () => {
             ]);
         });
 
+        test("setting the same priority preserves active iterators", () => {
+            const expected: [string, number][] = [["job", 1]];
+            const heap = IndexedBinaryHeap.min<string, number>([["job", 1]]);
+            const entries = heap[Symbol.iterator]();
+            const drain = heap.drain();
+            heap.set("job", 1);
+            expect([...entries]).toEqual(expected);
+            expect([...drain]).toEqual(expected);
+        });
+
         test("throws on concurrent modification during iteration or drain", () => {
             const pq = IndexedBinaryHeap.min<string, number>([
                 ["a", 1],
