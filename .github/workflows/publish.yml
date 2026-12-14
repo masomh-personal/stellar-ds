@@ -12,13 +12,13 @@ jobs:
     publish:
         runs-on: ubuntu-24.04
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version: latest
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version-file: .node-version
                   registry-url: https://registry.npmjs.org
@@ -57,13 +57,13 @@ jobs:
         needs: publish
         runs-on: ubuntu-24.04
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version: latest
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version-file: .node-version
 
@@ -75,11 +75,17 @@ jobs:
                   PKG_NAME=$(node -p "require('./package.json').name")
                   PKG_VERSION=$(node -p "require('./package.json').version")
                   SPEC="${PKG_NAME}@${PKG_VERSION}"
-                  for i in $(seq 1 12); do
-                    if npm view "${SPEC}" version >/dev/null 2>&1; then
+                  FOUND=false
+                  for i in $(seq 1 36); do
+                    if npm view "${SPEC}" version --prefer-online >/dev/null 2>&1; then
+                      FOUND=true
                       break
                     fi
-                    echo "Waiting for ${SPEC} on npmjs.org (${i}/12)..."
+                    echo "Waiting for ${SPEC} on npmjs.org (${i}/36)..."
                     sleep 10
                   done
+                  if [ "${FOUND}" != "true" ]; then
+                    echo "Timed out waiting for ${SPEC} to appear on npmjs.org after 6 minutes." >&2
+                    exit 1
+                  fi
                   node scripts/check-consumer.mjs --published "${SPEC}"
