@@ -80,10 +80,29 @@ try {
     const installedPkg = JSON.parse(
         readFileSync(join(root, "package.json"), "utf8")
     );
+    if (mode !== "local") {
+        for (const file of ["README.md", "LICENSE"]) {
+            const shipped = readFileSync(join(root, file), "utf8");
+            assert(shipped.trim(), `Missing content in packaged ${file}`);
+            if (mode === "tarball") {
+                assert.equal(
+                    shipped,
+                    readFileSync(file, "utf8"),
+                    `Stale ${file}`
+                );
+            }
+        }
+        assert.deepEqual(installedPkg.dependencies ?? {}, {});
+    }
     const imports = Object.keys(installedPkg.exports).map(
         (key, i) => `import * as mod${i} from "stellar-ds${key.slice(1)}";`
     );
-    writeFileSync(join(dir, "imports.mts"), imports.join("\n"));
+    const entrypoints = join(dir, "imports.mts");
+    writeFileSync(entrypoints, imports.join("\n"));
+    execFileSync(process.execPath, [entrypoints], {
+        cwd: dir,
+        stdio: "inherit",
+    });
 
     for (const path of list("examples", ".ts")) {
         cpSync(path, join(dir, `${basename(path)}.mts`));
@@ -96,7 +115,9 @@ try {
         ...list(guides, ".mdx"),
         ...list("src", ".ts"),
     ]) {
-        const content = readFileSync(path, "utf8").replace(/^ *\* ?/gm, "");
+        const input =
+            path === "README.md" && mode !== "local" ? join(root, path) : path;
+        const content = readFileSync(input, "utf8").replace(/^ *\* ?/gm, "");
         for (const [, title, body] of content.matchAll(
             /```ts([^\n]*)\n([\s\S]*?)```/g
         )) {
