@@ -30,7 +30,7 @@ Treat stored objects, results and the identity as immutable. The tree can reuse 
 
 - **Composite monoids (`SegmentCombine<MinuteMetrics>`):** One tree answers both peak latency (`Math.max`) and total error count (`+`) in a single O(log n) query. For plain numeric aggregates, static factories `SegmentTree.sum`, `SegmentTree.min`, and `SegmentTree.max` are built in.
 - **Iterative bottom-up storage:** `SegmentTree<T>` stores internal nodes in a flat `2 * n` array with no recursion, keeping memory compact and avoiding call-stack overhead.
-- **When to prefer `FenwickTree`:** If you only need numeric range sums, [FenwickTree](/examples/fenwick-tree/) uses half the memory (`n + 1` numbers) and has a smaller constant factor.
+- **When to prefer `FenwickTree`:** For numeric sums with frequent increments, [FenwickTree](/examples/fenwick-tree/) supports `add` directly. It stores `3n + 2` numbers across three `Float64Array`s for leaf values, partial sums, and rounding corrections.
 
 <Aside type="note" title="Fixed-Length Semantics">
 `SegmentTree<T>` has a fixed leaf count determined at construction. Calling `clear()` resets every leaf and internal node to `identity` without changing `size`, and `query(left, right)` returns `identity` when `left > right`.

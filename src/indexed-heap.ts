@@ -240,6 +240,7 @@ export class IndexedBinaryHeap<K, V> {
         } else {
             const entry = this.#heap[existingIndex] as [K, V];
             const prevValue = entry[1];
+            if (Object.is(prevValue, value)) return this;
             entry[1] = value;
             if (this.#compare(value, prevValue) < 0) {
                 this.#siftUp(existingIndex);

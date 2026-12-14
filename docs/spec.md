@@ -81,13 +81,14 @@ Every thrown error must be actionable and follow a consistent **context + expect
 - **Invalid argument values or state (`RangeError`):**
     - Out-of-range, negative, non-integer, or non-finite numeric arguments (`capacity`, `initialCapacity`, `initialBits`, `length`, `bitCount`, `hashCount`, `expectedItems`, `falsePositiveRate`, `FenwickTree` deltas/values, `dijkstra` edge weights, out-of-bounds indices including empty-structure messages).
     - Detached or foreign `ListNode` handles in `DoublyLinkedList`, and undirected graphs passed to `topologicalSort`.
-- **Empty reads / out-of-bounds lookups:** Return `undefined` and never throw (`pop`, `peek`, `popFront`, `popBack`, `peekFront`, `peekBack`, `dequeue`, `at`, `get`, `min`, `max`, `floor`, `ceil`, `find`, `evict`).
+- **Empty reads:** Single-item reads such as `pop`, `peek`, `dequeue` and `at` return `undefined` when absent. `MultiMap.get` and `OrderedMultiMap.get` return fresh empty arrays for missing keys. Index validation above applies to checked operations, not `at` or `BitSet.has`.
 - **`undefined` as a stored element:** All structures support `T` including `undefined` cleanly by tracking length/occupancy explicitly rather than testing `value !== undefined`.
 
 ### 2.5 Mutation-During-Iteration Semantics (Fail-Fast)
 
 Every structurally mutable structure tracks an internal monotonic `#version` integer using Java `modCount` semantics: `#version` increments only when a mutation can change _which_ elements an iterator yields or _their order_ (insert, remove, clear, and explicit reorders such as `LRUCache.get`/`set`, `IndexedBinaryHeap.set`, and `DoublyLinkedList.moveToFront`/`moveToBack`).
 
+- Reading or replacing the most recently used LRU entry and setting an identical indexed heap priority (`Object.is`) preserve active iterators. A changed priority may affect drain order and invalidates iterators.
 - Pure value replacements for an existing key or slot do **not** increment `#version` and are safe during iteration: `TreeMap.set` (existing key), `TrieMap.set` (existing key), `Graph.addEdge` (existing edge weight overwrite), `LFUCache.get` and `LFUCache.set` (existing key, since iteration follows insertion order), and `DisjointSet.union` on already-present elements.
 - Fixed-length structures (`FenwickTree`, `SegmentTree`) have no structural mutations and do not track `#version`; their iterators read live slot values like `Array`.
 - Every public iterator method (`[Symbol.iterator]`, `entries`, `keys`, `values`, `range`, `drain`, `prefixEntries`, `prefixKeys`, `vertices`, `edges`, `neighbors`) eagerly validates arguments and snapshots `const expectedVersion = this.#version` on invocation, before `.next()` is called.
@@ -510,7 +511,7 @@ Indexed binary heap (`IndexedBinaryHeap<K, V>`) combining a binary heap with a k
 
 Storage is O(V + E). Traversal frames use O(V) auxiliary space. Stop Dijkstra path reconstruction at the source, since `undefined` can be a vertex. Overflow yields an infinite distance, whereas unreachable vertices have no entry.
 
-- `aStar(graph, start, goal, heuristic)` returns `{ distance, path }` or `undefined` for missing or unreachable endpoints. Requires finite nonnegative numeric costs and consistent nonnegative finite estimates, zero at the goal. O((V + E) log V) time and O(V) extra space.
+- `aStar(graph, start, goal, heuristic)` returns `{ distance, path }` or `undefined` for missing or unreachable endpoints. Requires finite nonnegative numeric costs and consistent nonnegative finite estimates, zero at the goal. Rounding can change the ordering of close priorities. Use safe integer weights, estimates and sums for exact comparisons. O((V + E) log V) time and O(V) extra space.
 - `minimumSpanningTree(graph)` returns Kruskal edges or `undefined` if disconnected. Undirected finite numeric weights, including negative values. O(V + E log(E + 1)) time and O(V + E) extra space. Both algorithms throw `TypeError` for wrong types and `RangeError` for invalid values, orientation or A* overflow.
 
 Directed or undirected weighted adjacency-map graph (`Graph<V, E>`) with standalone tree-shakeable algorithms: `bfs`, `dfs`, `topologicalSort` (Kahn's algorithm), and `dijkstra` (backed by `IndexedBinaryHeap`).
@@ -541,7 +542,7 @@ Probabilistic membership filter (`BloomFilter`) composed over `BitSet` using Kir
 
 ### 3.16 `stellar-ds/fenwick-tree`
 
-Compensated sums reduce cancellation. Nonfinite node or query totals throw `RangeError`. Exact integer results require safe integer intermediates.
+Compensated sums reduce cancellation. Nonfinite node or query totals throw `RangeError`. Updates validate all affected compensated totals before changing any slot. Exact integer results require safe integer intermediates.
 
 Binary Indexed Tree (`FenwickTree`) backed by `Float64Array` for O(log n) point updates and prefix/range sums. Validates finite numeric inputs (`TypeError`/`RangeError`) and assigns values directly in `set()` to avoid float drift.
 
@@ -584,7 +585,7 @@ Re-exports all public classes, functions and types from the package subpaths. Be
 - **Dev tooling (`devDependencies` only):** `typescript`, `oxlint`, `oxfmt`, `@types/bun`.
 - **Tests & Coverage:** `bun:test` (`describe` + `test()`, never `it()`), organized into `Basics`, `Edge Cases`, and `Stress Tests` (deterministic seeded LCG inputs), with an enforced `bunfig.toml` coverage gate (`100%` functions, `98%` lines).
 - **CI gates:** Oxlint, Oxfmt `--check`, `tsc` typecheck (`isolatedDeclarations` + `verbatimModuleSyntax`) & build, `bun test` (with coverage thresholds), zero-dep Node LTS smoke test (`scripts/smoke-node.mjs` across Node 22, 24, and 26), `npx --yes publint`, and separate entry and bundled gzip budgets. CI checks consumer types and snippets, tree invariants, example output, generated links and anchors.
-- **Benchmarks:** Committed in `benchmarks/` (`Deque` vs `Queue` vs `DoublyLinkedList` vs `Array.shift()`, `#private` vs TS `private`, and structure suites), runnable on both Bun and Node.
+- **Benchmarks:** Run `bun run bench` after building. `benchmarks/queue-vs-array.mjs` compares FIFO workloads. `benchmarks/crossovers.mjs --full` measures heaps, prefix matching, interval queries, cache hits and fixed windows on Node or Bun.
 - **Docs site (`docs-site/`):** Isolated Astro Starlight + `starlight-typedoc` project with its own `package.json`, deployed to Vercel at `stellar-ds.hamadeh.dev`.
 - **Publishing:** GitHub Actions OIDC trusted publishing with `--provenance` on published GitHub Releases.
 

@@ -5,6 +5,20 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-14
+
+### Fixed
+
+- `FenwickTree` checks compensated node totals before committing updates. Replacing a value with itself no longer risks overflow.
+- Reading or updating the newest `LRUCache` entry and setting an identical `IndexedBinaryHeap` priority no longer invalidate iterators.
+- Corrected benchmark, memory, complexity and runtime claims, graph example links and the documentation site's custom 404 page.
+
+### Changed
+
+- Added native collection recipes and reproducible Node and Bun comparisons for heaps, prefix matching, interval queries, caches and fixed windows.
+- CI checks the packed README, license, runtime imports, declarations and examples with TypeScript 5.9 and 7.
+- Updated Oxlint and isolated documentation dependencies, including Astro, Starlight and fonts. Runtime dependencies remain empty.
+
 ## [2.0.1] - 2026-12-13
 
 ### Added

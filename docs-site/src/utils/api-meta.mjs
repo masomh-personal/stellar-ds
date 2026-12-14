@@ -203,6 +203,13 @@ export const CLASS_META = {
     },
 };
 
+const networkRecipeLinks = [
+    {
+        label: "Graph Recipe",
+        href: "/guides/structures-cookbook/#paths-components-and-network-cost",
+    },
+];
+
 /**
  * Metadata for interfaces, type aliases, and standalone functions.
  * @type {Record<string, { category: string; accent: "sky" | "emerald" | "violet" | "amber"; subpath: string; links: Array<{ label: string; href: string }> }>}
@@ -260,31 +267,31 @@ export const SYMBOL_META = {
         category: "Graph Algorithm",
         accent: "violet",
         subpath: "stellar-ds/graph",
-        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+        links: networkRecipeLinks,
     },
     "api/functions/minimumspanningtree": {
         category: "Graph Algorithm",
         accent: "violet",
         subpath: "stellar-ds/graph",
-        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+        links: networkRecipeLinks,
     },
     "api/functions/connectedcomponents": {
         category: "Graph Algorithm",
         accent: "violet",
         subpath: "stellar-ds/graph",
-        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+        links: networkRecipeLinks,
     },
     "api/functions/stronglyconnectedcomponents": {
         category: "Graph Algorithm",
         accent: "violet",
         subpath: "stellar-ds/graph",
-        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+        links: networkRecipeLinks,
     },
     "api/functions/hascycle": {
         category: "Graph Algorithm",
         accent: "violet",
         subpath: "stellar-ds/graph",
-        links: [{ label: "Graph Example", href: "/examples/graph/" }],
+        links: networkRecipeLinks,
     },
     "api/functions/bfs": {
         category: "Graph Algorithm",

@@ -11,16 +11,20 @@ Lightweight solo-dev task tracker for `stellar-ds`.
 
 ## Active
 
-- [ ] [P2] Build reproducible crossover benchmarks for Heaps, Trie/Radix, IntervalTree, LRU/LFU, and RingBuffer — reuse `benchmarks/lib/` harness across Node + Bun and publish crossover points (Pillar 2) (added 2026-12-12)
-- [ ] [P2] Add decision-oriented cookbook recipes and native-vs-library tradeoff guides — document when native `Array`/`Map`/`Set` win vs. `stellar-ds` structures (Pillar 4) (added 2026-12-12)
+- [ ] [P2] Decide A* precision policy for near-tied fractional paths. With `s = 3 * 2 ** -55`, costs `[1, s, s]` and estimates `[0, 2*s, s, 0]` can lose to a direct edge costing `1 + Number.EPSILON` (added 2026-12-14)
+- [ ] [P3] Decide whether to pin CI and publishing to the benchmark Bun version instead of tracking latest (added 2026-12-14)
 
 ## Waiting / Blocked
 
-<!-- Add blocked items here. -->
+- [ ] [P2] Recheck docs-only advisories when SVGO and css-select support css-what 8.1+ and TypeDoc supports minimatch 11.0.8+ (added 2026-12-14)
 
 ## Completed
 
 <!-- Move finished items here with `(done YYYY-MM-DD)`. Prune items older than 30 days. -->
 
+- [x] [P1] Reject overflowing compensated Fenwick updates atomically and preserve identical replacements (done 2026-12-14)
+- [x] [P2] Preserve iterators on LRU and indexed heap no-ops (done 2026-12-14)
+- [x] [P2] Build and document Node and Bun crossover benchmarks for both heaps, TrieMap, RadixTree, IntervalTree, LRUCache, LFUCache and RingBuffer (done 2026-12-14)
+- [x] [P2] Add cookbook decisions and examples comparing native arrays, maps and sets with library structures (done 2026-12-14)
 - [x] [P1] Sync v2.0.0 structures into DecisionList in `choosing-a-structure.mdx` (done 2026-12-13)
 - [x] [P1] Publish `stellar-ds@1.0.0` to npmjs.org and configure GitHub Actions Trusted Publishing (`masomh-personal/stellar-ds`, `publish.yml`) (done 2026-12-09)

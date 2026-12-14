@@ -142,6 +142,7 @@ export class LRUCache<K, V> {
     get(key: K): V | undefined {
         const node = this.#map.get(key);
         if (!node) return undefined;
+        if (node === this.#order.tail) return node.value[1];
         this.#order.moveToBack(node);
         this.#version++;
         return node.value[1];
@@ -162,6 +163,7 @@ export class LRUCache<K, V> {
         const node = this.#map.get(key);
         if (node) {
             node.value[1] = value;
+            if (node === this.#order.tail) return this;
             this.#order.moveToBack(node);
         } else {
             if (this.isFull) this.evict();

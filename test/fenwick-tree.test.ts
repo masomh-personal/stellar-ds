@@ -107,6 +107,42 @@ describe("FenwickTree", () => {
             ).toThrow(RangeError);
         });
 
+        test("checks compensated totals when each node is complete", () => {
+            // Each term rounds away at MAX_VALUE, but two overflow together.
+            const max = Number.MAX_VALUE;
+            const term = 2 ** 969;
+            expect(() => FenwickTree.from([max, term, term, 0])).toThrow(
+                RangeError
+            );
+            const tree = FenwickTree.from([max, term, term, -term]);
+            expect(tree.prefixSum(3)).toBe(max);
+        });
+
+        test("rejects compensated ancestor overflow before writing any node", () => {
+            for (const sign of [1, -1]) {
+                const max = sign * Number.MAX_VALUE;
+                const term = sign * 2 ** 969;
+                const expected = [max, term, 0, 0];
+                for (const operation of ["add", "set"] as const) {
+                    const tree = FenwickTree.from(expected);
+                    expect(() => tree[operation](2, term)).toThrow(RangeError);
+                    expect(tree.toArray()).toEqual(expected);
+                    expect(tree.rangeSum(2, 2)).toBe(0);
+                    expect(tree.prefixSum(3)).toBe(max);
+                    expect(tree.set(0, 0).prefixSum(3)).toBe(term);
+                }
+            }
+        });
+
+        test("identical replacements skip arithmetic but preserve zero sign changes", () => {
+            const max = Number.MAX_VALUE;
+            const tree = FenwickTree.from([-max, max, max, 0]);
+            expect(tree.set(0, -max).add(0, 0)).toBe(tree);
+            expect(tree.prefixSum(3)).toBe(max);
+            expect(tree.set(3, -0).at(3)).toBe(-0);
+            expect(tree.set(3, 0).at(3)).toBe(0);
+        });
+
         test("clear zeroes values while preserving length, and live updates during iteration are observed", () => {
             const ft = FenwickTree.from([5, 6, 7]);
 

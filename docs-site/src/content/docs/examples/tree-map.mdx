@@ -8,7 +8,7 @@ import source from "../../../../../examples/tree-map.ts?raw";
 
 ## The Problem
 
-A trading engine aggregates resting limit bids by price level (in cents) and answers queries for the best bid (`max`), the nearest price tier above or below a target (`ceil` and `floor`), and total liquidity inside a price band (`range`). Native `Map` keeps insertion order rather than key order, so answering range or nearest-neighbor queries requires sorting all keys in O(n log n) time. `TreeMap<K, V>` uses a Red-Black tree to keep keys sorted with O(log n) updates and lookups and O(log n + k) range scans.
+A trading engine aggregates resting limit bids by price level (in cents) and answers queries for the best bid (`max`), the nearest price tier above or below a target (`ceil` and `floor`), and total liquidity inside a price band (`range`). A native `Map` keeps insertion order. Finding the nearest tier or summing a price band takes one O(n) scan without sorting. `TreeMap<K, V>` uses a Red-Black tree to keep keys sorted with O(log n) updates and lookups and O(log n + k) range scans.
 
 ## Complete Example
 

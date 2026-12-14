@@ -153,8 +153,9 @@ Predictable error handling keeps call sites clean and makes invalid inputs fail 
         accent="sky"
         icon="contract"
     >
-        Empty pops, peeks, dequeues, and out-of-bounds indexed reads return
-        `undefined` instead of throwing.
+        Empty pops, peeks, and dequeues return `undefined`. For non-integer or
+        out-of-bounds indices, `at()` returns `undefined` and `BitSet.has()`
+        returns `false`.
     </FeatureCard>
     <FeatureCard
         title="undefined is a valid element"
@@ -169,8 +170,8 @@ Predictable error handling keeps call sites clean and makes invalid inputs fail 
         accent="violet"
         icon="code"
     >
-        Wrong runtime types (non-numbers for capacities or indices, non-function
-        comparators, non-strings, or non-`ListNode` handles) throw an actionable
+        Non-numeric capacities, non-numeric indices passed to `BitSet.set()`,
+        non-function comparators, and non-`ListNode` handles throw a
         `TypeError`.
     </FeatureCard>
     <FeatureCard
@@ -178,9 +179,9 @@ Predictable error handling keeps call sites clean and makes invalid inputs fail 
         accent="amber"
         icon="bolt"
     >
-        Out-of-range, non-integer, or non-finite numeric values, negative
-        `dijkstra` weights, and detached or foreign `ListNode` handles fail
-        immediately with a `RangeError`.
+        Out-of-range or non-integer indices passed to `SegmentTree.set()`,
+        negative weights traversed by `dijkstra`, and detached or foreign
+        `ListNode` handles throw a `RangeError`.
     </FeatureCard>
 </CardGrid>
 

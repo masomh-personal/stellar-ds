@@ -97,11 +97,12 @@ export class BloomFilter {
      *
      * Time complexity: O(m / 32).
      *
-     * @param expectedItems - Expected number of distinct items to insert (positive integer).
+     * @param expectedItems - Expected distinct item count (positive integer `<= 1073741824`).
      * @param falsePositiveRate - Desired false-positive probability in `(0, 1)` (default `0.01`).
      * @returns Optimally sized `BloomFilter`.
      * @throws {TypeError} If `expectedItems` or `falsePositiveRate` is not a number.
-     * @throws {RangeError} If `expectedItems` is not a positive integer or `falsePositiveRate` is not in `(0, 1)`.
+     * @throws {RangeError} If `expectedItems` is not an integer in `[1, 1073741824]`,
+     * `falsePositiveRate` is outside `(0, 1)`, or the computed bit count exceeds `1073741824`.
      */
     static optimal(
         expectedItems: number,
