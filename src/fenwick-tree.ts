@@ -74,8 +74,8 @@ export class FenwickTree {
             assertFiniteNumber(ft.#accumulate(idx, v), "FenwickTree node sum");
             const parent = idx + (idx & -idx);
             if (parent <= len) {
-                ft.#accumulate(parent, ft.#tree[idx]!);
-                ft.#accumulate(parent, ft.#correction[idx]!);
+                ft.#accumulate(parent, ft.#tree[idx] as number);
+                ft.#accumulate(parent, ft.#correction[idx] as number);
             }
         }
         return ft;
@@ -132,7 +132,9 @@ export class FenwickTree {
     add(index: number, delta: number): this {
         assertIndex(index, this.#values.length, "FenwickTree.add()");
         assertFiniteNumber(delta, "FenwickTree.add() delta");
-        return this.set(index, this.#values[index]! + delta);
+        const next = (this.#values[index] as number) + delta;
+        assertFiniteNumber(next, "FenwickTree.add() value");
+        return this.set(index, next);
     }
 
     /**
@@ -152,8 +154,10 @@ export class FenwickTree {
     set(index: number, value: number): this {
         assertIndex(index, this.#values.length, "FenwickTree.set()");
         assertFiniteNumber(value, "FenwickTree.set() value");
-        const old = this.#values[index]!;
-        if (Object.is(old, value)) return this;
+        const old = this.#values[index] as number;
+        if (Object.is(old, value)) {
+            return this;
+        }
         // Preflight the same compensated arithmetic before committing any node.
         for (let i = index + 1; i <= this.size; i += i & -i) {
             assertFiniteNumber(
@@ -247,11 +251,11 @@ export class FenwickTree {
     }
 
     #accumulate(i: number, value: number, old = 0, commit = true): number {
-        const current = this.#tree[i]!;
+        const current = this.#tree[i] as number;
         const base = current - old;
         const sum = base + value;
         const correction =
-            this.#correction[i]! +
+            (this.#correction[i] as number) +
             residual(current, -old, base) +
             residual(base, value, sum);
         if (commit) {
@@ -270,14 +274,18 @@ export class FenwickTree {
         while (r !== l) {
             const i = Math.max(r, l);
             const sign = r > l ? 1 : -1;
-            const term = sign * this.#tree[i]!;
+            const term = sign * (this.#tree[i] as number);
             const next = sum + term;
             assertFiniteNumber(next, "FenwickTree query sum");
             correction +=
-                sign * this.#correction[i]! + residual(sum, term, next);
+                sign * (this.#correction[i] as number) +
+                residual(sum, term, next);
             sum = next;
-            if (r > l) r -= r & -r;
-            else l -= l & -l;
+            if (r > l) {
+                r -= r & -r;
+            } else {
+                l -= l & -l;
+            }
         }
         const total = sum + correction;
         assertFiniteNumber(total, "FenwickTree query sum");

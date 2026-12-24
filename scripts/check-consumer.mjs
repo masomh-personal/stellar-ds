@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import {
     cpSync,
     mkdirSync,
+    existsSync,
     mkdtempSync,
     readFileSync,
     readdirSync,
@@ -10,7 +11,7 @@ import {
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 function parseArgs(argv) {
     let mode = "local";
@@ -62,7 +63,7 @@ try {
 
     if (mode === "local") {
         mkdirSync(root, { recursive: true });
-        for (const part of ["package.json", "dist"]) {
+        for (const part of ["package.json", "dist", "src"]) {
             cpSync(part, join(root, part), { recursive: true });
         }
     } else {
@@ -93,6 +94,19 @@ try {
             }
         }
         assert.deepEqual(installedPkg.dependencies ?? {}, {});
+    }
+    const dist = join(root, "dist");
+    for (const map of readdirSync(dist, { recursive: true })) {
+        if (!map.endsWith(".map")) {
+            continue;
+        }
+        const path = join(dist, map);
+        for (const entry of JSON.parse(readFileSync(path, "utf8")).sources) {
+            assert(
+                existsSync(resolve(dirname(path), entry)),
+                `${map} points at unshipped source ${entry}`
+            );
+        }
     }
     const imports = Object.keys(installedPkg.exports).map(
         (key, i) => `import * as mod${i} from "stellar-ds${key.slice(1)}";`

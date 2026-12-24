@@ -47,3 +47,46 @@ describe("MultiSet", () => {
         });
     });
 });
+
+describe("MultiSet counts and mostCommon", () => {
+    describe("Basics", () => {
+        test("counts() keeps first-insertion order", () => {
+            const expected: [string, number][] = [
+                ["a", 1],
+                ["b", 3],
+                ["c", 1],
+            ];
+            const bag = MultiSet.from(["a", "b", "c", "b", "b"]);
+            const result = [...bag.counts()];
+            expect(result).toEqual(expected);
+        });
+
+        test("mostCommon() ranks by count, ties by first insertion", () => {
+            const expected: [string, number][] = [
+                ["b", 3],
+                ["a", 1],
+            ];
+            const bag = MultiSet.from(["a", "b", "c", "b", "b"]);
+            const result = bag.mostCommon(2);
+            expect(result).toEqual(expected);
+        });
+    });
+
+    describe("Edge Cases", () => {
+        test("k may be zero or exceed distinctSize", () => {
+            const expected = [[], [[undefined, 2]]];
+            const bag = MultiSet.from([undefined, undefined]);
+            const result = [bag.mostCommon(0), bag.mostCommon(10)];
+            expect(result).toEqual(expected as [undefined, number][][]);
+        });
+
+        test("invalid k is rejected", () => {
+            const bag = new MultiSet<number>();
+            expect(() => bag.mostCommon(-1)).toThrow(RangeError);
+            expect(() => bag.mostCommon(1.5)).toThrow(RangeError);
+            expect(() => bag.mostCommon("1" as unknown as number)).toThrow(
+                TypeError
+            );
+        });
+    });
+});

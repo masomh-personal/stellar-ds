@@ -45,3 +45,6 @@ export { SortedArray } from "./sorted-array.js";
 export { SkipList } from "./skip-list.js";
 export { RadixTree } from "./radix-tree.js";
 export { CountMinSketch } from "./count-min-sketch.js";
+export { PriorityQueue } from "./priority-queue.js";
+export { TrieSet } from "./trie-set.js";
+export { SinglyLinkedList } from "./singly-linked-list.js";

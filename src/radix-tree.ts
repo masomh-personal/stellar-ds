@@ -6,13 +6,17 @@ interface Branch<V> {
     entry: [string, V] | undefined;
     children: Map<string, Branch<V>>;
 }
+
 function branch<V>(label: string, entry?: [string, V]): Branch<V> {
     return { label, entry, children: new Map() };
 }
+
 function shared(label: string, key: string, offset: number): number {
-    let i = 0;
-    while (i < label.length && key[offset + i] === label[i]) i++;
-    return i;
+    let length = 0;
+    while (length < label.length && key[offset + length] === label[length]) {
+        length++;
+    }
+    return length;
 }
 
 /**
@@ -29,53 +33,75 @@ export class RadixTree<V> {
     #root = branch<V>("");
     #size = 0;
     #version = 0;
-    /** Builds an index by repeated insertion.
+
+    /**
+     * Creates an index from `[key, value]` pairs. The last value wins per key.
+     *
+     * Time complexity: O(total key length).
+     *
      * @param entries - Key and value pairs.
-     * @returns A new index. Last value wins per key.
-     * @throws {TypeError} For non-string keys.
+     * @returns A new index.
+     * @throws {TypeError} If any key is not a string.
      */
     static from<V>(entries: Iterable<readonly [string, V]>): RadixTree<V> {
         const result = new RadixTree<V>();
-        for (const [k, v] of entries) result.set(k, v);
+        for (const [key, value] of entries) {
+            result.set(key, value);
+        }
         return result;
     }
-    /** Stored key count in O(1). */
+
+    /**
+     * Number of stored keys.
+     *
+     * Time complexity: O(1).
+     */
     get size(): number {
         return this.#size;
     }
-    /** Whether empty, in O(1). */
+
+    /**
+     * Whether the index has no keys.
+     *
+     * Time complexity: O(1).
+     */
     get isEmpty(): boolean {
         return !this.size;
     }
-    /** Inserts or replaces in O(m) comparisons plus copying split edge labels.
+
+    /**
+     * Inserts `key` or replaces its value.
+     *
+     * Time complexity: O(m) comparisons plus copying split edge labels.
+     *
      * @param key - UTF-16 key, possibly empty.
      * @param value - Associated value.
-     * @returns This index.
-     * @throws {TypeError} For a non-string key.
+     * @returns `this` for method chaining.
+     * @throws {TypeError} If `key` is not a string.
      */
     set(key: string, value: V): this {
         assertString(key, "RadixTree.set() key");
         let node = this.#root;
         let offset = 0;
         while (offset < key.length) {
-            const ch = key[offset]!;
-            const child = node.children.get(ch);
+            const unit = key[offset] as string;
+            const child = node.children.get(unit);
             if (!child) {
                 const leaf = branch<V>(key.slice(offset));
-                node.children.set(ch, leaf);
+                node.children.set(unit, leaf);
                 node = leaf;
                 break;
             }
-            const n = shared(child.label, key, offset);
-            offset += n;
-            if (n === child.label.length) {
+            const common = shared(child.label, key, offset);
+            offset += common;
+            if (common === child.label.length) {
                 node = child;
                 continue;
             }
-            const split = branch<V>(child.label.slice(0, n));
-            child.label = child.label.slice(n);
-            split.children.set(child.label[0]!, child);
-            node.children.set(ch, split);
+            const split = branch<V>(child.label.slice(0, common));
+            child.label = child.label.slice(common);
+            split.children.set(child.label[0] as string, child);
+            node.children.set(unit, split);
             node = split;
         }
         if (!node.entry) {
@@ -85,6 +111,7 @@ export class RadixTree<V> {
         node.entry = [key, value];
         return this;
     }
+
     #find(
         key: string,
         prefix = false,
@@ -93,49 +120,72 @@ export class RadixTree<V> {
         let node = this.#root;
         let offset = 0;
         while (offset < key.length) {
-            const child = node.children.get(key[offset]!);
-            if (!child) return undefined;
-            const n = shared(child.label, key, offset);
-            offset += n;
-            if (prefix && offset === key.length) return child;
-            if (n < child.label.length) return undefined;
+            const child = node.children.get(key[offset] as string);
+            if (!child) {
+                return undefined;
+            }
+            const common = shared(child.label, key, offset);
+            offset += common;
+            if (prefix && offset === key.length) {
+                return child;
+            }
+            if (common < child.label.length) {
+                return undefined;
+            }
             path?.push(node);
             node = child;
         }
         return node;
     }
-    /** Looks up a key in O(m).
+
+    /**
+     * Returns the value stored under `key`.
+     *
+     * Time complexity: O(m).
+     *
      * @param key - Exact key.
-     * @returns The stored value or undefined.
-     * @throws {TypeError} For a non-string key.
+     * @returns The value, or `undefined` when absent.
+     * @throws {TypeError} If `key` is not a string.
      */
     get(key: string): V | undefined {
         assertString(key, "RadixTree.get() key");
         return this.#find(key)?.entry?.[1];
     }
-    /** Checks membership in O(m).
+
+    /**
+     * Returns whether `key` is stored.
+     *
+     * Time complexity: O(m).
+     *
      * @param key - Exact key.
-     * @returns Whether the key exists.
-     * @throws {TypeError} For a non-string key.
+     * @returns `true` if present, `false` otherwise.
+     * @throws {TypeError} If `key` is not a string.
      */
     has(key: string): boolean {
         assertString(key, "RadixTree.has() key");
         return !!this.#find(key)?.entry;
     }
-    /** Prunes a key in O(m) comparisons plus copying merged edge labels.
+
+    /**
+     * Removes `key` and merges edges that no longer branch.
+     *
+     * Time complexity: O(m) comparisons plus copying merged edge labels.
+     *
      * @param key - Exact key.
      * @returns Whether a key was removed.
-     * @throws {TypeError} For a non-string key.
+     * @throws {TypeError} If `key` is not a string.
      */
     delete(key: string): boolean {
         assertString(key, "RadixTree.delete() key");
         const path: Branch<V>[] = [];
         let node = this.#find(key, false, path);
-        if (!node?.entry) return false;
+        if (!node?.entry) {
+            return false;
+        }
         node.entry = undefined;
         while (path.length && !node.entry && node.children.size < 2) {
-            const parent = path.pop()!;
-            const first = node.label[0]!;
+            const parent = path.pop() as Branch<V>;
+            const first = node.label[0] as string;
             const child = node.children.values().next().value;
             if (child) {
                 child.label = node.label + child.label;
@@ -149,30 +199,44 @@ export class RadixTree<V> {
         this.#version++;
         return true;
     }
-    /** Finds the longest matching key in O(m).
+
+    /**
+     * Returns the entry for the longest stored key that is a prefix of `text`.
+     *
+     * Time complexity: O(m).
+     *
      * @param text - Text to search.
-     * @returns A fresh matching pair or undefined.
-     * @throws {TypeError} For non-string text.
+     * @returns A fresh pair, or `undefined` when no key matches.
+     * @throws {TypeError} If `text` is not a string.
      */
     longestPrefixOf(text: string): [string, V] | undefined {
         assertString(text, "RadixTree.longestPrefixOf() text");
-        let node = this.#root,
-            match = node.entry;
+        let node = this.#root;
+        let match = node.entry;
         let offset = 0;
         while (offset < text.length) {
-            const child = node.children.get(text[offset]!);
-            if (!child || !text.startsWith(child.label, offset)) break;
+            const child = node.children.get(text[offset] as string);
+            if (!child || !text.startsWith(child.label, offset)) {
+                break;
+            }
             offset += child.label.length;
             node = child;
-            if (node.entry) match = node.entry;
+            if (node.entry) {
+                match = node.entry;
+            }
         }
         return match && [...match];
     }
-    /** Visits matching entries in O(m + k) for k matches.
+
+    /**
+     * Iterates over entries whose keys start with `prefix`, depth-first in child insertion order.
+     *
+     * Time complexity: O(m + k) for k matches.
+     *
      * @param prefix - Initial substring.
-     * @returns A depth-first iterator in child insertion order.
-     * @throws {TypeError} For non-string prefixes.
-     * @throws {Error} On structural changes.
+     * @returns A lazy iterator of matching pairs.
+     * @throws {TypeError} If `prefix` is not a string.
+     * @throws {Error} If the index is structurally modified during iteration.
      */
     prefixEntries(prefix: string): IterableIterator<[string, V]> {
         assertString(prefix, "RadixTree.prefixEntries() prefix");
@@ -182,19 +246,30 @@ export class RadixTree<V> {
             this.#walk(this.#find(prefix, true))
         );
     }
+
     *#walk(node: Branch<V> | undefined): IterableIterator<[string, V]> {
-        if (!node) return;
+        if (!node) {
+            return;
+        }
         const stack = [node];
         while (stack.length) {
-            const current = stack.pop()!;
-            if (current.entry) yield [...current.entry];
+            const current = stack.pop() as Branch<V>;
+            if (current.entry) {
+                yield [...current.entry];
+            }
             const children = Array.from(current.children.values());
-            for (let i = children.length - 1; i >= 0; i--)
-                stack.push(children[i]!);
+            for (let index = children.length - 1; index >= 0; index--) {
+                stack.push(children[index] as Branch<V>);
+            }
         }
     }
-    /** Drops the root in O(1).
-     * @returns This index.
+
+    /**
+     * Removes all keys.
+     *
+     * Time complexity: O(1).
+     *
+     * @returns `this` for method chaining.
      */
     clear(): this {
         if (this.size) {
@@ -204,15 +279,24 @@ export class RadixTree<V> {
         }
         return this;
     }
-    /** Copies pairs in O(n).
-     * @returns A depth-first snapshot.
+
+    /**
+     * Returns all pairs in depth-first order.
+     *
+     * Time complexity: O(n).
+     *
+     * @returns A fresh array of pairs.
      */
     toArray(): [string, V][] {
         return Array.from(this);
     }
-    /** Visits all pairs in O(n).
-     * @returns A depth-first iterator.
-     * @throws {Error} On structural changes.
+
+    /**
+     * Iterates over all pairs in depth-first order.
+     *
+     * Time complexity: O(n).
+     *
+     * @throws {Error} If the index is structurally modified during iteration.
      */
     [Symbol.iterator](): IterableIterator<[string, V]> {
         return this.prefixEntries("");

@@ -157,8 +157,9 @@ export class Queue<T> {
         if (this.#version !== expectedVersion) {
             throw new Error("Queue was modified during iteration");
         }
-        for (const item of this.#deque) {
-            yield item;
+        const length = this.#deque.size;
+        for (let index = 0; index < length; index++) {
+            yield this.#deque.at(index) as T;
             if (this.#version !== expectedVersion) {
                 throw new Error("Queue was modified during iteration");
             }

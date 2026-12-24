@@ -1,4 +1,5 @@
 import { checkedIterator } from "./internal/iteration.js";
+import { normalizeKey } from "./internal/keys.js";
 
 /**
  * One-to-one map with two native indexes. Expected O(1) operations and O(n) space.
@@ -14,84 +15,144 @@ export class BiMap<K, V> {
     readonly #reverse = new Map<V, K>();
     #version = 0;
 
-    /** Builds both indexes in expected O(n).
+    /**
+     * Creates a map from `[key, value]` pairs.
+     *
+     * Time complexity: expected O(n).
+     *
      * @param entries - Key and value pairs.
      * @returns A new map.
      * @throws {RangeError} If a value belongs to another key.
      */
     static from<K, V>(entries: Iterable<readonly [K, V]>): BiMap<K, V> {
         const result = new BiMap<K, V>();
-        for (const [key, value] of entries) result.set(key, value);
+        for (const [key, value] of entries) {
+            result.set(key, value);
+        }
         return result;
     }
-    /** Pair count in O(1). */
+
+    /**
+     * Number of pairs.
+     *
+     * Time complexity: O(1).
+     */
     get size(): number {
         return this.#forward.size;
     }
-    /** Whether no pairs remain, in O(1). */
+
+    /**
+     * Whether no pairs remain.
+     *
+     * Time complexity: O(1).
+     */
     get isEmpty(): boolean {
         return this.size === 0;
     }
-    /** Checks a key in expected O(1).
+
+    /**
+     * Returns whether `key` exists.
+     *
+     * Time complexity: expected O(1).
+     *
      * @param key - Forward key.
-     * @returns Whether the key exists.
+     * @returns `true` if present, `false` otherwise.
      */
     has(key: K): boolean {
         return this.#forward.has(key);
     }
-    /** Checks a value in expected O(1).
+
+    /**
+     * Returns whether `value` exists.
+     *
+     * Time complexity: expected O(1).
+     *
      * @param value - Reverse key.
-     * @returns Whether the value exists.
+     * @returns `true` if present, `false` otherwise.
      */
     hasValue(value: V): boolean {
         return this.#reverse.has(value);
     }
-    /** Looks up a value in expected O(1).
+
+    /**
+     * Returns the value paired with `key`.
+     *
+     * Time complexity: expected O(1).
+     *
      * @param key - Forward key.
-     * @returns Its value or undefined.
+     * @returns The value, or `undefined` when absent.
      */
     get(key: K): V | undefined {
         return this.#forward.get(key);
     }
-    /** Looks up a key in expected O(1).
+
+    /**
+     * Returns the key paired with `value`.
+     *
+     * Time complexity: expected O(1).
+     *
      * @param value - Reverse key.
-     * @returns Its key or undefined.
+     * @returns The key, or `undefined` when absent.
      */
     getKey(value: V): K | undefined {
         return this.#reverse.get(value);
     }
-    /** Inserts or replaces a pair in expected O(1). Replacing a value preserves iteration order.
+
+    /**
+     * Inserts a pair or replaces the value of `key`. Replacing a value keeps iteration order.
+     *
+     * Time complexity: expected O(1).
+     *
      * @param key - Forward key.
      * @param value - Unique value.
-     * @returns This map.
+     * @returns `this` for method chaining.
      * @throws {RangeError} If a different key owns the value.
      */
     set(key: K, value: V): this {
+        key = normalizeKey(key);
+        value = normalizeKey(value);
         if (this.#reverse.has(value)) {
             const owner = this.#reverse.get(value);
-            if (owner === key || Object.is(owner, key)) return this;
+            if (owner === key || Object.is(owner, key)) {
+                return this;
+            }
             throw new RangeError(
                 "BiMap.set() requires a unique value, received a value already assigned to another key"
             );
         }
-        if (this.has(key)) this.#reverse.delete(this.#forward.get(key) as V);
-        else this.#version++;
+        if (this.has(key)) {
+            this.#reverse.delete(this.#forward.get(key) as V);
+        } else {
+            this.#version++;
+        }
         this.#forward.set(key, value);
         this.#reverse.set(value, key);
         return this;
     }
-    /** Removes a pair in expected O(1).
+
+    /**
+     * Removes the pair for `key`.
+     *
+     * Time complexity: expected O(1).
+     *
      * @param key - Forward key.
      * @returns Whether a pair was removed.
      */
     delete(key: K): boolean {
-        if (!this.has(key)) return false;
+        if (!this.has(key)) {
+            return false;
+        }
         this.#reverse.delete(this.#forward.get(key) as V);
         this.#forward.delete(key);
         this.#version++;
         return true;
     }
-    /** Removes a pair in expected O(1).
+
+    /**
+     * Removes the pair for `value`.
+     *
+     * Time complexity: expected O(1).
+     *
      * @param value - Reverse key.
      * @returns Whether a pair was removed.
      */
@@ -100,24 +161,40 @@ export class BiMap<K, V> {
             this.hasValue(value) && this.delete(this.#reverse.get(value) as K)
         );
     }
-    /** Clears both indexes in O(n) or better.
-     * @returns This map.
+
+    /**
+     * Removes all pairs.
+     *
+     * Time complexity: O(n) or better.
+     *
+     * @returns `this` for method chaining.
      */
     clear(): this {
-        if (this.size) this.#version++;
+        if (this.size) {
+            this.#version++;
+        }
         this.#forward.clear();
         this.#reverse.clear();
         return this;
     }
-    /** Copies pairs in O(n).
-     * @returns A fresh array in key insertion order.
+
+    /**
+     * Returns all pairs in key insertion order.
+     *
+     * Time complexity: O(n).
+     *
+     * @returns A fresh array of pairs.
      */
     toArray(): [K, V][] {
         return Array.from(this.#forward);
     }
-    /** Visits pairs in insertion order in O(n).
-     * @returns A lazy iterator.
-     * @throws {Error} On structural changes.
+
+    /**
+     * Iterates over pairs in key insertion order.
+     *
+     * Time complexity: O(n).
+     *
+     * @throws {Error} If the map is structurally modified during iteration.
      */
     [Symbol.iterator](): IterableIterator<[K, V]> {
         return checkedIterator("BiMap", () => this.#version, this.#forward);

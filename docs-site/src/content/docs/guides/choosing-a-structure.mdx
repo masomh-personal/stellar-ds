@@ -59,6 +59,13 @@ export const treeGraphDecisions = [
         targets: [{ label: "BinaryHeap<T>", href: "/api/classes/binaryheap/" }],
     },
     {
+        need: "Priority queue that serves equal priorities in arrival order",
+        detail: "A binary heap with an arrival counter as the tie breaker.",
+        targets: [
+            { label: "PriorityQueue<T>", href: "/api/classes/priorityqueue/" },
+        ],
+    },
+    {
         need: "Priority queue with O(log n) priority updates or cancellation",
         detail: "Built for Dijkstra, dynamic schedulers, and cancellable timers.",
         targets: [
@@ -80,6 +87,21 @@ export const treeGraphDecisions = [
         need: "Autocomplete, prefix search, or longest-prefix route matching",
         detail: "O(m) lookup plus matching characters for prefix scans.",
         targets: [{ label: "TrieMap<V>", href: "/api/classes/triemap/" }],
+    },
+    {
+        need: "Unique strings with prefix checks and no values",
+        detail: "A set facade over TrieMap.",
+        targets: [{ label: "TrieSet", href: "/api/classes/trieset/" }],
+    },
+    {
+        need: "One-way list with insertion at both ends and in-place reversal",
+        detail: "No node handles. Choose DoublyLinkedList to remove from the middle or the back.",
+        targets: [
+            {
+                label: "SinglyLinkedList<T>",
+                href: "/api/classes/singlylinkedlist/",
+            },
+        ],
     },
     {
         need: "Dependency DAGs, shortest paths, or graph traversal",
@@ -139,7 +161,7 @@ export const indexCountingDecisions = [
     },
     {
         need: "Exact item multiplicity tracking (bags, histograms, inventory counts)",
-        detail: "Stores O(d) entries for d distinct values with expected O(1) add, delete, and count.",
+        detail: "Stores O(d) entries for d distinct values with expected O(1) add, delete, and count. mostCommon(k) ranks the most frequent in O(d log d).",
         targets: [{ label: "MultiSet<T>", href: "/api/classes/multiset/" }],
     },
     {
@@ -320,6 +342,14 @@ export const complexityGroups = [
                 query: [{ bigO: "O(1)", methods: "peek*", tier: "fast" }],
                 build: [{ bigO: "O(n)", tier: "linear" }],
             },
+            {
+                name: "SinglyLinkedList<T>",
+                href: "/api/classes/singlylinkedlist/",
+                insert: [{ bigO: "O(1)", tier: "fast" }],
+                remove: [{ bigO: "O(1)", tier: "fast" }],
+                query: [{ bigO: "O(1)", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "param" }],
+            },
         ],
     },
     {
@@ -367,6 +397,14 @@ export const complexityGroups = [
                 ],
                 query: [{ bigO: "O(1)", methods: "peek", tier: "fast" }],
                 build: [{ bigO: "O(n)", methods: "Floyd", tier: "linear" }],
+            },
+            {
+                name: "PriorityQueue<T>",
+                href: "/api/classes/priorityqueue/",
+                insert: [{ bigO: "O(log n)", tier: "log" }],
+                remove: [{ bigO: "O(log n)", tier: "log" }],
+                query: [{ bigO: "O(1)", tier: "fast" }],
+                build: [{ bigO: "O(n)", tier: "param" }],
             },
             {
                 name: "IndexedBinaryHeap<K, V>",
@@ -419,6 +457,14 @@ export const complexityGroups = [
                     },
                 ],
                 build: [{ bigO: "O(total chars)", tier: "linear" }],
+            },
+            {
+                name: "TrieSet",
+                href: "/api/classes/trieset/",
+                insert: [{ bigO: "O(m)", tier: "param" }],
+                remove: [{ bigO: "O(m)", tier: "param" }],
+                query: [{ bigO: "O(m)", tier: "param" }],
+                build: [{ bigO: "O(L)", tier: "param" }],
             },
             {
                 name: "Graph<V, E>",
@@ -577,25 +623,29 @@ Here n counts items, d distinct keys, b values copied from one bucket, m input l
 
 Space excludes payloads. A snapshot adds O(k) slots for k results. Clearing can release a root immediately, detach individual nodes, or reset every allocated slot. Garbage collection may reclaim storage later.
 
-| Collection                        | Retained space                | Additional work and temporary space                                                                                                                    |
-| --------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Stack, Queue, Deque               | O(capacity)                   | O(n) scan, O(1) iterator state. Growing or shrinking a circular buffer can copy O(n) entries.                                                          |
-| RingBuffer                        | O(capacity)                   | O(n) scan, O(1) iterator state. Overwrites never resize.                                                                                               |
-| DoublyLinkedList                  | O(n)                          | O(n) traversal or detachment on clear, O(1) working space.                                                                                             |
-| BinaryHeap, IndexedBinaryHeap     | O(n)                          | Priority snapshots take O(n log n) time and O(n) extra space. Storage-order iteration uses O(1) state.                                                 |
-| LRUCache, LFUCache                | O(capacity)                   | O(n) scan with O(1) state. Linked nodes trade extra storage for direct eviction.                                                                       |
-| BiMap, MultiMap, MultiSet         | O(n), O(n), O(d) respectively | O(n) traversal in O(1) iterator space. A copied bucket takes O(b) space.                                                                               |
-| TreeMap, TreeSet, OrderedMultiMap | O(n)                          | Inclusive ranges take O(log n + k) time and at most O(log n) iterator space.                                                                           |
-| SortedArray                       | O(n)                          | O(1) positional reads. Bulk sort uses O(n) temporary space. Ranges take O(log n + k) time and O(1) state.                                              |
-| SkipList                          | O(n)                          | Expected O(log n + k) range time. Updates record at most 32 predecessors.                                                                              |
-| IntervalTree                      | O(n)                          | Exact reads take O(log n). Overlaps visit up to n nodes with an O(log n) stack.                                                                        |
-| TrieMap, RadixTree                | O(L + n)                      | Prefix scans cost O(m + matching characters) for the trie or O(m + k) for the radix tree. Traversal can retain a frontier up to the size of the index. |
-| DisjointSet                       | O(n)                          | Iterative path compression uses O(1) temporary space. Union and find are amortized.                                                                    |
-| BitSet                            | O(W)                          | O(W + k) iteration with O(1) state. Growth and set algebra can allocate O(W). Use Set for sparse high indices.                                         |
-| BloomFilter                       | O(W)                          | O(1) temporary space. Probes visit distinct bits until wraparound. Small filters and correlated hashes can exceed the target false-positive rate.      |
-| CountMinSketch                    | O(wr)                         | O(1) temporary space. Clearing zeroes all counters in O(wr).                                                                                           |
-| FenwickTree, SegmentTree          | O(n)                          | O(1) query workspace. Clear resets n slots in place. Iterators see later updates.                                                                      |
-| Graph                             | O(V + E)                      | Neighbor scans take O(outdegree). Removing a directed vertex may scan all vertices. See algorithm costs below.                                         |
+| Collection                        | Retained space                | Additional work and temporary space                                                                                                                         |
+| --------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack, Queue, Deque               | O(capacity)                   | O(n) scan, O(1) iterator state. Growing or shrinking a circular buffer can copy O(n) entries.                                                               |
+| RingBuffer                        | O(capacity)                   | O(n) scan, O(1) iterator state. Overwrites never resize.                                                                                                    |
+| DoublyLinkedList                  | O(n)                          | O(n) traversal or detachment on clear, O(1) working space.                                                                                                  |
+| SinglyLinkedList                  | O(n)                          | O(n) traversal and in-place reversal with O(1) working space. Clear is O(1).                                                                                |
+| BinaryHeap, IndexedBinaryHeap     | O(n)                          | Priority snapshots take O(n log n) time and O(n) extra space. Storage-order iteration uses O(1) state.                                                      |
+| PriorityQueue                     | O(n)                          | Iteration and `toArray()` follow dequeue order, taking O(n log n) time and O(n) extra space.                                                                |
+| LRUCache, LFUCache                | O(capacity)                   | O(n) scan with O(1) state. Linked nodes trade extra storage for direct eviction.                                                                            |
+| BiMap, MultiMap, MultiSet         | O(n), O(n), O(d) respectively | O(n) traversal in O(1) iterator space. A copied bucket takes O(b) space. `MultiSet.mostCommon()` sorts d distinct values in O(d log d) time and O(d) space. |
+| TreeMap, TreeSet, OrderedMultiMap | O(n)                          | Inclusive ranges take O(log n + k) time and at most O(log n) iterator space.                                                                                |
+| SortedArray                       | O(n)                          | O(1) positional reads. Bulk sort uses O(n) temporary space. Ranges take O(log n + k) time and O(1) state.                                                   |
+| SkipList                          | O(n)                          | Expected O(log n + k) range time. Updates record at most 32 predecessors.                                                                                   |
+| IntervalTree                      | O(n)                          | Exact reads take O(log n). Overlaps visit up to n nodes with an O(log n) stack.                                                                             |
+| TrieMap, TrieSet, RadixTree       | O(L + n)                      | Prefix scans cost O(m + matching characters) for the trie or O(m + k) for the radix tree. Traversal can retain a frontier up to the size of the index.      |
+| DisjointSet                       | O(n)                          | Iterative path compression uses O(1) temporary space. Union and find are amortized.                                                                         |
+| BitSet                            | O(W)                          | O(W + k) iteration with O(1) state. Growth and set algebra can allocate O(W). Use Set for sparse high indices.                                              |
+| BloomFilter                       | O(W)                          | O(1) temporary space. Probes visit distinct bits until wraparound. Small filters and correlated hashes can exceed the target false-positive rate.           |
+| CountMinSketch                    | O(wr)                         | O(1) temporary space. Clearing zeroes all counters in O(wr).                                                                                                |
+| FenwickTree, SegmentTree          | O(n)                          | O(1) query workspace. Clear resets n slots in place. Iterators see later updates.                                                                           |
+| Graph                             | O(V + E)                      | Neighbor scans take O(outdegree). Removing a directed vertex may scan all vertices. See algorithm costs below.                                              |
+
+On V8, `RingBuffer` and `Deque` switch to much slower array storage above 2^25 (33,554,432) slots.
 
 Fenwick sums use compensation to reduce rounding error. Nonfinite intermediate sums throw. Keep inputs and intermediate sums within the safe integer range for exact integer results. Segment trees can share references with inputs and results. Treat values as immutable, use a pure associative combine, and supply an identity valid on both sides.
 

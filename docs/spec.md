@@ -75,8 +75,8 @@ Every thrown error must be actionable and follow a consistent **context + expect
 
 - **Invalid argument types (`TypeError`):**
     - Non-number passed to any numeric capacity, length, bit count, hash count, finite value, or index parameter.
-    - Non-function comparator (`reverseCompare`, `BinaryHeap`, `IndexedBinaryHeap`, `TreeMap`, `TreeSet`, `SegmentTree` combine, `dijkstra` `getWeight`).
-    - Non-string passed to `TrieMap` or `BloomFilter` methods.
+    - Non-function comparator (`reverseCompare`, `BinaryHeap`, `IndexedBinaryHeap`, `TreeMap`, `TreeSet`, `PriorityQueue`, `SegmentTree` combine, `dijkstra` `getWeight`).
+    - Non-string passed to `TrieMap`, `TrieSet` or `BloomFilter` methods.
     - Non-`ListNode` passed to `DoublyLinkedList` node methods, direct runtime `ListNode` construction, non-`BitSet` passed to `BitSet` set operations, non-`Graph` passed to graph algorithms, or invalid `GraphOptions`.
 - **Invalid argument values or state (`RangeError`):**
     - Out-of-range, negative, non-integer, or non-finite numeric arguments (`capacity`, `initialCapacity`, `initialBits`, `length`, `bitCount`, `hashCount`, `expectedItems`, `falsePositiveRate`, `FenwickTree` deltas/values, `dijkstra` edge weights, out-of-bounds indices including empty-structure messages).
@@ -100,21 +100,23 @@ Every structurally mutable structure tracks an internal monotonic `#version` int
 
 ## 3. Public API Signatures
 
+`LRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet` and `BiMap` (keys and values) store `-0` as `+0`, like native `Map`. When `FenwickTree.add()` overflows, the `RangeError` names `FenwickTree.add() value`.
+
 ### Catalog extensions
 
 All iterable extensions have the shared surface in §2.3 and fail fast on membership or order changes. `from(items)` consumes iteration order. Native map and set costs are expected, growth is amortized, and ordering and combining costs count calls to user functions. See the selection guide for retained and temporary storage.
 
-| Export                 | Construction and operations                                                                                                                      | Order, cost and errors                                                                                                                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `BiMap<K,V>`           | `new BiMap()`, `from(entries)`, `set(k,v)`, `get(k)`, `getKey(v)`, `has(k)`, `hasValue(v)`, `delete(k)`, `deleteValue(v)`                        | Insertion order pairs, expected O(1). Reject a different owner of the same value with `RangeError` before changing either index.                                                                                                           |
-| `MultiMap<K,V>`        | `new MultiMap()`, `from(entries)`, `add(k,v)`, `get(k)`, `has(k,v)`, `delete(k,v)`, `deleteKey(k)`, `keyCount`                                   | Distinct pairs grouped in key then value insertion order. Expected O(1) except copying a bucket of b values costs O(b).                                                                                                                    |
-| `OrderedMultiMap<K,V>` | `new OrderedMultiMap(compare)`, `from(entries,compare)`, same operations as MultiMap plus inclusive `range(low,high)`                            | Comparator key order, insertion order within keys. O(log d) for d distinct keys plus output.                                                                                                                                               |
-| `MultiSet<T>`          | `new MultiSet()`, `from(items)`, `add(x)`, `count(x)`, `has(x)`, `delete(x)`, `deleteAll(x)`, `distinctSize`                                     | Repeats occurrences grouped by first insertion. Expected O(1) operations.                                                                                                                                                                  |
-| `SortedArray<T>`       | `new SortedArray(compare)`, `from(items,compare)`, `add(x)`, `delete(x)`, `has(x)`, `at(i)`, `lowerBound(x)`, `upperBound(x)`, `range(low,high)` | Stable sorted duplicates. O(log n) bounds, O(n) updates, O(1) indexed reads, O(log n + k) inclusive range.                                                                                                                                 |
-| `SkipList<T>`          | `new SkipList(compare, random?)`, `from(items,compare)`, `add(x)`, `has(x)`, `delete(x)`, `range(low,high)`                                      | Unique sorted items. Expected O(log n) search/update plus output, O(n) worst case.                                                                                                                                                         |
-| `IntervalTree<T>`      | `new IntervalTree()`, `from(entries)`, `set(start,end,value)`, `get(start,end)`, `delete(start,end)`, `overlaps(start,end)`, `atPoint(point)`    | Closed finite intervals keyed by endpoint pair, sorted by start then end. Augmented AVL, O(log n) updates, O(visited nodes) overlap traversal up to O(n). `RangeError` for reversed or nonfinite bounds.                                   |
-| `RadixTree<V>`         | `new RadixTree()`, `from(entries)`, `set(key,value)`, `get(key)`, `has(key)`, `delete(key)`, `prefixEntries(prefix)`, `longestPrefixOf(text)`    | Compressed UTF-16 paths, depth-first child insertion order. O(m) character comparisons for lookup plus subtree traversal for enumeration.                                                                                                  |
-| `CountMinSketch`       | `new CountMinSketch(width,depth)`, `add(key)`, `estimate(key)`, `width`, `depth`                                                                 | Non-iterable like BloomFilter. Counts string events, estimates can overcount. O(depth × (1 + key length)) time, O(width × depth) storage. Positive integer dimensions, depth <= 64 and product <= 2^30, invalid values throw `RangeError`. |
+| Export                 | Construction and operations                                                                                                                      | Order, cost and errors                                                                                                                                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BiMap<K,V>`           | `new BiMap()`, `from(entries)`, `set(k,v)`, `get(k)`, `getKey(v)`, `has(k)`, `hasValue(v)`, `delete(k)`, `deleteValue(v)`                        | Insertion order pairs, expected O(1). Reject a different owner of the same value with `RangeError` before changing either index.                                                                                                                                                                |
+| `MultiMap<K,V>`        | `new MultiMap()`, `from(entries)`, `add(k,v)`, `get(k)`, `has(k,v)`, `delete(k,v)`, `deleteKey(k)`, `keyCount`                                   | Distinct pairs grouped in key then value insertion order. Expected O(1) except copying a bucket of b values costs O(b).                                                                                                                                                                         |
+| `OrderedMultiMap<K,V>` | `new OrderedMultiMap(compare)`, `from(entries,compare)`, same operations as MultiMap plus inclusive `range(low,high)`                            | Comparator key order, insertion order within keys. O(log d) for d distinct keys plus output.                                                                                                                                                                                                    |
+| `MultiSet<T>`          | `new MultiSet()`, `from(items)`, `add(x)`, `count(x)`, `has(x)`, `delete(x)`, `deleteAll(x)`, `distinctSize`, `counts()`, `mostCommon(k)`        | Repeats occurrences grouped by first insertion. Expected O(1) operations. `counts()` yields distinct values with counts in first-insertion order and fails fast. `mostCommon(k)` returns the highest counts first, ties in first-insertion order, in O(d log d); `k` is a non-negative integer. |
+| `SortedArray<T>`       | `new SortedArray(compare)`, `from(items,compare)`, `add(x)`, `delete(x)`, `has(x)`, `at(i)`, `lowerBound(x)`, `upperBound(x)`, `range(low,high)` | Stable sorted duplicates. O(log n) bounds, O(n) updates, O(1) indexed reads, O(log n + k) inclusive range.                                                                                                                                                                                      |
+| `SkipList<T>`          | `new SkipList(compare, random?)`, `from(items,compare)`, `add(x)`, `has(x)`, `delete(x)`, `range(low,high)`                                      | Unique sorted items. Expected O(log n) search/update plus output, O(n) worst case.                                                                                                                                                                                                              |
+| `IntervalTree<T>`      | `new IntervalTree()`, `from(entries)`, `set(start,end,value)`, `get(start,end)`, `delete(start,end)`, `overlaps(start,end)`, `atPoint(point)`    | Closed finite intervals keyed by endpoint pair, sorted by start then end. Augmented AVL, O(log n) updates, O(visited nodes) overlap traversal up to O(n). `RangeError` for reversed or nonfinite bounds.                                                                                        |
+| `RadixTree<V>`         | `new RadixTree()`, `from(entries)`, `set(key,value)`, `get(key)`, `has(key)`, `delete(key)`, `prefixEntries(prefix)`, `longestPrefixOf(text)`    | Compressed UTF-16 paths, depth-first child insertion order. O(m) character comparisons for lookup plus subtree traversal for enumeration.                                                                                                                                                       |
+| `CountMinSketch`       | `new CountMinSketch(width,depth)`, `add(key)`, `estimate(key)`, `width`, `depth`                                                                 | Non-iterable like BloomFilter. Counts string events, estimates can overcount. O(depth × (1 + key length)) time, O(width × depth) storage. Positive integer dimensions, depth <= 64 and product <= 2^30, invalid values throw `RangeError`.                                                      |
 
 Wrong string, numeric or comparator types throw `TypeError`. Deletions return a boolean except `deleteAll`, which returns the removed count. Multi-map reads return detached arrays. Counts and sizes include duplicates when supported.
 
@@ -577,10 +579,92 @@ Re-exports all public classes, functions and types from the package subpaths. Be
 
 ---
 
+### 3.20 `stellar-ds/priority-queue`
+
+```ts
+export class PriorityQueue<T> {
+    constructor(compare: Comparator<T>, initialItems?: Iterable<T>);
+    static min<T>(
+        compare: Comparator<T>,
+        initialItems?: Iterable<T>
+    ): PriorityQueue<T>;
+    static max<T>(
+        compare: Comparator<T>,
+        initialItems?: Iterable<T>
+    ): PriorityQueue<T>;
+    static from<T>(
+        items: Iterable<T>,
+        compare: Comparator<T>
+    ): PriorityQueue<T>;
+    get size(): number;
+    get isEmpty(): boolean;
+    enqueue(value: T): this;
+    dequeue(): T | undefined;
+    peek(): T | undefined;
+    clear(): this;
+    toArray(): T[];
+    [Symbol.iterator](): IterableIterator<T>;
+}
+```
+
+- `min` and `max` also accept an optional iterable without a comparator, like `BinaryHeap`.
+- Equal priorities leave first in, first out, in `max` queues too.
+- Iteration and `toArray()` use dequeue order, do not consume the queue and cost O(n log n).
+- A non-function comparator throws `TypeError` naming `PriorityQueue`.
+
+### 3.21 `stellar-ds/trie-set`
+
+```ts
+export class TrieSet {
+    constructor(initialItems?: Iterable<string>);
+    static from(items: Iterable<string>): TrieSet;
+    get size(): number;
+    get isEmpty(): boolean;
+    add(value: string): this;
+    has(value: string): boolean;
+    delete(value: string): boolean;
+    hasPrefix(prefix: string): boolean;
+    prefixValues(prefix: string): IterableIterator<string>;
+    longestPrefixOf(text: string): string | undefined;
+    clear(): this;
+    toArray(): string[];
+    [Symbol.iterator](): IterableIterator<string>;
+}
+```
+
+- Composed over `TrieMap<undefined>`. The empty string is a valid member.
+- Non-strings throw `TypeError` naming the `TrieSet` method.
+
+### 3.22 `stellar-ds/singly-linked-list`
+
+```ts
+export class SinglyLinkedList<T> {
+    constructor(initialItems?: Iterable<T>);
+    static from<T>(items: Iterable<T>): SinglyLinkedList<T>;
+    get size(): number;
+    get isEmpty(): boolean;
+    pushFront(value: T): this;
+    pushBack(value: T): this;
+    popFront(): T | undefined;
+    peekFront(): T | undefined;
+    peekBack(): T | undefined;
+    reverse(): this;
+    clear(): this;
+    toArray(): T[];
+    [Symbol.iterator](): IterableIterator<T>;
+}
+```
+
+- All operations except `reverse`, `toArray` and iteration are O(1).
+- `reverse` works in place in O(n) and invalidates iterators only when `size > 1`.
+- There are no node handles and no `popBack`. Use `DoublyLinkedList` or `Deque`.
+
+---
+
 ## 4. Packaging, Tooling & Verification
 
-- **Package exports:** `.` plus all 28 structure/utility subpaths, each exposing `"types"` before `"import"` pointing to `dist/*.d.ts` and `dist/*.js`.
-- **Published files:** `"files": ["dist", "README.md", "LICENSE"]`.
+- **Package exports:** `.` plus all 31 structure/utility subpaths, each exposing `"types"` before `"default"` pointing to `dist/*.d.ts` and `dist/*.js`.
+- **Published files:** `"files": ["dist", "src", "README.md", "LICENSE"]`. Source maps resolve to the shipped `src/` files. Node.js 22.12+ can also `require()` every subpath; there is no CommonJS build.
 - **Node.js LTS policy:** `"engines": { "node": ">=22" }`; `.node-version` pins `26` (Active LTS) for CI/publish tooling, with a Node 22/24/26 smoke-test matrix in CI.
 - **Dev tooling (`devDependencies` only):** `typescript`, `oxlint`, `oxfmt`, `@types/bun`.
 - **Tests & Coverage:** `bun:test` (`describe` + `test()`, never `it()`), organized into `Basics`, `Edge Cases`, and `Stress Tests` (deterministic seeded LCG inputs), with an enforced `bunfig.toml` coverage gate (`100%` functions, `98%` lines).

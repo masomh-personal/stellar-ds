@@ -8,6 +8,8 @@ import { assertPositiveInt } from "./internal/validation.js";
  * Unlike {@link Deque}, `RingBuffer` accepts any positive integer capacity and
  * never resizes after construction.
  *
+ * V8 switches to much slower array storage above 2^25 (33,554,432) slots.
+ *
  * @typeParam T - Type of elements stored in the buffer.
  *
  * @example

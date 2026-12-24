@@ -3,7 +3,7 @@ title: TypeScript Data Structures and Algorithms
 description: Explore zero-dependency TypeScript collections and graph algorithms with runnable examples, typed APIs, and time and space complexity guides.
 template: splash
 hero:
-    tagline: Zero-dependency, pure-ESM TypeScript data structures. 27 collections with typed APIs, runnable examples, and documented time and space costs.
+    tagline: Zero-dependency, pure-ESM TypeScript data structures. 30 collections with typed APIs, runnable examples, and documented time and space costs.
     actions:
         - text: Getting Started
           link: /guides/getting-started/
@@ -25,7 +25,7 @@ import FeatureCard from "../../components/FeatureCard.astro";
 
 <div class="stellar-metrics">
     <a href="#complete-catalog" class="stellar-metric stellar-metric--sky">
-        <span class="stellar-metric-value">27</span>
+        <span class="stellar-metric-value">30</span>
         <span class="stellar-metric-title">Production Structures</span>
         <span class="stellar-metric-label">
             Caches, heaps, Red-Black trees, tries, graphs, and range trees.
@@ -217,6 +217,14 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         href="/api/classes/doublylinkedlist/"
         accent="sky"
     />
+    <CatalogCard
+        title="SinglyLinkedList<T>"
+        subpath="stellar-ds/singly-linked-list"
+        badge="O(1) ends"
+        description="One-way list with insertion at both ends, removal at the front and in-place reversal."
+        href="/api/classes/singlylinkedlist/"
+        accent="sky"
+    />
 </CardGrid>
 
 <h3 id="bounded-caches" class="stellar-catalog-heading stellar-accent--emerald">
@@ -259,6 +267,14 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         accent="violet"
     />
     <CatalogCard
+        title="PriorityQueue<T>"
+        subpath="stellar-ds/priority-queue"
+        badge="Stable order"
+        description="Priority queue that serves equal priorities first in, first out."
+        href="/api/classes/priorityqueue/"
+        accent="violet"
+    />
+    <CatalogCard
         title="IndexedBinaryHeap<K, V>"
         subpath="stellar-ds/indexed-heap"
         badge="O(log n) update"
@@ -288,6 +304,14 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         badge="O(m) prefix"
         description="String prefix tree with automatic branch pruning, prefix iteration, and longest-prefix matching."
         href="/api/classes/triemap/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="TrieSet"
+        subpath="stellar-ds/trie-set"
+        badge="O(m) prefix"
+        description="String set with prefix iteration and longest-prefix matching."
+        href="/api/classes/trieset/"
         accent="violet"
     />
     <CatalogCard

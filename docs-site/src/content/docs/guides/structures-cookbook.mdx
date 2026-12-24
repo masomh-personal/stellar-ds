@@ -216,6 +216,29 @@ playlist.remove(first); // "Track 1"
 
 </CookbookRecipe>
 
+<CookbookRecipe accent="sky" subpaths={["stellar-ds/singly-linked-list"]} apiLinks={[{ label: "API Reference", href: "/api/classes/singlylinkedlist/" }]} useCases={["Pipeline steps"]}>
+    <Fragment slot="heading">
+
+### SinglyLinkedList&lt;T&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Push at either end, pop from the front and reverse in place. Use `DoublyLinkedList` or `Deque` to pop from the back.
+
+    </Fragment>
+
+```ts title="singly-linked-list.ts"
+import { SinglyLinkedList } from "stellar-ds/singly-linked-list";
+
+const steps = SinglyLinkedList.from(["build", "test"]);
+steps.pushFront("install");
+console.log(steps.toArray().join(", "));
+console.log(steps.reverse().toArray().join(", "));
+```
+
+</CookbookRecipe>
+
 ## Bounded Caches
 
 <CookbookRecipe
@@ -312,6 +335,40 @@ import { BinaryHeap } from "stellar-ds/heap";
 const topScores = BinaryHeap.max([42, 99, 17, 88]);
 topScores.peek(); // 99
 [...topScores.drain()]; // [99, 88, 42, 17]
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/priority-queue"]} apiLinks={[{ label: "API Reference", href: "/api/classes/priorityqueue/" }]} useCases={["Support tickets"]}>
+    <Fragment slot="heading">
+
+### PriorityQueue&lt;T&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Serve values by priority and keep arrival order among equal priorities. Use `BinaryHeap` when tie order does not matter.
+
+    </Fragment>
+
+```ts title="priority-queue.ts"
+import { PriorityQueue } from "stellar-ds/priority-queue";
+
+const tickets = PriorityQueue.from(
+    [
+        { id: "a", severity: 2 },
+        { id: "b", severity: 1 },
+        { id: "c", severity: 2 },
+        { id: "d", severity: 1 },
+    ],
+    (a, b) => a.severity - b.severity
+);
+console.log(
+    tickets
+        .toArray()
+        .map((ticket) => ticket.id)
+        .join(", ")
+);
 ```
 
 </CookbookRecipe>
@@ -424,6 +481,28 @@ const routes = TrieMap.from([
 ]);
 routes.longestPrefixOf("/api/v1/users/42"); // ["/api/v1/users", "users-v1"]
 [...routes.prefixKeys("/api")]; // ["/api", "/api/v1/users"]
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/trie-set"]} apiLinks={[{ label: "API Reference", href: "/api/classes/trieset/" }]} useCases={["Command completion"]}>
+    <Fragment slot="heading">
+
+### TrieSet
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Store strings without values and query them by prefix.
+
+    </Fragment>
+
+```ts title="trie-set.ts"
+import { TrieSet } from "stellar-ds/trie-set";
+
+const commands = TrieSet.from(["git commit", "git checkout", "ls"]);
+console.log([...commands.prefixValues("git c")].join(", "));
+console.log(commands.longestPrefixOf("ls -la"));
 ```
 
 </CookbookRecipe>
@@ -714,16 +793,18 @@ console.log(teams.get("ops").join(", "));
     </Fragment>
     <Fragment slot="summary">
 
-Count repeated items without allocating a separate entry for each copy. Deletion removes one occurrence.
+Count repeated items without allocating a separate entry for each copy. Deletion removes one occurrence. `counts()` lists each item with its count, and `mostCommon()` ranks the most frequent.
 
     </Fragment>
 
 ```ts title="multi-set.ts"
 import { MultiSet } from "stellar-ds/multi-set";
 
-const stock = MultiSet.from(["pen", "pad", "pen"]);
+const stock = MultiSet.from(["pen", "pad", "pen", "ink", "ink", "ink"]);
 stock.delete("pen");
-console.log(stock.count("pen"));
+stock.count("pen"); // 1
+[...stock.counts()]; // [["pen", 1], ["pad", 1], ["ink", 3]]
+stock.mostCommon(1); // [["ink", 3]]
 ```
 
 </CookbookRecipe>

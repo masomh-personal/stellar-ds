@@ -29,11 +29,17 @@ function murmix32(value: string): number {
 function primeFactors(n: number): number[] {
     const factors: number[] = [];
     for (let p = 2; p * p <= n; p++) {
-        if (n % p !== 0) continue;
+        if (n % p !== 0) {
+            continue;
+        }
         factors.push(p);
-        while (n % p === 0) n /= p;
+        while (n % p === 0) {
+            n /= p;
+        }
     }
-    if (n > 1) factors.push(n);
+    if (n > 1) {
+        factors.push(n);
+    }
     return factors;
 }
 
@@ -244,7 +250,9 @@ export class BloomFilter {
         // arithmetic exact: wrapping at 2^32 breaks cycles for arbitrary m.
         let step = murmix32(value) % m;
         for (let i = 0; i < this.#factors.length; i++) {
-            if (step % this.#factors[i]! !== 0) continue;
+            if (step % (this.#factors[i] as number) !== 0) {
+                continue;
+            }
             step++;
             i = -1;
         }
@@ -256,7 +264,9 @@ export class BloomFilter {
                 return false;
             }
             index += step;
-            if (index >= m) index -= m;
+            if (index >= m) {
+                index -= m;
+            }
         }
         return true;
     }

@@ -32,6 +32,9 @@ const BUDGETS = [
     { file: "dist/skip-list.js", maxGzipBytes: 3072 },
     { file: "dist/radix-tree.js", maxGzipBytes: 3072 },
     { file: "dist/count-min-sketch.js", maxGzipBytes: 2048 },
+    { file: "dist/priority-queue.js", maxGzipBytes: 2048 },
+    { file: "dist/trie-set.js", maxGzipBytes: 2048 },
+    { file: "dist/singly-linked-list.js", maxGzipBytes: 2048 },
     { file: "dist/index.js", maxGzipBytes: 1024 },
 ];
 

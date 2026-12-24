@@ -1,5 +1,6 @@
 import * as root from "stellar-ds";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 
 import {
@@ -42,13 +43,23 @@ import { BloomFilter } from "stellar-ds/bloom-filter";
 import { FenwickTree } from "stellar-ds/fenwick-tree";
 import { SegmentTree } from "stellar-ds/segment-tree";
 import { LFUCache } from "stellar-ds/lfu-cache";
+import { MultiSet } from "stellar-ds/multi-set";
+import { PriorityQueue } from "stellar-ds/priority-queue";
+import { TrieSet } from "stellar-ds/trie-set";
+import { SinglyLinkedList } from "stellar-ds/singly-linked-list";
 
 // Resolve every public package entry through its exports map.
 const pkg = JSON.parse(
     readFileSync(new URL("../package.json", import.meta.url), "utf8")
 );
-for (const subpath of Object.keys(pkg.exports).slice(1)) {
+const require = createRequire(import.meta.url);
+for (const subpath of Object.keys(pkg.exports)) {
     const mod = await import(pkg.name + subpath.slice(1));
+    assert.deepEqual(
+        Object.keys(require(pkg.name + subpath.slice(1))).sort(),
+        Object.keys(mod).sort(),
+        `require() mismatch: ${subpath}`
+    );
     for (const [name, value] of Object.entries(mod))
         assert.equal(root[name], value, `Missing root export: ${name}`);
 }
@@ -214,5 +225,11 @@ lfu.get("hot");
 lfu.set("new", 3);
 assert.equal(lfu.has("hot"), true);
 assert.equal(lfu.has("cold"), false);
+
+// PriorityQueue, TrieSet, SinglyLinkedList and MultiSet rankings
+assert.deepEqual(PriorityQueue.min([2, 1, 3]).toArray(), [1, 2, 3]);
+assert.equal(TrieSet.from(["/api"]).longestPrefixOf("/api/v1"), "/api");
+assert.deepEqual(SinglyLinkedList.from([1, 2]).reverse().toArray(), [2, 1]);
+assert.deepEqual(MultiSet.from(["a", "b", "b"]).mostCommon(1), [["b", 2]]);
 
 console.log("Node LTS ESM smoke test passed for all subpaths.");

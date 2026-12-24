@@ -14,6 +14,9 @@ import { LRUCache } from "../src/lru-cache.js";
 import { MultiMap } from "../src/multi-map.js";
 import { MultiSet } from "../src/multi-set.js";
 import { OrderedMultiMap } from "../src/ordered-multi-map.js";
+import { PriorityQueue } from "../src/priority-queue.js";
+import { SinglyLinkedList } from "../src/singly-linked-list.js";
+import { TrieSet } from "../src/trie-set.js";
 import { Queue } from "../src/queue.js";
 import { RadixTree } from "../src/radix-tree.js";
 import { RingBuffer } from "../src/ring-buffer.js";
@@ -488,6 +491,59 @@ const STRUCTURES: readonly StructureDescriptor<IterableStructure>[] = [
         },
         removeCurrent: (s, first) => {
             s.delete(first as number);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "counts()",
+                create: (s) => s.counts(),
+                expectedError: /MultiSet was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "PriorityQueue",
+        createEmpty: () => PriorityQueue.min(),
+        createSample: () => PriorityQueue.min([3, 1, 2]),
+        insert: (s) => {
+            s.enqueue(99);
+        },
+        removeCurrent: (s) => {
+            s.dequeue();
+        },
+        failFast: true,
+    }),
+    makeDescriptor({
+        name: "TrieSet",
+        createEmpty: () => new TrieSet(),
+        createSample: () => TrieSet.from(["a", "ab", "abc"]),
+        insert: (s) => {
+            s.add("zzz");
+        },
+        removeCurrent: (s, first) => {
+            s.delete(first as string);
+        },
+        valueUpdate: (s) => {
+            s.add("a");
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "prefixValues()",
+                create: (s) => s.prefixValues("a"),
+                expectedError: /TrieSet was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "SinglyLinkedList",
+        createEmpty: () => new SinglyLinkedList<number>(),
+        createSample: () => SinglyLinkedList.from([1, 2, 3]),
+        insert: (s) => {
+            s.pushBack(99);
+        },
+        removeCurrent: (s) => {
+            s.popFront();
         },
         failFast: true,
     }),

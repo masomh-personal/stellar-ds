@@ -132,7 +132,8 @@ for (const job of queue.drain()) {
 
 <Aside type="note">
     `stellar-ds` is **pure ESM** (`"type": "module"`) and targets Node.js 22+,
-    Bun, Deno, and modern browsers.
+    Bun, Deno, and modern browsers. On Node.js 22.12 and later, `require()` can
+    load it too, but there is no CommonJS build.
 </Aside>
 
 ## More Quick Examples
@@ -212,7 +213,7 @@ list.remove(a); // "a"
     />
     <CatalogCard
         title="Structures Cookbook"
-        description="Short summaries and runnable TypeScript recipes for all 27 structures."
+        description="Short summaries and runnable TypeScript recipes for all 30 structures."
         href="/guides/structures-cookbook/"
         badge="Recipes"
         accent="emerald"

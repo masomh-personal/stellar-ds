@@ -10,17 +10,21 @@ interface Node<T> {
     left: Node<T> | undefined;
     right: Node<T> | undefined;
 }
+
 function validate(start: number, end: number): void {
     assertFiniteNumber(start, "IntervalTree start");
     assertFiniteNumber(end, "IntervalTree end");
-    if (start > end)
+    if (start > end) {
         throw new RangeError(
             `IntervalTree expects start <= end, received [${start}, ${end}]`
         );
+    }
 }
+
 function compare<T>(start: number, end: number, node: Node<T>): number {
     return start - node.start || end - node.end;
 }
+
 function update<T>(node: Node<T>): Node<T> {
     node.height = 1 + Math.max(node.left?.height ?? 0, node.right?.height ?? 0);
     node.max = Math.max(
@@ -30,30 +34,40 @@ function update<T>(node: Node<T>): Node<T> {
     );
     return node;
 }
+
 function balance<T>(node: Node<T>): number {
     return (node.left?.height ?? 0) - (node.right?.height ?? 0);
 }
-function left<T>(node: Node<T>): Node<T> {
-    const root = node.right!;
+
+function rotateLeft<T>(node: Node<T>): Node<T> {
+    const root = node.right as Node<T>;
     node.right = root.left;
     root.left = update(node);
     return update(root);
 }
-function right<T>(node: Node<T>): Node<T> {
-    const root = node.left!;
+
+function rotateRight<T>(node: Node<T>): Node<T> {
+    const root = node.left as Node<T>;
     node.left = root.right;
     root.right = update(node);
     return update(root);
 }
+
 function repair<T>(node: Node<T>): Node<T> {
     if (balance(node) > 1) {
-        if (balance(node.left!) < 0) node.left = left(node.left!);
-        return right(node);
+        if (balance(node.left as Node<T>) < 0) {
+            node.left = rotateLeft(node.left as Node<T>);
+        }
+        return rotateRight(node);
     }
+
     if (balance(node) < -1) {
-        if (balance(node.right!) > 0) node.right = right(node.right!);
-        return left(node);
+        if (balance(node.right as Node<T>) > 0) {
+            node.right = rotateRight(node.right as Node<T>);
+        }
+        return rotateLeft(node);
     }
+
     return update(node);
 }
 
@@ -72,33 +86,55 @@ export class IntervalTree<T> {
     #root: Node<T> | undefined;
     #version = 0;
     #size = 0;
-    /** Builds in O(n log n).
+
+    /**
+     * Creates a tree from `[start, end, value]` triples. The last value wins per interval.
+     *
+     * Time complexity: O(n log n).
+     *
      * @param entries - Triples of start, end and value.
-     * @returns A new tree, keeping the last value per interval.
-     * @throws {TypeError} For non-number bounds.
+     * @returns A new tree.
+     * @throws {TypeError} If a bound is not a number.
      * @throws {RangeError} For reversed or nonfinite bounds.
      */
     static from<T>(
         entries: Iterable<readonly [number, number, T]>
     ): IntervalTree<T> {
         const tree = new IntervalTree<T>();
-        for (const [a, b, v] of entries) tree.set(a, b, v);
+        for (const [start, end, value] of entries) {
+            tree.set(start, end, value);
+        }
         return tree;
     }
-    /** Interval count in O(1). */
+
+    /**
+     * Number of intervals.
+     *
+     * Time complexity: O(1).
+     */
     get size(): number {
         return this.#size;
     }
-    /** Whether empty, in O(1). */
+
+    /**
+     * Whether the tree has no intervals.
+     *
+     * Time complexity: O(1).
+     */
     get isEmpty(): boolean {
         return !this.#size;
     }
-    /** Inserts or replaces in O(log n).
+
+    /**
+     * Inserts an interval or replaces its value.
+     *
+     * Time complexity: O(log n).
+     *
      * @param start - Inclusive lower bound.
      * @param end - Inclusive upper bound.
      * @param value - Interval payload.
-     * @returns This tree.
-     * @throws {TypeError} For non-number bounds.
+     * @returns `this` for method chaining.
+     * @throws {TypeError} If a bound is not a number.
      * @throws {RangeError} For reversed or nonfinite bounds.
      */
     set(start: number, end: number, value: T): this {
@@ -106,6 +142,7 @@ export class IntervalTree<T> {
         this.#root = this.#insert(this.#root, start, end, value);
         return this;
     }
+
     // Recursion is bounded by the AVL height, independent of insertion order.
     #insert(
         node: Node<T> | undefined,
@@ -126,37 +163,52 @@ export class IntervalTree<T> {
                 right: undefined,
             };
         }
-        const cmp = compare(start, end, node);
-        if (!cmp) {
+        const order = compare(start, end, node);
+        if (order === 0) {
             node.value = value;
             return node;
         }
-        if (cmp < 0) node.left = this.#insert(node.left, start, end, value);
-        else node.right = this.#insert(node.right, start, end, value);
+        if (order < 0) {
+            node.left = this.#insert(node.left, start, end, value);
+        } else {
+            node.right = this.#insert(node.right, start, end, value);
+        }
         return repair(node);
     }
-    /** Looks up exact bounds in O(log n).
+
+    /**
+     * Returns the value stored for exactly these bounds.
+     *
+     * Time complexity: O(log n).
+     *
      * @param start - Inclusive lower bound.
      * @param end - Inclusive upper bound.
-     * @returns The payload or undefined if absent.
-     * @throws {TypeError} For non-number bounds.
+     * @returns The payload, or `undefined` when absent.
+     * @throws {TypeError} If a bound is not a number.
      * @throws {RangeError} For reversed or nonfinite bounds.
      */
     get(start: number, end: number): T | undefined {
         validate(start, end);
         let node = this.#root;
         while (node) {
-            const cmp = compare(start, end, node);
-            if (!cmp) return node.value;
-            node = cmp < 0 ? node.left : node.right;
+            const order = compare(start, end, node);
+            if (order === 0) {
+                return node.value;
+            }
+            node = order < 0 ? node.left : node.right;
         }
         return undefined;
     }
-    /** Removes an exact interval in O(log n).
+
+    /**
+     * Removes the interval with exactly these bounds.
+     *
+     * Time complexity: O(log n).
+     *
      * @param start - Inclusive lower bound.
      * @param end - Inclusive upper bound.
      * @returns Whether an interval existed.
-     * @throws {TypeError} For non-number bounds.
+     * @throws {TypeError} If a bound is not a number.
      * @throws {RangeError} For reversed or nonfinite bounds.
      */
     delete(start: number, end: number): boolean {
@@ -165,23 +217,30 @@ export class IntervalTree<T> {
         this.#root = this.#remove(this.#root, start, end);
         return size !== this.size;
     }
+
     #remove(
         node: Node<T> | undefined,
         start: number,
         end: number
     ): Node<T> | undefined {
-        if (!node) return undefined;
-        const cmp = compare(start, end, node);
-        if (cmp < 0) node.left = this.#remove(node.left, start, end);
-        else if (cmp > 0) node.right = this.#remove(node.right, start, end);
-        else {
+        if (!node) {
+            return undefined;
+        }
+        const order = compare(start, end, node);
+        if (order < 0) {
+            node.left = this.#remove(node.left, start, end);
+        } else if (order > 0) {
+            node.right = this.#remove(node.right, start, end);
+        } else {
             if (!node.left || !node.right) {
                 this.#size--;
                 this.#version++;
                 return node.left ?? node.right;
             }
             let next = node.right;
-            while (next.left) next = next.left;
+            while (next.left) {
+                next = next.left;
+            }
             node.start = next.start;
             node.end = next.end;
             node.value = next.value;
@@ -189,13 +248,18 @@ export class IntervalTree<T> {
         }
         return repair(node);
     }
-    /** Finds intersections including touching endpoints in O(visited nodes), O(n) worst case.
+
+    /**
+     * Iterates over intervals that intersect `[start, end]`, including touching endpoints.
+     *
+     * Time complexity: O(visited nodes), O(n) worst case.
+     *
      * @param start - Inclusive lower bound.
      * @param end - Inclusive upper bound.
      * @returns A sorted iterator of matching triples.
-     * @throws {TypeError} For non-number bounds.
+     * @throws {TypeError} If a bound is not a number.
      * @throws {RangeError} For reversed or nonfinite bounds.
-     * @throws {Error} On structural changes.
+     * @throws {Error} If the tree is structurally modified during iteration.
      */
     overlaps(
         start: number,
@@ -208,16 +272,22 @@ export class IntervalTree<T> {
             this.#walk(start, end)
         );
     }
-    /** Finds intervals containing a point in O(n) worst case.
+
+    /**
+     * Iterates over intervals that contain `point`.
+     *
+     * Time complexity: O(n) worst case.
+     *
      * @param point - Position to check.
      * @returns A sorted iterator of matching triples.
-     * @throws {TypeError} For a non-number.
-     * @throws {RangeError} For a nonfinite number.
-     * @throws {Error} On structural changes.
+     * @throws {TypeError} If `point` is not a number.
+     * @throws {RangeError} If `point` is not finite.
+     * @throws {Error} If the tree is structurally modified during iteration.
      */
     atPoint(point: number): IterableIterator<[number, number, T]> {
         return this.overlaps(point, point);
     }
+
     *#walk(start: number, end: number): IterableIterator<[number, number, T]> {
         const stack: Node<T>[] = [];
         let current = this.#root;
@@ -227,13 +297,22 @@ export class IntervalTree<T> {
                 current = current.left;
             }
             const node = stack.pop();
-            if (!node || node.start > end) return;
-            if (node.end >= start) yield [node.start, node.end, node.value];
+            if (!node || node.start > end) {
+                return;
+            }
+            if (node.end >= start) {
+                yield [node.start, node.end, node.value];
+            }
             current = node.right;
         }
     }
-    /** Drops all intervals in O(1).
-     * @returns This tree.
+
+    /**
+     * Removes all intervals.
+     *
+     * Time complexity: O(1).
+     *
+     * @returns `this` for method chaining.
      */
     clear(): this {
         if (this.size) {
@@ -243,15 +322,24 @@ export class IntervalTree<T> {
         }
         return this;
     }
-    /** Copies sorted triples in O(n).
-     * @returns A fresh snapshot.
+
+    /**
+     * Returns all intervals in sorted order.
+     *
+     * Time complexity: O(n).
+     *
+     * @returns A fresh array of triples.
      */
     toArray(): [number, number, T][] {
         return Array.from(this);
     }
-    /** Iterates all intervals in O(n).
-     * @returns A sorted iterator of triples.
-     * @throws {Error} On structural changes.
+
+    /**
+     * Iterates over all intervals in sorted order.
+     *
+     * Time complexity: O(n).
+     *
+     * @throws {Error} If the tree is structurally modified during iteration.
      */
     [Symbol.iterator](): IterableIterator<[number, number, T]> {
         return checkedIterator(

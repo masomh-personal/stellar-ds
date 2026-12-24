@@ -4,6 +4,7 @@ import {
     type Comparable,
     type Comparator,
 } from "./compare.js";
+import { normalizeKey } from "./internal/keys.js";
 import { assertComparator } from "./internal/validation.js";
 
 /**
@@ -58,7 +59,7 @@ export class IndexedBinaryHeap<K, V> {
                     (this.#heap[existing] as [K, V])[1] = value;
                 } else {
                     this.#indexByKey.set(key, this.#heap.length);
-                    this.#heap.push([key, value]);
+                    this.#heap.push([normalizeKey(key), value]);
                 }
             }
             for (let i = Math.floor(this.#heap.length / 2) - 1; i >= 0; i--) {
@@ -234,13 +235,15 @@ export class IndexedBinaryHeap<K, V> {
         const existingIndex = this.#indexByKey.get(key);
         if (existingIndex === undefined) {
             const index = this.#heap.length;
-            this.#heap.push([key, value]);
+            this.#heap.push([normalizeKey(key), value]);
             this.#indexByKey.set(key, index);
             this.#siftUp(index);
         } else {
             const entry = this.#heap[existingIndex] as [K, V];
             const prevValue = entry[1];
-            if (Object.is(prevValue, value)) return this;
+            if (Object.is(prevValue, value)) {
+                return this;
+            }
             entry[1] = value;
             if (this.#compare(value, prevValue) < 0) {
                 this.#siftUp(existingIndex);
@@ -329,7 +332,7 @@ export class IndexedBinaryHeap<K, V> {
      * @returns Array of `[key, value]` tuples.
      */
     toArray(): [K, V][] {
-        return this.#heap.map(([k, v]) => [k, v]);
+        return this.#heap.map(([key, value]) => [key, value]);
     }
 
     /**
@@ -398,60 +401,68 @@ export class IndexedBinaryHeap<K, V> {
         }
     }
 
+    // Sifting moves a hole instead of swapping. The comparisons and the final
+    // order match a swap-based sift, even if the comparator throws.
     #siftUp(index: number): void {
+        const moving = this.#heap[index] as [K, V];
         let current = index;
-        while (current > 0) {
-            const parent = Math.floor((current - 1) / 2);
-            const currEntry = this.#heap[current] as [K, V];
-            const parentEntry = this.#heap[parent] as [K, V];
-            if (this.#compare(currEntry[1], parentEntry[1]) >= 0) {
-                break;
+        try {
+            while (current > 0) {
+                const parent = Math.floor((current - 1) / 2);
+                const parentEntry = this.#heap[parent] as [K, V];
+                if (this.#compare(moving[1], parentEntry[1]) >= 0) {
+                    break;
+                }
+                this.#place(current, parentEntry);
+                current = parent;
             }
-            this.#swap(current, parent);
-            current = parent;
+        } finally {
+            if (current !== index) {
+                this.#place(current, moving);
+            }
         }
     }
 
     #siftDown(index: number): void {
         const len = this.#heap.length;
+        const moving = this.#heap[index] as [K, V];
         let current = index;
-        while (true) {
-            const left = current * 2 + 1;
-            const right = left + 1;
-            let best = current;
+        try {
+            while (true) {
+                const left = current * 2 + 1;
+                const right = left + 1;
+                let best = current;
+                let bestEntry = moving;
 
-            if (
-                left < len &&
-                this.#compare(
-                    (this.#heap[left] as [K, V])[1],
-                    (this.#heap[best] as [K, V])[1]
-                ) < 0
-            ) {
-                best = left;
+                if (left < len) {
+                    const entry = this.#heap[left] as [K, V];
+                    if (this.#compare(entry[1], bestEntry[1]) < 0) {
+                        best = left;
+                        bestEntry = entry;
+                    }
+                }
+                if (right < len) {
+                    const entry = this.#heap[right] as [K, V];
+                    if (this.#compare(entry[1], bestEntry[1]) < 0) {
+                        best = right;
+                        bestEntry = entry;
+                    }
+                }
+                if (best === current) {
+                    break;
+                }
+                this.#place(current, bestEntry);
+                current = best;
             }
-            if (
-                right < len &&
-                this.#compare(
-                    (this.#heap[right] as [K, V])[1],
-                    (this.#heap[best] as [K, V])[1]
-                ) < 0
-            ) {
-                best = right;
+        } finally {
+            if (current !== index) {
+                this.#place(current, moving);
             }
-            if (best === current) {
-                break;
-            }
-            this.#swap(current, best);
-            current = best;
         }
     }
 
-    #swap(i: number, j: number): void {
-        const a = this.#heap[i] as [K, V];
-        const b = this.#heap[j] as [K, V];
-        this.#heap[i] = b;
-        this.#heap[j] = a;
-        this.#indexByKey.set(b[0], i);
-        this.#indexByKey.set(a[0], j);
+    #place(index: number, entry: [K, V]): void {
+        this.#heap[index] = entry;
+        this.#indexByKey.set(entry[0], index);
     }
 }
