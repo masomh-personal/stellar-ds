@@ -5,6 +5,30 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-24
+
+### Added
+
+- `PriorityQueue` (`stellar-ds/priority-queue`), a priority queue that serves equal priorities first in, first out.
+- `TrieSet` (`stellar-ds/trie-set`), a string set with prefix queries.
+- `SinglyLinkedList` (`stellar-ds/singly-linked-list`).
+- `MultiSet.counts()` and `MultiSet.mostCommon(k)`.
+- `require()` works for every subpath on Node.js 22.12+.
+
+### Changed
+
+- Faster `toArray()` on `MultiSet`, `MultiMap`, `OrderedMultiMap` and `LRUCache`.
+- Faster `Queue` iteration, `SegmentTree` updates and queries, both heaps, `SortedArray.from` and `LFUCache` reads of a lone hot key.
+- Faster `bfs`, `topologicalSort`, `dijkstra` and `aStar`.
+- `TrieMap` uses less memory for dense key sets.
+- Rewrote the README around choosing and using a structure.
+- Source files ship in the package, so source maps and "go to definition" resolve.
+
+### Fixed
+
+- `LFUCache`, `IndexedBinaryHeap`, `DisjointSet` and `BiMap` return `+0` for a `-0` key, like native `Map`.
+- A `FenwickTree.add()` overflow error now names `add()` instead of `set()`.
+
 ## [2.0.2] - 2026-12-14
 
 ### Fixed
