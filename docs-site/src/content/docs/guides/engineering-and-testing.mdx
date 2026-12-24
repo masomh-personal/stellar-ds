@@ -38,10 +38,11 @@ We treat classic software engineering principles as practical guardrails against
 
 ### Composition Over Inheritance
 
-None of the 27 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
+None of the 30 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
 
 - `Queue<T>` wraps `Deque<T>` and exposes only FIFO methods (`enqueue`, `dequeue`, `peek`) so callers cannot accidentally treat a queue like a random-access buffer.
 - `TreeSet<T>` wraps `TreeMap<T, undefined>` so Red-Black balancing code lives in one place.
+- `TrieSet` wraps `TrieMap<undefined>`, and `PriorityQueue<T>` wraps `BinaryHeap` with an arrival counter.
 - `BloomFilter` wraps `BitSet` for compact bit storage rather than re-implementing `Uint32Array` math.
 - `LFUCache<K, V>` composes a `DoublyLinkedList` of ascending frequency buckets, each holding a `DoublyLinkedList` of entries, giving expected O(1) eviction and deletion even across large frequency gaps.
 
@@ -84,7 +85,7 @@ dijkstra(net, "a", (edge) => edge.latencyMs);
 
 ### Engine-Friendly Internals
 
-All internal state uses native `#private` fields initialized in consistent constructor order so V8 and JavaScriptCore keep object shapes monomorphic. Removed slots are cleared to `undefined` (never `delete`) so objects stay fast and references become eligible for garbage collection immediately. Backing arrays in `SegmentTree` initialize unused slot `0` to avoid holey array deoptimizations.
+All internal state uses native `#private` fields initialized in consistent constructor order so V8 and JavaScriptCore keep object shapes monomorphic. Removed slots are cleared to `undefined` (never `delete`) so objects stay fast and references become eligible for garbage collection immediately.
 
 ### Actionable Errors & Structural Fail-Fast Checks
 
@@ -154,7 +155,7 @@ The verification suite covers six layers. Differential tests use fixed seeds so 
                     </td>
                     <td class="stellar-cx-desc">
                         One table-driven test suite runs the exact same checks
-                        against all 25 iterable structures and every secondary
+                        against all 28 iterable structures and every secondary
                         iterator (`keys`, `values`, `range`, `drain`, `edges`,
                         `overlaps`, `atPoint`, `prefixEntries`).
                     </td>
@@ -300,9 +301,9 @@ Every pull request and release runs one unified verification pipeline (`bun run 
 
 1. **Formatting (`oxfmt --check`)** and **linting (`oxlint --deny-warnings`)** keep style uniform with zero warnings allowed.
 2. **Typechecking (`tsc --noEmit`)** verifies both `src/` and compile-time `@ts-expect-error` assertions in `test/types.test.ts`.
-3. **ESM Build (`tsc -p tsconfig.build.json`)** emits clean `.js`, `.d.ts`, and source maps to `dist/`.
+3. **ESM Build (`tsc -p tsconfig.build.json`)** emits clean `.js`, `.d.ts`, and source maps to `dist/`. The package also ships `src/`, so the source maps resolve.
 4. **Coverage-Gated Tests (`bun test`)** fail automatically if any public function is untested (`100%` functions) or any source file drops below `98%` line coverage.
-5. **Node LTS Smoke Matrix (`scripts/smoke-node.mjs`)** imports the compiled `dist/` subpaths directly on Node 22, Node 24, and Node 26 using only `node:assert/strict`.
+5. **Node LTS Smoke Matrix (`scripts/smoke-node.mjs`)** imports and `require()`s the compiled `dist/` subpaths on Node 22, Node 24, and Node 26 using only `node:assert/strict`.
 6. **Package & Size Budgets (`publint` + `scripts/check-size.mjs`)** validate `package.json` `exports` and enforce per-subpath gzipped byte ceilings.
 
 ## Reproducing Locally
@@ -316,8 +317,8 @@ bun run bench
 
 <Aside type="note" title="Scope & Honest Tradeoffs">
     `stellar-ds` favors clarity, type safety, and predictable bounds over unsafe
-    memory arenas or CommonJS compatibility. If your workload needs specialized
-    CJS structures, TTL HTTP caching, or full graph visualization, established
+    memory arenas or a CommonJS build. If your workload needs specialized CJS
+    structures, TTL HTTP caching, or full graph visualization, established
     packages such as `mnemonist`, `lru-cache`, or `graphology` may be a better
     fit.
 </Aside>

@@ -266,7 +266,7 @@ export const privateFieldRows = [
     },
 ];
 
-Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.15.0 (V8)** and **Bun v1.4.5 (JSC)**.
+Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.15.0 (V8)** and **Bun v1.4.5 (JSC)**. These figures were measured before stellar-ds 2.1.0, which changed several of the measured code paths.
 
 The Queue suite runs a deterministic pre-timing correctness gate (verifying FIFO checksum, empty-read counts, and final size), warmups, and **30 rotated trials** (`seed=20261212`) across live depths `10` to `1,000,000`, four operation mixes (`fill-drain`, `alternating`, `sustained-depth`, `burst-idle`), and both `smi` and `object-ref` payloads. Memory retention is measured separately with explicit GC (`node --expose-gc` and `Bun.gc(true)`).
 

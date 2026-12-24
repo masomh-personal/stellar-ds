@@ -2,6 +2,11 @@
 
 Prioritized backlog of candidate data structures and graph algorithms for future releases. Every addition follows the core library contract (zero runtime dependencies, pure ESM subpath export, TypeScript 7 strict + `isolatedDeclarations`, full fail-fast semantics where applicable, deterministic differential tests, and per-subpath gzip size budgets).
 
+## Implemented in 2.1.0
+
+- PriorityQueue, TrieSet and SinglyLinkedList.
+- `MultiSet.counts()` and `MultiSet.mostCommon(k)`.
+
 ## Implemented in 2.0.0
 
 - BiMap, MultiMap, MultiSet and OrderedMultiMap.

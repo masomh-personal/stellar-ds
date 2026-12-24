@@ -115,7 +115,7 @@ Every iterable collection implements the same core interface:
     </div>
 </div>
 
-For most structures a full scan takes O(n). Bit sets scan allocated words plus set bits. Trie scans include matching characters. See [space and traversal costs](/guides/choosing-a-structure/#space-and-traversal-costs).
+For most structures a full scan takes O(n). `PriorityQueue` sorts an O(n) snapshot first, so its scan takes O(n log n). Bit sets scan allocated words plus set bits. Trie scans include matching characters. See [space and traversal costs](/guides/choosing-a-structure/#space-and-traversal-costs).
 
 ## Comparators
 
@@ -142,6 +142,9 @@ export function defaultCompare<T extends Comparable>(a: T, b: T): number {
     branch orders `NaN` consistently after all non-`NaN` numbers (`-0` and `+0`
     compare equal).
 </Aside>
+
+`LRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet`, and `BiMap` store a
+`-0` key as `+0`, like native `Map`.
 
 ## Error Policy
 

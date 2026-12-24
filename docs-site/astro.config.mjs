@@ -159,6 +159,10 @@ export default defineConfig({
                                     label: "DoublyLinkedList",
                                     slug: "examples/linked-list",
                                 },
+                                {
+                                    label: "SinglyLinkedList",
+                                    slug: "examples/singly-linked-list",
+                                },
                             ],
                         },
                         {
@@ -182,6 +186,10 @@ export default defineConfig({
                                     slug: "examples/heap",
                                 },
                                 {
+                                    label: "PriorityQueue",
+                                    slug: "examples/priority-queue",
+                                },
+                                {
                                     label: "IndexedBinaryHeap",
                                     slug: "examples/indexed-heap",
                                 },
@@ -197,6 +205,7 @@ export default defineConfig({
                                     label: "TrieMap",
                                     slug: "examples/trie",
                                 },
+                                { label: "TrieSet", slug: "examples/trie-set" },
                                 {
                                     label: "Graph",
                                     slug: "examples/graph",

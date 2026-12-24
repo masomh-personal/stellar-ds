@@ -6,7 +6,7 @@ description: Count repeated items without allocating a separate entry for each c
 import { Code } from "@astrojs/starlight/components";
 import source from "../../../../../examples/multi-set.ts?raw";
 
-Count repeated items without allocating a separate entry for each copy. Deletion removes one occurrence.
+Count repeated items without allocating a separate entry for each copy. Deletion removes one occurrence. `counts()` lists each item with its count, and `mostCommon()` ranks the most frequent.
 
 ## Complete Example
 
@@ -16,6 +16,10 @@ Count repeated items without allocating a separate entry for each copy. Deletion
 
 ```text title="Output"
 1
+pen: 1
+pad: 1
+ink: 3
+[ [ 'ink', 3 ] ]
 ```
 
 See the [MultiSet API](/api/classes/multiset/) for argument constraints and operation costs.

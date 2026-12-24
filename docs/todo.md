@@ -22,6 +22,7 @@ Lightweight solo-dev task tracker for `stellar-ds`.
 
 <!-- Move finished items here with `(done YYYY-MM-DD)`. Prune items older than 30 days. -->
 
+- [x] [P1] Prepare `stellar-ds@2.1.0`: audit fixes, hot path speedups, style cleanup, PriorityQueue, TrieSet, SinglyLinkedList and MultiSet ranking methods (done 2026-12-24)
 - [x] [P2] Increase npm propagation wait window in `verify-published` to 6 minutes with `--prefer-online` (done 2026-12-14)
 - [x] [P3] Upgrade GitHub Actions (`checkout`, `setup-node`, `upload-artifact`) to Node 24-native `v7` releases (done 2026-12-14)
 - [x] [P1] Release `stellar-ds@2.0.2` and verify npm latest, README, integrity, provenance, consumer installation, workflows and production docs (done 2026-12-14)

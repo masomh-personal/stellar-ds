@@ -103,6 +103,13 @@ export const CLASS_META = {
         cookbookHref: "/guides/structures-cookbook/#doublylinkedlistt",
         exampleHref: "/examples/linked-list/",
     },
+    singlylinkedlist: {
+        category: "Linear & Bounded",
+        accent: "sky",
+        subpath: "stellar-ds/singly-linked-list",
+        cookbookHref: "/guides/structures-cookbook/#singlylinkedlistt",
+        exampleHref: "/examples/singly-linked-list/",
+    },
     listnode: {
         category: "Linear & Bounded",
         accent: "sky",
@@ -131,6 +138,13 @@ export const CLASS_META = {
         cookbookHref: "/guides/structures-cookbook/#binaryheapt",
         exampleHref: "/examples/heap/",
     },
+    priorityqueue: {
+        category: "Heaps, Trees, Tries & Graphs",
+        accent: "violet",
+        subpath: "stellar-ds/priority-queue",
+        cookbookHref: "/guides/structures-cookbook/#priorityqueuet",
+        exampleHref: "/examples/priority-queue/",
+    },
     indexedbinaryheap: {
         category: "Heaps, Trees, Tries & Graphs",
         accent: "violet",
@@ -158,6 +172,13 @@ export const CLASS_META = {
         subpath: "stellar-ds/trie",
         cookbookHref: "/guides/structures-cookbook/#triemapv",
         exampleHref: "/examples/trie/",
+    },
+    trieset: {
+        category: "Heaps, Trees, Tries & Graphs",
+        accent: "violet",
+        subpath: "stellar-ds/trie-set",
+        cookbookHref: "/guides/structures-cookbook/#trieset",
+        exampleHref: "/examples/trie-set/",
     },
     graph: {
         category: "Heaps, Trees, Tries & Graphs",
