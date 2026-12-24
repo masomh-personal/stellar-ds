@@ -1,14 +1,14 @@
 import { assertString } from "./internal/validation.js";
 
 interface TrieNode<V> {
-    children: Map<string, TrieNode<V>>;
+    children: Map<string, TrieNode<V>> | undefined;
     hasValue: boolean;
     value: V | undefined;
 }
 
 function createNode<V>(): TrieNode<V> {
     return {
-        children: new Map<string, TrieNode<V>>(),
+        children: undefined,
         hasValue: false,
         value: undefined,
     };
@@ -109,9 +109,10 @@ export class TrieMap<V> {
         let node = this.#root;
         for (let i = 0; i < key.length; i++) {
             const ch = key[i] as string;
-            let next = node.children.get(ch);
+            let next: TrieNode<V> | undefined = node.children?.get(ch);
             if (next === undefined) {
                 next = createNode<V>();
+                node.children ??= new Map<string, TrieNode<V>>();
                 node.children.set(ch, next);
             }
             node = next;
@@ -187,7 +188,7 @@ export class TrieMap<V> {
         let node = this.#root;
         for (let i = 0; i < key.length; i++) {
             const ch = key[i] as string;
-            const next = node.children.get(ch);
+            const next: TrieNode<V> | undefined = node.children?.get(ch);
             if (next === undefined) {
                 return false;
             }
@@ -205,11 +206,11 @@ export class TrieMap<V> {
         // Prune empty trailing nodes so memory and hasPrefix() stay accurate.
         let curr = node;
         for (let i = path.length - 1; i >= 0; i--) {
-            if (curr.hasValue || curr.children.size > 0) {
+            if (curr.hasValue || curr.children?.size) {
                 break;
             }
             const [parent, ch] = path[i] as [TrieNode<V>, string];
-            parent.children.delete(ch);
+            parent.children?.delete(ch);
             curr = parent;
         }
         return true;
@@ -234,7 +235,9 @@ export class TrieMap<V> {
         let matchValue = node.value;
 
         for (let i = 0; i < text.length; i++) {
-            const next = node.children.get(text[i] as string);
+            const next: TrieNode<V> | undefined = node.children?.get(
+                text[i] as string
+            );
             if (next === undefined) {
                 break;
             }
@@ -354,7 +357,12 @@ export class TrieMap<V> {
     #findNode(prefix: string): TrieNode<V> | undefined {
         let node: TrieNode<V> | undefined = this.#root;
         for (let i = 0; i < prefix.length; i++) {
-            node = node.children.get(prefix[i] as string);
+            const children: Map<string, TrieNode<V>> | undefined =
+                node.children;
+            node =
+                children === undefined
+                    ? undefined
+                    : children.get(prefix[i] as string);
             if (node === undefined) {
                 return undefined;
             }
@@ -408,7 +416,7 @@ export class TrieMap<V> {
                     throw new Error("TrieMap was modified during iteration");
                 }
             }
-            if (node.children.size > 0) {
+            if (node.children?.size) {
                 const entries = Array.from(node.children.entries());
                 for (let i = entries.length - 1; i >= 0; i--) {
                     const [ch, child] = entries[i] as [string, TrieNode<V>];
@@ -435,7 +443,7 @@ export class TrieMap<V> {
                     throw new Error("TrieMap was modified during iteration");
                 }
             }
-            if (node.children.size > 0) {
+            if (node.children?.size) {
                 const entries = Array.from(node.children.entries());
                 for (let i = entries.length - 1; i >= 0; i--) {
                     const [ch, child] = entries[i] as [string, TrieNode<V>];
@@ -461,7 +469,7 @@ export class TrieMap<V> {
                     throw new Error("TrieMap was modified during iteration");
                 }
             }
-            if (node.children.size > 0) {
+            if (node.children?.size) {
                 const children = Array.from(node.children.values());
                 for (let i = children.length - 1; i >= 0; i--) {
                     stack.push(children[i] as TrieNode<V>);

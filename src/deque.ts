@@ -12,6 +12,8 @@ import {
  * collection, and shrinks with hysteresis (`size <= capacity / 4`) to avoid
  * resize thrashing.
  *
+ * V8 switches to much slower array storage above 2^25 (33,554,432) slots.
+ *
  * @typeParam T - Type of elements stored in the deque.
  *
  * @example

@@ -329,56 +329,64 @@ export class BinaryHeap<T> {
         }
     }
 
+    // Sifting moves a hole instead of swapping. The comparisons and the final
+    // order match a swap-based sift, even if the comparator throws.
     #siftUp(startIndex: number): void {
+        const items = this.#items;
+        const moving = items[startIndex] as T;
         let index = startIndex;
-        while (index > 0) {
-            const parentIndex = Math.floor((index - 1) / 2);
-            const current = this.#items[index] as T;
-            const parent = this.#items[parentIndex] as T;
-
-            if (this.#compare(current, parent) >= 0) {
-                break;
+        try {
+            while (index > 0) {
+                const parentIndex = Math.floor((index - 1) / 2);
+                const parent = items[parentIndex] as T;
+                if (this.#compare(moving, parent) >= 0) {
+                    break;
+                }
+                items[index] = parent;
+                index = parentIndex;
             }
-
-            this.#items[index] = parent;
-            this.#items[parentIndex] = current;
-            index = parentIndex;
+        } finally {
+            items[index] = moving;
         }
     }
 
     #siftDown(startIndex: number): void {
+        const items = this.#items;
+        const length = items.length;
+        const moving = items[startIndex] as T;
         let index = startIndex;
-        const length = this.#items.length;
+        try {
+            while (true) {
+                const left = index * 2 + 1;
+                const right = left + 1;
+                let best = index;
+                let bestItem = moving;
 
-        while (true) {
-            const left = index * 2 + 1;
-            const right = left + 1;
-            let best = index;
+                if (
+                    left < length &&
+                    this.#compare(items[left] as T, bestItem) < 0
+                ) {
+                    best = left;
+                    bestItem = items[left] as T;
+                }
 
-            if (
-                left < length &&
-                this.#compare(this.#items[left] as T, this.#items[best] as T) <
-                    0
-            ) {
-                best = left;
+                if (
+                    right < length &&
+                    this.#compare(items[right] as T, bestItem) < 0
+                ) {
+                    best = right;
+                    bestItem = items[right] as T;
+                }
+
+                if (best === index) {
+                    break;
+                }
+
+                items[index] = bestItem;
+                index = best;
             }
-
-            if (
-                right < length &&
-                this.#compare(this.#items[right] as T, this.#items[best] as T) <
-                    0
-            ) {
-                best = right;
-            }
-
-            if (best === index) {
-                break;
-            }
-
-            const temp = this.#items[index] as T;
-            this.#items[index] = this.#items[best] as T;
-            this.#items[best] = temp;
-            index = best;
+        } finally {
+            items[index] = moving;
         }
     }
 }

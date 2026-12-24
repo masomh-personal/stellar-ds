@@ -6,12 +6,14 @@ export function checkedIterator<T>(
 ): IterableIterator<T> {
     const expected = version();
     function* iterate(): IterableIterator<T> {
-        if (version() !== expected)
+        if (version() !== expected) {
             throw new Error(`${name} was modified during iteration`);
+        }
         for (const item of items) {
             yield item;
-            if (version() !== expected)
+            if (version() !== expected) {
                 throw new Error(`${name} was modified during iteration`);
+            }
         }
     }
     return iterate();

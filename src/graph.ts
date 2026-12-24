@@ -75,6 +75,18 @@ export interface ShortestPathEntry<V> {
 }
 
 let getGraphVersion!: <V, E>(graph: Graph<V, E>) => number;
+let getAdjacency!: <V, E>(
+    graph: Graph<V, E>
+) => ReadonlyMap<V, ReadonlyMap<V, E>> | undefined;
+
+/** The stored map when safe to read directly, otherwise `neighbors()`. */
+function neighborEntries<V, E>(
+    graph: Graph<V, E>,
+    adjacency: ReadonlyMap<V, ReadonlyMap<V, E>> | undefined,
+    vertex: V
+): Iterable<readonly [V, E]> {
+    return adjacency?.get(vertex) ?? graph.neighbors(vertex);
+}
 
 function assertGraph(graph: unknown, fnName: string): void {
     if (!(graph instanceof Graph)) {
@@ -115,6 +127,17 @@ export class Graph<V, E = number> {
 
     static {
         getGraphVersion = <U, W>(graph: Graph<U, W>): number => graph.#version;
+        const { neighbors, vertices } = Graph.prototype;
+        const iterate = Graph.prototype[Symbol.iterator];
+        // Direct access is only equivalent when no public iterator is replaced.
+        getAdjacency = <U, W>(
+            graph: Graph<U, W>
+        ): Map<U, Map<U, W>> | undefined =>
+            graph.neighbors === neighbors &&
+            graph.vertices === vertices &&
+            graph[Symbol.iterator] === iterate
+                ? graph.#adj
+                : undefined;
     }
 
     /**
@@ -531,6 +554,7 @@ function* bfsIterate<V, E>(
     const visited = new Set<V>([start]);
     const queue = new Queue<V>();
     queue.enqueue(start);
+    const adjacency = getAdjacency(graph);
 
     while (!queue.isEmpty) {
         const current = queue.dequeue() as V;
@@ -538,7 +562,7 @@ function* bfsIterate<V, E>(
         if (getGraphVersion(graph) !== expectedVersion) {
             throw new Error("Graph was modified during traversal");
         }
-        for (const [neighbor] of graph.neighbors(current)) {
+        for (const [neighbor] of neighborEntries(graph, adjacency, current)) {
             if (!visited.has(neighbor)) {
                 visited.add(neighbor);
                 queue.enqueue(neighbor);
@@ -596,13 +620,15 @@ function* dfsIterate<V, E>(
         if (getGraphVersion(graph) !== expectedVersion) {
             throw new Error("Graph was modified during traversal");
         }
-        const next = stack.at(-1)!.next();
+        const next = (stack.at(-1) as IterableIterator<[V, E]>).next();
         if (next.done) {
             stack.pop();
             continue;
         }
         const [neighbor] = next.value;
-        if (visited.has(neighbor)) continue;
+        if (visited.has(neighbor)) {
+            continue;
+        }
         visited.add(neighbor);
         stack.push(graph.neighbors(neighbor));
         yield neighbor;
@@ -670,12 +696,13 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
         );
     }
 
+    const adjacency = getAdjacency(graph);
     const inDegrees = new Map<V, number>();
-    for (const vertex of graph.vertices()) {
+    for (const vertex of adjacency?.keys() ?? graph.vertices()) {
         inDegrees.set(vertex, 0);
     }
     for (const vertex of inDegrees.keys()) {
-        for (const [neighbor] of graph.neighbors(vertex)) {
+        for (const [neighbor] of neighborEntries(graph, adjacency, vertex)) {
             inDegrees.set(neighbor, (inDegrees.get(neighbor) as number) + 1);
         }
     }
@@ -691,7 +718,7 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
     while (!ready.isEmpty) {
         const current = ready.dequeue() as V;
         order.push(current);
-        for (const [neighbor] of graph.neighbors(current)) {
+        for (const [neighbor] of neighborEntries(graph, adjacency, current)) {
             const nextDeg = (inDegrees.get(neighbor) as number) - 1;
             inDegrees.set(neighbor, nextDeg);
             if (nextDeg === 0) {
@@ -704,7 +731,9 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
 }
 
 /**
- * Groups undirected vertices in breadth-first order. O(V + E) time, O(V) space.
+ * Groups undirected vertices in breadth-first order.
+ * Time complexity: O(V + E). Auxiliary space: O(V).
+ *
  * @param graph - Undirected graph, including any isolated vertices.
  * @returns Components in first vertex insertion order.
  * @throws {TypeError} For a non-graph argument.
@@ -717,16 +746,21 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
  */
 export function connectedComponents<V, E>(graph: Graph<V, E>): V[][] {
     assertGraph(graph, "connectedComponents");
-    if (graph.isDirected)
+    if (graph.isDirected) {
         throw new RangeError(
             "connectedComponents() requires an undirected Graph, received a directed Graph"
         );
+    }
     const seen = new Set<V>();
     const groups: V[][] = [];
-    for (const v of graph) {
-        if (seen.has(v)) continue;
-        const group = Array.from(bfs(graph, v));
-        for (const item of group) seen.add(item);
+    for (const vertex of graph) {
+        if (seen.has(vertex)) {
+            continue;
+        }
+        const group = Array.from(bfs(graph, vertex));
+        for (const item of group) {
+            seen.add(item);
+        }
         groups.push(group);
     }
     return groups;
@@ -734,7 +768,8 @@ export function connectedComponents<V, E>(graph: Graph<V, E>): V[][] {
 
 /**
  * Finds mutually reachable groups by iterative Kosaraju traversal.
- * O(V + E) time and space.
+ * Time complexity: O(V + E). Auxiliary space: O(V + E).
+ *
  * @param graph - Directed graph.
  * @returns Strong components in topological order of their condensation.
  * @throws {TypeError} For a non-graph argument.
@@ -747,20 +782,25 @@ export function connectedComponents<V, E>(graph: Graph<V, E>): V[][] {
  */
 export function stronglyConnectedComponents<V, E>(graph: Graph<V, E>): V[][] {
     assertGraph(graph, "stronglyConnectedComponents");
-    if (!graph.isDirected)
+    if (!graph.isDirected) {
         throw new RangeError(
             "stronglyConnectedComponents() requires a directed Graph, received an undirected Graph"
         );
+    }
     const reverse = new Map<V, V[]>();
-    for (const v of graph) reverse.set(v, []);
+    for (const vertex of graph) {
+        reverse.set(vertex, []);
+    }
     const finish: V[] = [];
     const seen = new Set<V>();
-    for (const v of graph) {
-        if (seen.has(v)) continue;
-        seen.add(v);
-        const frames = [{ vertex: v, edges: graph.neighbors(v) }];
+    for (const root of graph) {
+        if (seen.has(root)) {
+            continue;
+        }
+        seen.add(root);
+        const frames = [{ vertex: root, edges: graph.neighbors(root) }];
         while (frames.length) {
-            const frame = frames.at(-1)!;
+            const frame = frames.at(-1) as (typeof frames)[number];
             const next = frame.edges.next();
             if (next.done) {
                 finish.push(frame.vertex);
@@ -768,7 +808,7 @@ export function stronglyConnectedComponents<V, E>(graph: Graph<V, E>): V[][] {
                 continue;
             }
             const [to] = next.value;
-            reverse.get(to)!.push(frame.vertex);
+            (reverse.get(to) as V[]).push(frame.vertex);
             if (!seen.has(to)) {
                 seen.add(to);
                 frames.push({ vertex: to, edges: graph.neighbors(to) });
@@ -777,13 +817,17 @@ export function stronglyConnectedComponents<V, E>(graph: Graph<V, E>): V[][] {
     }
     seen.clear();
     const groups: V[][] = [];
-    for (const v of finish.reverse()) {
-        if (seen.has(v)) continue;
-        const group = [v];
-        seen.add(v);
+    for (const vertex of finish.reverse()) {
+        if (seen.has(vertex)) {
+            continue;
+        }
+        const group = [vertex];
+        seen.add(vertex);
         for (const current of group) {
-            for (const from of reverse.get(current)!) {
-                if (seen.has(from)) continue;
+            for (const from of reverse.get(current) as V[]) {
+                if (seen.has(from)) {
+                    continue;
+                }
                 seen.add(from);
                 group.push(from);
             }
@@ -794,8 +838,9 @@ export function stronglyConnectedComponents<V, E>(graph: Graph<V, E>): V[][] {
 }
 
 /**
- * Checks for cycles, including self-loops. O(V + E) directed or
- * O(V + E α(V)) amortized undirected time and O(V) space.
+ * Checks for cycles, including self-loops.
+ * Time complexity: O(V + E) directed, O(V + E α(V)) amortized undirected. Auxiliary space: O(V).
+ *
  * @param graph - Graph of either orientation.
  * @returns Whether any component contains a cycle.
  * @throws {TypeError} For a non-graph argument.
@@ -807,17 +852,23 @@ export function stronglyConnectedComponents<V, E>(graph: Graph<V, E>): V[][] {
  */
 export function hasCycle<V, E>(graph: Graph<V, E>): boolean {
     assertGraph(graph, "hasCycle");
-    if (graph.isDirected) return topologicalSort(graph) === undefined;
+    if (graph.isDirected) {
+        return topologicalSort(graph) === undefined;
+    }
     const components = new DisjointSet<V>();
     for (const { from, to } of graph.edges()) {
-        if (!components.union(from, to)) return true;
+        if (!components.union(from, to)) {
+            return true;
+        }
     }
     return false;
 }
 
 /**
  * Finds a minimum spanning tree by Kruskal's algorithm. Negative weights are
- * allowed. O(V + E log(E + 1)) time and O(V + E) auxiliary space.
+ * allowed.
+ * Time complexity: O(V + E log(E + 1)). Auxiliary space: O(V + E).
+ *
  * @param graph - Undirected graph with finite numeric weights.
  * @returns Selected edges in ascending weight order, or undefined if disconnected.
  * Empty and singleton graphs return an empty array.
@@ -834,27 +885,34 @@ export function minimumSpanningTree<V>(
     graph: Graph<V, number>
 ): GraphEdge<V, number>[] | undefined {
     assertGraph(graph, "minimumSpanningTree");
-    if (graph.isDirected)
+    if (graph.isDirected) {
         throw new RangeError(
             "minimumSpanningTree() requires an undirected Graph, received a directed Graph"
         );
+    }
     const edges = [...graph.edges()];
-    for (const edge of edges)
+    for (const edge of edges) {
         assertFiniteNumber(edge.weight, "minimumSpanningTree() weight");
+    }
     edges.sort((a, b) => a.weight - b.weight);
     const sets = new DisjointSet<V>();
     const tree: GraphEdge<V, number>[] = [];
     for (const edge of edges) {
-        if (sets.union(edge.from, edge.to)) tree.push(edge);
+        if (sets.union(edge.from, edge.to)) {
+            tree.push(edge);
+        }
     }
     return tree.length + 1 >= graph.size ? tree : undefined;
 }
 
 /**
  * Searches for a shortest path using A*. Validates consistency before early
- * exit. O((V + E) log V) time and O(V) space for constant-cost estimates.
+ * exit: every vertex and edge is checked up front, so a short search on a large
+ * graph still costs O(V + E).
  * Floating-point rounding can change which path wins when costs are close.
  * For exact comparisons, keep weights, estimates and sums within safe integers.
+ * Time complexity: O((V + E) log V) for constant-cost estimates. Auxiliary space: O(V).
+ *
  * @param graph - Graph with finite nonnegative numeric weights.
  * @param start - Source vertex.
  * @param goal - Destination vertex.
@@ -877,67 +935,88 @@ export function aStar<V>(
     heuristic: (vertex: V, goal: V) => number
 ): { distance: number; path: V[] } | undefined {
     assertGraph(graph, "aStar");
-    if (typeof heuristic !== "function")
+    if (typeof heuristic !== "function") {
         throw new TypeError(
             `aStar() expects a heuristic function, received ${typeof heuristic}`
         );
-    if (!graph.hasVertex(start) || !graph.hasVertex(goal)) return undefined;
+    }
+    if (!graph.hasVertex(start) || !graph.hasVertex(goal)) {
+        return undefined;
+    }
     const estimates = new Map<V, number>();
     for (const vertex of graph) {
-        const h = heuristic(vertex, goal);
-        assertFiniteNumber(h, "aStar() estimate");
-        if (h < 0)
+        const estimate = heuristic(vertex, goal);
+        assertFiniteNumber(estimate, "aStar() estimate");
+        if (estimate < 0) {
             throw new RangeError(
-                `aStar() requires nonnegative estimates, received ${h}`
+                `aStar() requires nonnegative estimates, received ${estimate}`
             );
-        estimates.set(vertex, h);
+        }
+        estimates.set(vertex, estimate);
     }
-    if (estimates.get(goal) !== 0)
+    if (estimates.get(goal) !== 0) {
         throw new RangeError(
             `aStar() requires zero estimate at goal, received ${estimates.get(goal)}`
         );
-    for (const u of graph) {
-        for (const [v, w] of graph.neighbors(u)) {
-            assertFiniteNumber(w, "aStar() weight");
-            if (w < 0)
+    }
+    const adjacency = getAdjacency(graph);
+    for (const from of adjacency?.keys() ?? graph) {
+        for (const [to, weight] of neighborEntries(graph, adjacency, from)) {
+            assertFiniteNumber(weight, "aStar() weight");
+            if (weight < 0) {
                 throw new RangeError(
-                    `aStar() requires nonnegative weights, received ${w}`
+                    `aStar() requires nonnegative weights, received ${weight}`
                 );
-            const limit = w + estimates.get(v)!;
-            if (estimates.get(u)! > limit)
+            }
+            const limit = weight + (estimates.get(to) as number);
+            if ((estimates.get(from) as number) > limit) {
                 throw new RangeError(
-                    `aStar() requires consistent estimates <= ${limit}, received ${estimates.get(u)}`
+                    `aStar() requires consistent estimates <= ${limit}, received ${estimates.get(from)}`
                 );
+            }
         }
     }
     const distances = new Map<V, number>([[start, 0]]);
     const previous = new Map<V, V>();
     const queue = IndexedBinaryHeap.min<V, number>([
-        [start, estimates.get(start)!],
+        [start, estimates.get(start) as number],
     ]);
     const settled = new Set<V>();
     while (!queue.isEmpty) {
-        const [u] = queue.pop()!;
-        const distance = distances.get(u)!;
-        if (u === goal || Object.is(u, goal)) {
-            const path = [u];
-            let cursor = u;
+        const [popped] = queue.pop() as [V, number];
+        // The queue stores -0 as +0, so restore the caller's start value.
+        const current = popped === start ? start : popped;
+        const distance = distances.get(current) as number;
+        if (current === goal || Object.is(current, goal)) {
+            const path = [current];
+            let cursor = current;
             while (previous.has(cursor)) {
                 cursor = previous.get(cursor) as V;
                 path.push(cursor);
             }
             return { distance, path: path.reverse() };
         }
-        settled.add(u);
-        for (const [v, w] of graph.neighbors(u)) {
-            if (settled.has(v)) continue;
-            const next = distance + w;
-            if (distances.has(v) && distances.get(v)! <= next) continue;
-            const priority = next + estimates.get(v)!;
+        settled.add(current);
+        for (const [neighbor, weight] of neighborEntries(
+            graph,
+            adjacency,
+            current
+        )) {
+            if (settled.has(neighbor)) {
+                continue;
+            }
+            const next = distance + weight;
+            if (
+                distances.has(neighbor) &&
+                (distances.get(neighbor) as number) <= next
+            ) {
+                continue;
+            }
+            const priority = next + (estimates.get(neighbor) as number);
             assertFiniteNumber(priority, "aStar() priority");
-            distances.set(v, next);
-            previous.set(v, u);
-            queue.set(v, priority);
+            distances.set(neighbor, next);
+            previous.set(neighbor, current);
+            queue.set(neighbor, priority);
         }
     }
     return undefined;
@@ -999,18 +1078,26 @@ export function dijkstra<V, E>(
         return result;
     }
 
+    const adjacency = getAdjacency(graph);
+    const version = getGraphVersion(graph);
     const dist = new Map<V, number>([[start, 0]]);
     const prev = new Map<V, V | undefined>([[start, undefined]]);
     const pq = IndexedBinaryHeap.min<V, number>([[start, 0]]);
 
     while (!pq.isEmpty) {
-        const [current, currentDist] = pq.pop() as [V, number];
+        const [popped, currentDist] = pq.pop() as [V, number];
+        // The queue stores -0 as +0, so restore the caller's start value.
+        const current = popped === start ? start : popped;
         result.set(current, {
             distance: currentDist,
             previous: prev.get(current),
         });
 
-        for (const [neighbor, rawWeight] of graph.neighbors(current)) {
+        for (const [neighbor, rawWeight] of neighborEntries(
+            graph,
+            adjacency,
+            current
+        )) {
             const weight =
                 getWeight !== undefined
                     ? getWeight(rawWeight)
@@ -1024,6 +1111,10 @@ export function dijkstra<V, E>(
                 throw new RangeError(
                     `dijkstra() requires finite non-negative edge weights, received ${String(weight)}`
                 );
+            }
+            // getWeight may change the structure. neighbors() checks this itself.
+            if (adjacency && getGraphVersion(graph) !== version) {
+                throw new Error("Graph was modified during iteration");
             }
             if (result.has(neighbor)) {
                 continue;

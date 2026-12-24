@@ -193,14 +193,7 @@ export class DoublyLinkedList<T> {
      */
     pushFront(value: T): ListNode<T> {
         const node = nodeAccess.create(value, this);
-        if (this.#head === undefined) {
-            this.#head = node;
-            this.#tail = node;
-        } else {
-            nodeAccess.setNext(node, this.#head);
-            nodeAccess.setPrev(this.#head, node);
-            this.#head = node;
-        }
+        this.#link(node, undefined, this.#head);
         this.#size++;
         this.#version++;
         return node;
@@ -216,14 +209,7 @@ export class DoublyLinkedList<T> {
      */
     pushBack(value: T): ListNode<T> {
         const node = nodeAccess.create(value, this);
-        if (this.#tail === undefined) {
-            this.#head = node;
-            this.#tail = node;
-        } else {
-            nodeAccess.setPrev(node, this.#tail);
-            nodeAccess.setNext(this.#tail, node);
-            this.#tail = node;
-        }
+        this.#link(node, this.#tail, undefined);
         this.#size++;
         this.#version++;
         return node;
@@ -292,17 +278,8 @@ export class DoublyLinkedList<T> {
      */
     insertBefore(node: ListNode<T>, value: T): ListNode<T> {
         this.#assertOwnedNode(node, "insertBefore");
-        if (node === this.#head) {
-            return this.pushFront(value);
-        }
         const inserted = nodeAccess.create(value, this);
-        const prev = nodeAccess.getPrev(node);
-        nodeAccess.setPrev(inserted, prev);
-        nodeAccess.setNext(inserted, node);
-        if (prev !== undefined) {
-            nodeAccess.setNext(prev, inserted);
-        }
-        nodeAccess.setPrev(node, inserted);
+        this.#link(inserted, nodeAccess.getPrev(node), node);
         this.#size++;
         this.#version++;
         return inserted;
@@ -321,17 +298,8 @@ export class DoublyLinkedList<T> {
      */
     insertAfter(node: ListNode<T>, value: T): ListNode<T> {
         this.#assertOwnedNode(node, "insertAfter");
-        if (node === this.#tail) {
-            return this.pushBack(value);
-        }
         const inserted = nodeAccess.create(value, this);
-        const next = nodeAccess.getNext(node);
-        nodeAccess.setPrev(inserted, node);
-        nodeAccess.setNext(inserted, next);
-        if (next !== undefined) {
-            nodeAccess.setPrev(next, inserted);
-        }
-        nodeAccess.setNext(node, inserted);
+        this.#link(inserted, node, nodeAccess.getNext(node));
         this.#size++;
         this.#version++;
         return inserted;
@@ -367,22 +335,8 @@ export class DoublyLinkedList<T> {
         if (node === this.#head) {
             return this;
         }
-        const prev = nodeAccess.getPrev(node);
-        const next = nodeAccess.getNext(node);
-        if (prev !== undefined) {
-            nodeAccess.setNext(prev, next);
-        }
-        if (next !== undefined) {
-            nodeAccess.setPrev(next, prev);
-        } else {
-            this.#tail = prev;
-        }
-        nodeAccess.setPrev(node, undefined);
-        nodeAccess.setNext(node, this.#head);
-        if (this.#head !== undefined) {
-            nodeAccess.setPrev(this.#head, node);
-        }
-        this.#head = node;
+        this.#detach(node);
+        this.#link(node, undefined, this.#head);
         this.#version++;
         return this;
     }
@@ -402,22 +356,8 @@ export class DoublyLinkedList<T> {
         if (node === this.#tail) {
             return this;
         }
-        const prev = nodeAccess.getPrev(node);
-        const next = nodeAccess.getNext(node);
-        if (prev !== undefined) {
-            nodeAccess.setNext(prev, next);
-        } else {
-            this.#head = next;
-        }
-        if (next !== undefined) {
-            nodeAccess.setPrev(next, prev);
-        }
-        nodeAccess.setNext(node, undefined);
-        nodeAccess.setPrev(node, this.#tail);
-        if (this.#tail !== undefined) {
-            nodeAccess.setNext(this.#tail, node);
-        }
-        this.#tail = node;
+        this.#detach(node);
+        this.#link(node, this.#tail, undefined);
         this.#version++;
         return this;
     }
@@ -512,19 +452,44 @@ export class DoublyLinkedList<T> {
         }
     }
 
-    #unlink(node: ListNode<T>): T {
+    // Wires `node` between two adjacent neighbors, updating the list ends.
+    #link(
+        node: ListNode<T>,
+        prev: ListNode<T> | undefined,
+        next: ListNode<T> | undefined
+    ): void {
+        nodeAccess.setPrev(node, prev);
+        nodeAccess.setNext(node, next);
+        if (prev === undefined) {
+            this.#head = node;
+        } else {
+            nodeAccess.setNext(prev, node);
+        }
+        if (next === undefined) {
+            this.#tail = node;
+        } else {
+            nodeAccess.setPrev(next, node);
+        }
+    }
+
+    // Joins the neighbors of `node`. The node's own pointers are left as is.
+    #detach(node: ListNode<T>): void {
         const prev = nodeAccess.getPrev(node);
         const next = nodeAccess.getNext(node);
-        if (prev !== undefined) {
-            nodeAccess.setNext(prev, next);
-        } else {
+        if (prev === undefined) {
             this.#head = next;
-        }
-        if (next !== undefined) {
-            nodeAccess.setPrev(next, prev);
         } else {
-            this.#tail = prev;
+            nodeAccess.setNext(prev, next);
         }
+        if (next === undefined) {
+            this.#tail = prev;
+        } else {
+            nodeAccess.setPrev(next, prev);
+        }
+    }
+
+    #unlink(node: ListNode<T>): T {
+        this.#detach(node);
         nodeAccess.setPrev(node, undefined);
         nodeAccess.setNext(node, undefined);
         nodeAccess.setOwner(node, undefined);

@@ -1,4 +1,5 @@
 import { assertPositiveInt } from "./internal/validation.js";
+import { normalizeKey } from "./internal/keys.js";
 import { DoublyLinkedList, type ListNode } from "./linked-list.js";
 
 /**
@@ -141,8 +142,12 @@ export class LRUCache<K, V> {
      */
     get(key: K): V | undefined {
         const node = this.#map.get(key);
-        if (!node) return undefined;
-        if (node === this.#order.tail) return node.value[1];
+        if (!node) {
+            return undefined;
+        }
+        if (node === this.#order.tail) {
+            return node.value[1];
+        }
         this.#order.moveToBack(node);
         this.#version++;
         return node.value[1];
@@ -163,14 +168,17 @@ export class LRUCache<K, V> {
         const node = this.#map.get(key);
         if (node) {
             node.value[1] = value;
-            if (node === this.#order.tail) return this;
+            if (node === this.#order.tail) {
+                return this;
+            }
             this.#order.moveToBack(node);
         } else {
-            if (this.isFull) this.evict();
-            // Match Map's canonical +0 when iterating a key inserted as -0.
+            if (this.isFull) {
+                this.evict();
+            }
             this.#map.set(
                 key,
-                this.#order.pushBack([key === 0 ? (0 as K) : key, value])
+                this.#order.pushBack([normalizeKey(key), value])
             );
         }
         this.#version++;
@@ -187,7 +195,9 @@ export class LRUCache<K, V> {
      */
     delete(key: K): boolean {
         const node = this.#map.get(key);
-        if (!node) return false;
+        if (!node) {
+            return false;
+        }
         this.#order.remove(node);
         this.#map.delete(key);
         this.#version++;
@@ -204,7 +214,9 @@ export class LRUCache<K, V> {
      */
     evict(): [K, V] | undefined {
         const oldest = this.#order.popFront();
-        if (!oldest) return undefined;
+        if (!oldest) {
+            return undefined;
+        }
         this.#map.delete(oldest[0]);
         this.#version++;
         return oldest;
@@ -269,7 +281,10 @@ export class LRUCache<K, V> {
      * @returns Array of `[key, value]` tuples in LRU-to-MRU order.
      */
     toArray(): [K, V][] {
-        return Array.from(this.entries());
+        if (this.entries !== builtInEntries) {
+            return Array.from(this.entries());
+        }
+        return this.#order.toArray().map(([key, value]) => [key, value]);
     }
 
     /**
@@ -320,3 +335,6 @@ export class LRUCache<K, V> {
         }
     }
 }
+
+// Lets toArray() skip iteration only while builtInEntries is not replaced.
+const builtInEntries = LRUCache.prototype.entries;

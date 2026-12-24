@@ -102,7 +102,7 @@ export class SegmentTree<T> {
         this.#tree = new Array<T>(n * 2);
 
         if (n > 0) {
-            // Fill unused slot 0 to keep V8 backing storage in packed elements mode.
+            // Slot 0 is unused. It is filled so it is never a hole.
             this.#tree[0] = identity;
         }
         for (let i = 0; i < n; i++) {
@@ -203,7 +203,7 @@ export class SegmentTree<T> {
         assertIndex(index, this.#size, "SegmentTree.set()");
         let pos = this.#size + index;
         this.#tree[pos] = value;
-        for (pos = Math.floor(pos / 2); pos >= 1; pos = Math.floor(pos / 2)) {
+        for (pos >>>= 1; pos >= 1; pos >>>= 1) {
             this.#tree[pos] = this.#combine(
                 this.#tree[pos * 2] as T,
                 this.#tree[pos * 2 + 1] as T
@@ -247,8 +247,8 @@ export class SegmentTree<T> {
                 r--;
                 rightAcc = this.#combine(this.#tree[r] as T, rightAcc);
             }
-            l = Math.floor(l / 2);
-            r = Math.floor(r / 2);
+            l >>>= 1;
+            r >>>= 1;
         }
 
         return this.#combine(leftAcc, rightAcc);

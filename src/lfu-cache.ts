@@ -1,8 +1,9 @@
 import { assertPositiveInt } from "./internal/validation.js";
+import { normalizeKey } from "./internal/keys.js";
 import { DoublyLinkedList, type ListNode } from "./linked-list.js";
 
 interface FrequencyBucket<K, V> {
-    readonly freq: number;
+    freq: number;
     readonly items: DoublyLinkedList<LFUEntry<K, V>>;
 }
 
@@ -205,7 +206,7 @@ export class LFUCache<K, V> {
         }
 
         const entry: LFUEntry<K, V> = {
-            key,
+            key: normalizeKey(key),
             value,
             bucketNode: firstBucketNode,
         };
@@ -373,10 +374,19 @@ export class LFUCache<K, V> {
         const bucketNode = entry.bucketNode;
         const bucket = bucketNode.value;
         const nextFreq = bucket.freq + 1;
+        let nextBucketNode = bucketNode.next;
+
+        // A lone entry with no freq + 1 bucket ahead can keep its bucket.
+        if (
+            bucket.items.size === 1 &&
+            nextBucketNode?.value.freq !== nextFreq
+        ) {
+            bucket.freq = nextFreq;
+            return;
+        }
 
         bucket.items.remove(node);
 
-        let nextBucketNode = bucketNode.next;
         if (
             nextBucketNode === undefined ||
             nextBucketNode.value.freq !== nextFreq

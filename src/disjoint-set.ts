@@ -1,3 +1,5 @@
+import { normalizeKey } from "./internal/keys.js";
+
 /**
  * Disjoint-set (Union-Find) data structure with iterative path compression
  * and union by size.
@@ -287,7 +289,7 @@ export class DisjointSet<T> {
         }
         const id = this.#items.length;
         this.#indices.set(value, id);
-        this.#items.push(value);
+        this.#items.push(normalizeKey(value));
         this.#parent.push(id);
         this.#componentSize.push(1);
         this.#components++;
