@@ -251,7 +251,7 @@ The verification suite covers six layers. Differential tests use fixed seeds so 
     </div>
     <div class="stellar-complexity-legend stellar-bench-footer">
         <span>Run the verification suite from the repository root.</span>
-        <span class="stellar-legend-key">bun run check</span>
+        <span class="stellar-legend-key">bun run verify</span>
     </div>
 </div>
 
@@ -296,7 +296,7 @@ If a single Red-Black tree deletion rotation leaves a broken parent pointer or m
 
 ## Quality Gates on Every Change
 
-Every pull request and release runs one unified verification pipeline (`bun run check` plus `publint` and the multi-version Node matrix in CI):
+Every pull request and release runs one unified verification pipeline (`bun run verify` plus `publint` and the multi-version Node matrix in CI):
 
 1. **Formatting (`oxfmt --check`)** and **linting (`oxlint --deny-warnings`)** keep style uniform with zero warnings allowed.
 2. **Typechecking (`tsc --noEmit`)** verifies both `src/` and compile-time `@ts-expect-error` assertions in `test/types.test.ts`.
@@ -310,7 +310,7 @@ Every pull request and release runs one unified verification pipeline (`bun run 
 You can run the full verification suite and benchmarks against your own hardware with two commands:
 
 ```bash title="Terminal"
-bun run check
+bun run verify
 bun run bench
 ```
 

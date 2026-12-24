@@ -42,79 +42,75 @@ const { groups } = Astro.props;
                 </tr>
             </thead>
             <tbody>
-                {
-                    groups.map((group) => (
-                        <>
+                {groups.map((group) => (
+                    <>
+                        <tr
+                            class:list={[
+                                "stellar-complexity-group",
+                                `stellar-accent--${group.accent}`,
+                            ]}
+                        >
+                            <th colspan="5" scope="colgroup">
+                                <span class="stellar-complexity-group-dot" />
+                                {group.label}
+                            </th>
+                        </tr>
+                        {group.rows.map((row) => (
                             <tr
                                 class:list={[
-                                    "stellar-complexity-group",
+                                    "stellar-complexity-row",
                                     `stellar-accent--${group.accent}`,
                                 ]}
                             >
-                                <th colspan="5" scope="colgroup">
-                                    <span class="stellar-complexity-group-dot" />
-                                    {group.label}
-                                </th>
-                            </tr>
-                            {group.rows.map((row) => (
-                                <tr
-                                    class:list={[
-                                        "stellar-complexity-row",
-                                        `stellar-accent--${group.accent}`,
-                                    ]}
-                                >
-                                    <td class="stellar-cx-name-cell">
-                                        <a
-                                            href={row.href}
-                                            class="stellar-cx-name-link"
-                                        >
-                                            {row.name}
-                                        </a>
-                                    </td>
-                                    {[
-                                        row.insert,
-                                        row.remove,
-                                        row.query,
-                                        row.build,
-                                    ].map((entries) => (
-                                        <td class="stellar-cx-cell">
-                                            <div class="stellar-cx-stack">
-                                                {entries.map((entry) =>
-                                                    entry.tier === "none" ? (
+                                <td class="stellar-cx-name-cell">
+                                    <a
+                                        href={row.href}
+                                        class="stellar-cx-name-link"
+                                    >
+                                        {row.name}
+                                    </a>
+                                </td>
+                                {[
+                                    row.insert,
+                                    row.remove,
+                                    row.query,
+                                    row.build,
+                                ].map((entries) => (
+                                    <td class="stellar-cx-cell">
+                                        <div class="stellar-cx-stack">
+                                            {entries.map((entry) =>
+                                                entry.tier === "none" ? (
+                                                    <span
+                                                        class="stellar-cx-none"
+                                                        aria-label="Not applicable"
+                                                    >
+                                                        -
+                                                    </span>
+                                                ) : (
+                                                    <div class="stellar-cx-entry">
                                                         <span
-                                                            class="stellar-cx-none"
-                                                            aria-label="Not applicable"
+                                                            class:list={[
+                                                                "stellar-cx-badge",
+                                                                `stellar-cx-badge--${entry.tier}`,
+                                                            ]}
                                                         >
-                                                            -
+                                                            {entry.bigO}
                                                         </span>
-                                                    ) : (
-                                                        <div class="stellar-cx-entry">
-                                                            <span
-                                                                class:list={[
-                                                                    "stellar-cx-badge",
-                                                                    `stellar-cx-badge--${entry.tier}`,
-                                                                ]}
-                                                            >
-                                                                {entry.bigO}
+                                                        {entry.methods && (
+                                                            <span class="stellar-cx-methods">
+                                                                {entry.methods}
                                                             </span>
-                                                            {entry.methods && (
-                                                                <span class="stellar-cx-methods">
-                                                                    {
-                                                                        entry.methods
-                                                                    }
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    )
-                                                )}
-                                            </div>
-                                        </td>
-                                    ))}
-                                </tr>
-                            ))}
-                        </>
-                    ))
-                }
+                                                        )}
+                                                    </div>
+                                                )
+                                            )}
+                                        </div>
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </>
+                ))}
             </tbody>
         </table>
     </div>

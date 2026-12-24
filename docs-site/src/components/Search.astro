@@ -6,7 +6,9 @@ import Search from "@astrojs/starlight/components/Search.astro";
 <script>
     // Starlight chooses Ctrl or ⌘ at runtime. Include the displayed keys in
     // the button name without changing Pagefind's translated search label.
-    const button = document.querySelector("site-search button[data-open-modal]");
+    const button = document.querySelector(
+        "site-search button[data-open-modal]"
+    );
     const label = button?.querySelector("span");
     const keys = button?.querySelectorAll("kbd kbd");
     if (button && label && keys?.length) {
