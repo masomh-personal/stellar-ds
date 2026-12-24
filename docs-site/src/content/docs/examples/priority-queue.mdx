@@ -1,0 +1,21 @@
+---
+title: "PriorityQueue: Support tickets"
+description: Serve the most severe ticket first, and tickets of equal severity in arrival order.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/priority-queue.ts?raw";
+
+Serve the most severe ticket first, and tickets of equal severity in arrival order.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/priority-queue.ts" />
+
+## Expected Output
+
+```text title="Output"
+b, d, a, c
+```
+
+See the [PriorityQueue API](/api/classes/priorityqueue/) for argument constraints and operation costs.

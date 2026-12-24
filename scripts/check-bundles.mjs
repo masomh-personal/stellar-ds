@@ -4,7 +4,7 @@ import pkg from "../package.json" with { type: "json" };
 // Include all runtime imports and all named exports, before consumer tree shaking.
 for (const [subpath, entry] of Object.entries(pkg.exports)) {
     const { outputs } = await Bun.build({
-        entrypoints: [entry.import],
+        entrypoints: [entry.default],
         target: "browser",
         minify: true,
     });

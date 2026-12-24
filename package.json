@@ -36,6 +36,7 @@
         "red-black-tree",
         "ring-buffer",
         "segment-tree",
+        "singly-linked-list",
         "skip-list",
         "sorted-array",
         "stack",
@@ -43,6 +44,7 @@
         "tree-map",
         "tree-set",
         "trie",
+        "trie-set",
         "typescript",
         "union-find",
         "zero-dependency"
@@ -58,6 +60,7 @@
     },
     "files": [
         "dist",
+        "src",
         "README.md",
         "LICENSE"
     ],
@@ -66,119 +69,131 @@
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
-            "import": "./dist/index.js"
+            "default": "./dist/index.js"
         },
         "./compare": {
             "types": "./dist/compare.d.ts",
-            "import": "./dist/compare.js"
+            "default": "./dist/compare.js"
         },
         "./stack": {
             "types": "./dist/stack.d.ts",
-            "import": "./dist/stack.js"
+            "default": "./dist/stack.js"
         },
         "./deque": {
             "types": "./dist/deque.d.ts",
-            "import": "./dist/deque.js"
+            "default": "./dist/deque.js"
         },
         "./queue": {
             "types": "./dist/queue.d.ts",
-            "import": "./dist/queue.js"
+            "default": "./dist/queue.js"
         },
         "./linked-list": {
             "types": "./dist/linked-list.d.ts",
-            "import": "./dist/linked-list.js"
+            "default": "./dist/linked-list.js"
         },
         "./heap": {
             "types": "./dist/heap.d.ts",
-            "import": "./dist/heap.js"
+            "default": "./dist/heap.js"
         },
         "./lru-cache": {
             "types": "./dist/lru-cache.d.ts",
-            "import": "./dist/lru-cache.js"
+            "default": "./dist/lru-cache.js"
         },
         "./disjoint-set": {
             "types": "./dist/disjoint-set.d.ts",
-            "import": "./dist/disjoint-set.js"
+            "default": "./dist/disjoint-set.js"
         },
         "./ring-buffer": {
             "types": "./dist/ring-buffer.d.ts",
-            "import": "./dist/ring-buffer.js"
+            "default": "./dist/ring-buffer.js"
         },
         "./bit-set": {
             "types": "./dist/bit-set.d.ts",
-            "import": "./dist/bit-set.js"
+            "default": "./dist/bit-set.js"
         },
         "./trie": {
             "types": "./dist/trie.d.ts",
-            "import": "./dist/trie.js"
+            "default": "./dist/trie.js"
         },
         "./indexed-heap": {
             "types": "./dist/indexed-heap.d.ts",
-            "import": "./dist/indexed-heap.js"
+            "default": "./dist/indexed-heap.js"
         },
         "./graph": {
             "types": "./dist/graph.d.ts",
-            "import": "./dist/graph.js"
+            "default": "./dist/graph.js"
         },
         "./tree-map": {
             "types": "./dist/tree-map.d.ts",
-            "import": "./dist/tree-map.js"
+            "default": "./dist/tree-map.js"
         },
         "./tree-set": {
             "types": "./dist/tree-set.d.ts",
-            "import": "./dist/tree-set.js"
+            "default": "./dist/tree-set.js"
         },
         "./bloom-filter": {
             "types": "./dist/bloom-filter.d.ts",
-            "import": "./dist/bloom-filter.js"
+            "default": "./dist/bloom-filter.js"
         },
         "./fenwick-tree": {
             "types": "./dist/fenwick-tree.d.ts",
-            "import": "./dist/fenwick-tree.js"
+            "default": "./dist/fenwick-tree.js"
         },
         "./segment-tree": {
             "types": "./dist/segment-tree.d.ts",
-            "import": "./dist/segment-tree.js"
+            "default": "./dist/segment-tree.js"
         },
         "./lfu-cache": {
             "types": "./dist/lfu-cache.d.ts",
-            "import": "./dist/lfu-cache.js"
+            "default": "./dist/lfu-cache.js"
         },
         "./bi-map": {
             "types": "./dist/bi-map.d.ts",
-            "import": "./dist/bi-map.js"
+            "default": "./dist/bi-map.js"
         },
         "./multi-map": {
             "types": "./dist/multi-map.d.ts",
-            "import": "./dist/multi-map.js"
+            "default": "./dist/multi-map.js"
         },
         "./multi-set": {
             "types": "./dist/multi-set.d.ts",
-            "import": "./dist/multi-set.js"
+            "default": "./dist/multi-set.js"
         },
         "./ordered-multi-map": {
             "types": "./dist/ordered-multi-map.d.ts",
-            "import": "./dist/ordered-multi-map.js"
+            "default": "./dist/ordered-multi-map.js"
         },
         "./interval-tree": {
             "types": "./dist/interval-tree.d.ts",
-            "import": "./dist/interval-tree.js"
+            "default": "./dist/interval-tree.js"
         },
         "./sorted-array": {
             "types": "./dist/sorted-array.d.ts",
-            "import": "./dist/sorted-array.js"
+            "default": "./dist/sorted-array.js"
         },
         "./skip-list": {
             "types": "./dist/skip-list.d.ts",
-            "import": "./dist/skip-list.js"
+            "default": "./dist/skip-list.js"
         },
         "./radix-tree": {
             "types": "./dist/radix-tree.d.ts",
-            "import": "./dist/radix-tree.js"
+            "default": "./dist/radix-tree.js"
         },
         "./count-min-sketch": {
             "types": "./dist/count-min-sketch.d.ts",
-            "import": "./dist/count-min-sketch.js"
+            "default": "./dist/count-min-sketch.js"
+        },
+        "./priority-queue": {
+            "types": "./dist/priority-queue.d.ts",
+            "default": "./dist/priority-queue.js"
+        },
+        "./trie-set": {
+            "types": "./dist/trie-set.d.ts",
+            "default": "./dist/trie-set.js"
+        },
+        "./singly-linked-list": {
+            "types": "./dist/singly-linked-list.d.ts",
+            "default": "./dist/singly-linked-list.js"
         }
     },
     "scripts": {

@@ -1,0 +1,22 @@
+---
+title: "TrieSet: Command completion"
+description: Complete command prefixes and find the longest known command at the start of a line.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/trie-set.ts?raw";
+
+Complete command prefixes and find the longest known command at the start of a line.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/trie-set.ts" />
+
+## Expected Output
+
+```text title="Output"
+git commit, git checkout
+ls
+```
+
+See the [TrieSet API](/api/classes/trieset/) for argument constraints and operation costs.
