@@ -147,6 +147,64 @@ export class TreeSet<T> {
     }
 
     /**
+     * Removes and returns the smallest item, or `undefined` if the set is empty.
+     *
+     * Time complexity: O(log n).
+     *
+     * @returns The removed item.
+     */
+    popMin(): T | undefined {
+        const entry = this.#map.popMin();
+        if (entry === undefined) {
+            return undefined;
+        }
+        this.#version++;
+        return entry[0];
+    }
+
+    /**
+     * Removes and returns the largest item, or `undefined` if the set is empty.
+     *
+     * Time complexity: O(log n).
+     *
+     * @returns The removed item.
+     */
+    popMax(): T | undefined {
+        const entry = this.#map.popMax();
+        if (entry === undefined) {
+            return undefined;
+        }
+        this.#version++;
+        return entry[0];
+    }
+
+    /**
+     * Returns the greatest item strictly `< value`, or `undefined` if there is
+     * none.
+     *
+     * Time complexity: O(log n).
+     *
+     * @param value - Exclusive bound.
+     * @returns The neighboring item.
+     */
+    lower(value: T): T | undefined {
+        return this.#map.lower(value)?.[0];
+    }
+
+    /**
+     * Returns the smallest item strictly `> value`, or `undefined` if there is
+     * none.
+     *
+     * Time complexity: O(log n).
+     *
+     * @param value - Exclusive bound.
+     * @returns The neighboring item.
+     */
+    higher(value: T): T | undefined {
+        return this.#map.higher(value)?.[0];
+    }
+
+    /**
      * Returns the greatest element `<= value`, or `undefined` if none exists.
      *
      * Time complexity: O(log n).

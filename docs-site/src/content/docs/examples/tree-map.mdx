@@ -21,12 +21,16 @@ Best bid: $100.25 (320 sh)
 Floor(10010): 10005
 Ceil(10010): 10015
 Liquidity in [10000..10020]: 950 shares across [10000, 10005, 10015]
+Below 10005: 10000
+Above 10005: 10015
+Filled: 10025, next best: 10015
 ```
 
 ## Walkthrough & Tradeoffs
 
 - **Best price in O(log n) (`max`, `min`):** The highest bid sits at the rightmost node of the Red-Black tree, so `max()` finds it in O(log n) without scanning the book.
 - **Nearest-neighbor lookups (`floor`, `ceil`):** Finding the closest resting tier at or below `10010` (`10005`) or at or above `10010` (`10015`) runs in O(log n).
+- **Strict neighbors and pops:** `lower` and `higher` skip the key itself. `popMax` and `popMin` remove and return the end entry in O(log n).
 - **Inclusive depth slice (`range`):** `bids.range(10000, 10020)` yields only the matching window in O(log n + k) time, skipping every level outside the band.
 
 <Aside type="note" title="In-Place Value Updates During Iteration">
