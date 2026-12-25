@@ -23,5 +23,3 @@ A full run takes a while. `node run.mjs --quick --only lru,heap` is enough to ch
 - Libraries that cannot express a case are left out of it: `mnemonist` has no lifetimes, `tiny-lru` and `mnemonist LRUCache` turn keys into strings, so neither runs with object keys.
 - `ttl` cases use a lifetime long enough that nothing expires. They measure the cost of checking.
 - `lru-cache` caches the clock with a timer by default. `lru-cache (exact clock)` turns that off.
-
-The checked-in results were measured on the 2.2.0 source before it was committed, so their `commit` field names the 2.1.0 base.

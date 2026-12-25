@@ -14,19 +14,19 @@ Lifetime (`ttl`) cases use `ExpiringLRUCache`; other cache cases use `LRUCache`.
 ### Where `stellar-ds` does well
 
 - **One small, dependency-free package:** most single imports here are smaller than the alternative. The bundle size tables show the exceptions.
-- **Heaps:** `BinaryHeap` replaces the top, a pop then a push, as fast as or faster than `heap-js` and `tinyqueue` in every case. It also builds as fast as or faster than `heap-js`.
-- **Caches with a lifetime, same clock:** with the cached clock of `lru-cache` turned off, `ExpiringLRUCache` is within about 10% of it on Node and slightly faster on Bun. It retains about the same memory, and its cached reads beat `quick-lru`.
+- **Heaps:** `BinaryHeap` builds as fast as or faster than `heap-js` in every case. Replacing the top, a pop then a push, is also as fast or faster than `heap-js` and `tinyqueue` in every case on Node, and in most on Bun.
+- **Caches with a lifetime, same clock:** with the cached clock of `lru-cache` turned off, `ExpiringLRUCache` is within about 20% of it on Node and slightly faster on Bun. It retains up to about 20% more memory, and its cached reads beat `quick-lru`.
 - **Sorted map reads and writes:** `TreeMap` builds and deletes faster than `sorted-btree` in every case, and is usually faster at `get` and `floor`.
 - **Deque on Node:** within 5% of `denque`, with about the same memory.
 - **Plain caches against `quick-lru`:** cached reads are usually faster. `quick-lru` is often faster on mixed traffic.
 
 ### Where others are ahead
 
-- **Caches with a lifetime, default settings:** `lru-cache` caches the clock, which makes its cached reads 1.7x to 3.2x faster and mixed traffic about 1.2x to 1.4x faster.
-- **Plain caches:** `mnemonist` and `tiny-lru` are usually faster, often by a wide margin. `lru-cache` is faster in most cases, by up to 1.5x.
+- **Caches with a lifetime, default settings:** `lru-cache` caches the clock, which makes its cached reads 1.8x to 3.3x faster and mixed traffic about 1.2x to 1.5x faster.
+- **Plain caches:** `mnemonist` and `tiny-lru` are usually faster, often by a wide margin. `lru-cache` is faster in most cases, by up to 1.6x, though `LRUCache` often has the faster cached reads on Bun.
 - **Cache memory:** `LRUCache` retains more than every other plain cache here, from about 1.3x to over 6x at medium and large sizes.
 - **Range scans and iteration:** `sorted-btree` scans ranges about 2x to 4x faster than `TreeMap`, and usually iterates faster. `TreeMap` also retains about twice the memory.
-- **Building a heap:** `tinyqueue` and `mnemonist` are often quicker, up to about 2.4x. `mnemonist` is also up to about 20% faster at replacing the top with some keys, and `BinaryHeap` retains up to about 30% more memory than some of them.
+- **Building a heap:** `tinyqueue` and `mnemonist` are often quicker, up to about 2.4x. On Bun, replacing the top with object items can be up to 1.4x faster elsewhere. `mnemonist` is also faster at it with some keys, and `BinaryHeap` retains up to about 40% more memory than some of them.
 - **Queues and deques:** `denque` is faster than `Queue` in most cases, about 2x for a steady queue on Bun. On Bun it is also 1.2x to 1.3x faster than `Deque`. `mnemonist` `FixedDeque` beats `Deque` on both runtimes and retains less memory, but cannot grow. `mnemonist` `Queue` also retains less memory than `Queue`.
 
 ### Which to use
@@ -52,6 +52,7 @@ node report.mjs
 - **Method:** 3 rounds x 10 trials after 5 warmups, one process per library and case, rotated order, setup excluded. Every library is checked against a reference result before it is timed.
 - **Sizes:** small is 100 items, medium 10,000 and large 100,000.
 - **Time:** median / p95 nanoseconds per operation. Bold marks the lowest median in a row.
+- **Operations:** `push-pop` counts each push and each pop. `replace-top` counts a pop and a push as one. `range` counts each entry returned.
 
 <div class="stellar-table-scroll">
 
@@ -75,22 +76,25 @@ Each time and memory cell is **wins / ties / losses** for `stellar-ds` across al
 
 <div class="stellar-table-scroll">
 
-| Comparison                          | Time, Node  | Time, Bun   | Memory     | Bundle  |
-| ----------------------------------- | ----------- | ----------- | ---------- | ------- |
-| LRUCache vs lru-cache               | 0 / 4 / 32  | 3 / 1 / 32  | 0 / 3 / 33 | smaller |
-| LRUCache vs mnemonist LRUMap        | 0 / 0 / 18  | 0 / 0 / 18  | 0 / 0 / 18 | smaller |
-| LRUCache vs mnemonist LRUCache      | 0 / 1 / 11  | 4 / 1 / 7   | 0 / 0 / 12 | smaller |
-| LRUCache vs quick-lru               | 17 / 11 / 8 | 15 / 9 / 12 | 9 / 3 / 24 | larger  |
-| LRUCache vs tiny-lru                | 2 / 5 / 17  | 10 / 1 / 13 | 1 / 1 / 22 | same    |
-| LRUCache vs lru-cache (exact clock) | 0 / 4 / 14  | 15 / 3 / 0  | 0 / 3 / 15 | -       |
-| BinaryHeap vs heap-js               | 23 / 4 / 0  | 18 / 8 / 1  | 3 / 6 / 9  | smaller |
-| BinaryHeap vs mnemonist             | 9 / 8 / 10  | 12 / 1 / 14 | 0 / 6 / 12 | smaller |
-| BinaryHeap vs tinyqueue             | 8 / 12 / 7  | 10 / 10 / 7 | 0 / 6 / 12 | larger  |
-| Queue vs denque                     | 2 / 0 / 10  | 1 / 0 / 11  | 8 / 4 / 0  | smaller |
-| Queue vs mnemonist                  | 4 / 1 / 7   | 0 / 1 / 11  | 0 / 4 / 8  | smaller |
-| Deque vs denque                     | 0 / 6 / 0   | 0 / 0 / 6   | 8 / 4 / 0  | smaller |
-| Deque vs mnemonist FixedDeque       | 0 / 0 / 6   | 0 / 0 / 6   | 0 / 0 / 12 | smaller |
-| TreeMap vs sorted-btree             | 24 / 1 / 11 | 25 / 1 / 10 | 0 / 0 / 12 | smaller |
+| Comparison                                  | Time, Node  | Time, Bun   | Memory     | Bundle  |
+| ------------------------------------------- | ----------- | ----------- | ---------- | ------- |
+| LRUCache vs lru-cache                       | 0 / 2 / 16  | 5 / 0 / 13  | 0 / 0 / 18 | smaller |
+| LRUCache vs mnemonist LRUMap                | 0 / 0 / 18  | 0 / 0 / 18  | 0 / 0 / 18 | smaller |
+| LRUCache vs mnemonist LRUCache              | 0 / 1 / 11  | 4 / 1 / 7   | 0 / 0 / 12 | smaller |
+| LRUCache vs quick-lru                       | 6 / 4 / 8   | 6 / 1 / 11  | 0 / 0 / 18 | larger  |
+| LRUCache vs tiny-lru                        | 0 / 3 / 9   | 4 / 2 / 6   | 0 / 0 / 12 | same    |
+| ExpiringLRUCache vs lru-cache               | 0 / 0 / 18  | 0 / 0 / 18  | 0 / 3 / 15 | smaller |
+| ExpiringLRUCache vs lru-cache (exact clock) | 0 / 1 / 17  | 9 / 9 / 0   | 0 / 3 / 15 | -       |
+| ExpiringLRUCache vs quick-lru               | 10 / 7 / 1  | 8 / 7 / 3   | 9 / 3 / 6  | larger  |
+| ExpiringLRUCache vs tiny-lru                | 1 / 3 / 8   | 5 / 0 / 7   | 1 / 1 / 10 | larger  |
+| BinaryHeap vs heap-js                       | 22 / 5 / 0  | 19 / 6 / 2  | 3 / 6 / 9  | smaller |
+| BinaryHeap vs mnemonist                     | 7 / 9 / 11  | 10 / 3 / 14 | 0 / 6 / 12 | smaller |
+| BinaryHeap vs tinyqueue                     | 7 / 14 / 6  | 9 / 9 / 9   | 0 / 6 / 12 | larger  |
+| Queue vs denque                             | 2 / 0 / 10  | 1 / 0 / 11  | 8 / 4 / 0  | smaller |
+| Queue vs mnemonist                          | 4 / 1 / 7   | 0 / 1 / 11  | 0 / 4 / 8  | smaller |
+| Deque vs denque                             | 0 / 6 / 0   | 0 / 0 / 6   | 8 / 4 / 0  | smaller |
+| Deque vs mnemonist FixedDeque               | 0 / 0 / 6   | 0 / 0 / 6   | 0 / 0 / 12 | smaller |
+| TreeMap vs sorted-btree                     | 23 / 2 / 11 | 25 / 1 / 10 | 0 / 0 / 12 | smaller |
 
 </div>
 
@@ -104,7 +108,7 @@ Minified and gzipped bytes to import one structure.
 
 | stellar-ds | stellar-ds ExpiringLRUCache | lru-cache | mnemonist LRUMap | mnemonist LRUCache | quick-lru | tiny-lru |
 | ---------- | --------------------------- | --------- | ---------------- | ------------------ | --------- | -------- |
-| 1507       | 1841                        | 6495      | 2601             | 2379               | 1313      | 1440     |
+| 1507       | 1991                        | 6495      | 2601             | 2379               | 1313      | 1440     |
 
 </div>
 
@@ -114,7 +118,7 @@ Minified and gzipped bytes to import one structure.
 
 | stellar-ds | heap-js | mnemonist | tinyqueue |
 | ---------- | ------- | --------- | --------- |
-| 879        | 6636    | 2483      | 353       |
+| 874        | 6636    | 2483      | 353       |
 
 </div>
 
@@ -154,44 +158,44 @@ Minified and gzipped bytes to import one structure.
 
 <div class="stellar-table-scroll">
 
-| Case                                 | stellar-ds      | lru-cache           | mnemonist LRUMap  | mnemonist LRUCache | quick-lru       | tiny-lru        | lru-cache (exact clock) |
-| ------------------------------------ | --------------- | ------------------- | ----------------- | ------------------ | --------------- | --------------- | ----------------------- |
-| small, string keys, hit              | 15.64 / 16.08   | 13.31 / 14.8        | 13.07 / 13.36     | **8.31 / 8.52**    | 19.54 / 20.07   | 9.2 / 10.2      | -                       |
-| small, string keys, mixed            | 31.66 / 34.71   | 30.94 / 32.22       | **25.2 / 27.33**  | 31.79 / 32.39      | 31.99 / 34.36   | 33.16 / 34.4    | -                       |
-| small, string keys, with ttl, hit    | 42.61 / 43.4    | **17.94 / 18.19**   | -                 | -                  | 46.83 / 47.03   | 37.84 / 38.89   | 40.27 / 40.68           |
-| small, string keys, with ttl, mixed  | 57.4 / 57.97    | **40.9 / 42.41**    | -                 | -                  | 59.52 / 64.44   | 61.5 / 64.62    | 52.85 / 53.93           |
-| small, number keys, hit              | 15.52 / 16.38   | 14.28 / 14.83       | 13.11 / 14.29     | 4.3 / 4.97         | 19.49 / 19.91   | **4.16 / 4.27** | -                       |
-| small, number keys, mixed            | 33.23 / 38.26   | 33.57 / 34.29       | 26.83 / 27.71     | **17.45 / 18.07**  | 33.7 / 35.23    | 21 / 22.5       | -                       |
-| small, number keys, with ttl, hit    | 42.74 / 43.08   | **18.85 / 19.78**   | -                 | -                  | 47.44 / 50.42   | 35.91 / 36.86   | 40.95 / 45.22           |
-| small, number keys, with ttl, mixed  | 59.62 / 63.66   | **42.87 / 44.14**   | -                 | -                  | 61.71 / 64.71   | 52.32 / 55.22   | 55.73 / 60.03           |
-| small, object keys, hit              | 14.8 / 15.24    | 14.48 / 15.25       | **12.21 / 16.99** | -                  | 20.51 / 20.89   | -               | -                       |
-| small, object keys, mixed            | 32.37 / 35.48   | 31.6 / 32.31        | **25.37 / 27.58** | -                  | 33.38 / 34.83   | -               | -                       |
-| small, object keys, with ttl, hit    | 42.74 / 43.87   | **18.32 / 19.22**   | -                 | -                  | 47.05 / 47.47   | -               | 41.7 / 42.76            |
-| small, object keys, with ttl, mixed  | 57.39 / 59.49   | **40.47 / 41.75**   | -                 | -                  | 60.95 / 63.42   | -               | 53.53 / 55.35           |
-| medium, string keys, hit             | 34.55 / 36.01   | 23.24 / 25.68       | 21.12 / 21.89     | **18.97 / 19.52**  | 30.02 / 33.74   | 23.67 / 27.02   | -                       |
-| medium, string keys, mixed           | 66.71 / 79.27   | 62.86 / 72.9        | **50.49 / 67.42** | 63.12 / 65.52      | 62.15 / 91.62   | 65.28 / 85.79   | -                       |
-| medium, string keys, with ttl, hit   | 68.12 / 69.56   | **32.13 / 32.58**   | -                 | -                  | 81.14 / 92.9    | 69.05 / 75.55   | 61.47 / 66.89           |
-| medium, string keys, with ttl, mixed | 104.61 / 131.6  | **78.27 / 89.1**    | -                 | -                  | 104.14 / 121.04 | 105.33 / 121.43 | 97.25 / 109.56          |
-| medium, number keys, hit             | 24.56 / 24.88   | 17.05 / 17.29       | 16.33 / 16.91     | **5.79 / 5.89**    | 23.15 / 27.74   | 6.72 / 7.27     | -                       |
-| medium, number keys, mixed           | 49.73 / 75.05   | 45.69 / 47.79       | 35.77 / 42.01     | **24.94 / 26.09**  | 48.25 / 65.48   | 29.11 / 37.25   | -                       |
-| medium, number keys, with ttl, hit   | 52.1 / 55.63    | **23.44 / 25.5**    | -                 | -                  | 62.47 / 69.75   | 38.54 / 42.22   | 48.13 / 60.9            |
-| medium, number keys, with ttl, mixed | 79.34 / 90.71   | **58.46 / 75.7**    | -                 | -                  | 84.55 / 96.13   | 64.7 / 88.76    | 73.64 / 93.23           |
-| medium, object keys, hit             | 28.17 / 29.77   | 18.8 / 19.29        | **17.39 / 17.55** | -                  | 26.53 / 31.33   | -               | -                       |
-| medium, object keys, mixed           | 56.47 / 71.21   | 51.66 / 59.79       | **40.81 / 45.82** | -                  | 59.04 / 81.53   | -               | -                       |
-| medium, object keys, with ttl, hit   | 58.65 / 75.55   | **26.12 / 31.74**   | -                 | -                  | 70.93 / 77.29   | -               | 52.76 / 70.7            |
-| medium, object keys, with ttl, mixed | 92.59 / 95.12   | **66.29 / 78.44**   | -                 | -                  | 97.16 / 113.64  | -               | 83.55 / 90.21           |
-| large, string keys, hit              | 61.83 / 129.31  | 44.05 / 44.52       | 42.41 / 43.7      | **26.41 / 27.29**  | 74.1 / 88.57    | 32.52 / 34.49   | -                       |
-| large, string keys, mixed            | 112.87 / 219.09 | 86.97 / 89.49       | 74.83 / 78.08     | **43.1 / 44.52**   | 86.96 / 122.33  | 51.48 / 141.78  | -                       |
-| large, string keys, with ttl, hit    | 103.45 / 108.25 | **60.35 / 138.04**  | -                 | -                  | 131.67 / 143.16 | 92.46 / 96.22   | 99.79 / 101.53          |
-| large, string keys, with ttl, mixed  | 147.81 / 160.32 | **102.87 / 117.53** | -                 | -                  | 143.23 / 151.23 | 107.38 / 221.2  | 134.75 / 148.6          |
-| large, number keys, hit              | 43.94 / 58.01   | 32.39 / 35.99       | 31.46 / 35.69     | **12.74 / 14.58**  | 58.81 / 65.06   | 15.09 / 18.74   | -                       |
-| large, number keys, mixed            | 83.22 / 130.38  | 75.31 / 82.99       | **63.07 / 66.33** | 78.97 / 123.85     | 69.73 / 88.61   | 92.16 / 116.88  | -                       |
-| large, number keys, with ttl, hit    | 80.2 / 82.36    | **42.17 / 44.97**   | -                 | -                  | 100.2 / 107.38  | 54.84 / 57.43   | 78.1 / 80.94            |
-| large, number keys, with ttl, mixed  | 123.75 / 132.35 | **90.37 / 99.32**   | -                 | -                  | 115.18 / 130.72 | 127.97 / 137.4  | 114.1 / 119.99          |
-| large, object keys, hit              | 51.28 / 100.1   | 37.03 / 40.09       | **36.48 / 38.1**  | -                  | 65.91 / 115.95  | -               | -                       |
-| large, object keys, mixed            | 95.14 / 137.1   | 83.24 / 92.32       | **74.58 / 86.1**  | -                  | 81.42 / 91.08   | -               | -                       |
-| large, object keys, with ttl, hit    | 92.44 / 101.32  | **50.97 / 53.02**   | -                 | -                  | 114.79 / 137.57 | -               | 86.95 / 93.59           |
-| large, object keys, with ttl, mixed  | 137.27 / 147.54 | **98.61 / 111.26**  | -                 | -                  | 130.79 / 163.44 | -               | 124.06 / 141.32         |
+| Case                                 | stellar-ds      | lru-cache          | mnemonist LRUMap  | mnemonist LRUCache | quick-lru       | tiny-lru        | lru-cache (exact clock) |
+| ------------------------------------ | --------------- | ------------------ | ----------------- | ------------------ | --------------- | --------------- | ----------------------- |
+| small, string keys, hit              | 14.79 / 16.64   | 14.06 / 15.24      | 12.72 / 15.84     | **8.58 / 11.43**   | 20.49 / 23.23   | 8.73 / 10.73    | -                       |
+| small, string keys, mixed            | 33.04 / 35.52   | 31.71 / 33.77      | **26 / 30.68**    | 33.43 / 35.81      | 33.63 / 38.65   | 34.44 / 39.07   | -                       |
+| small, string keys, with ttl, hit    | 43.41 / 44.07   | **18.71 / 19**     | -                 | -                  | 46.03 / 47.53   | 38.13 / 42.05   | 40.57 / 41.14           |
+| small, string keys, with ttl, mixed  | 58.44 / 61.17   | **40.33 / 40.69**  | -                 | -                  | 59.53 / 65.36   | 61.04 / 64.87   | 53.05 / 54.01           |
+| small, number keys, hit              | 15.65 / 17.15   | 14.2 / 14.71       | 13.36 / 15.01     | 4.34 / 4.58        | 19.94 / 23.39   | **4.18 / 4.96** | -                       |
+| small, number keys, mixed            | 33.83 / 36.45   | 33.71 / 35.13      | 26.71 / 29.46     | **17.68 / 19.96**  | 33.96 / 35.03   | 21.22 / 25.38   | -                       |
+| small, number keys, with ttl, hit    | 43.57 / 43.85   | **18.74 / 19.55**  | -                 | -                  | 47.15 / 49      | 35.86 / 36.69   | 40.83 / 41.93           |
+| small, number keys, with ttl, mixed  | 60.61 / 63.29   | **42.96 / 44.99**  | -                 | -                  | 61.59 / 65.59   | 53.13 / 55.05   | 55.49 / 56.21           |
+| small, object keys, hit              | 15.77 / 16.39   | 14.5 / 15.75       | **13.39 / 15.5**  | -                  | 20.2 / 22.71    | -               | -                       |
+| small, object keys, mixed            | 33.18 / 35.3    | 31.15 / 33         | **25.8 / 29.1**   | -                  | 33.19 / 34.55   | -               | -                       |
+| small, object keys, with ttl, hit    | 43.62 / 46.58   | **18.36 / 19.27**  | -                 | -                  | 46.92 / 50.27   | -               | 40.17 / 43.27           |
+| small, object keys, with ttl, mixed  | 59.17 / 60.38   | **40.48 / 40.87**  | -                 | -                  | 60.2 / 62.96    | -               | 53.09 / 58.07           |
+| medium, string keys, hit             | 35.6 / 38.34    | 23.43 / 26.98      | 21.56 / 24.13     | **19.1 / 22.17**   | 31.3 / 35.8     | 24.25 / 27.1    | -                       |
+| medium, string keys, mixed           | 69.34 / 106.96  | 63.79 / 71.23      | **52.04 / 61.52** | 64.57 / 73.26      | 62.84 / 91.79   | 67.2 / 74.21    | -                       |
+| medium, string keys, with ttl, hit   | 72.32 / 75.77   | **35.65 / 40.89**  | -                 | -                  | 85.54 / 106.02  | 71.16 / 77.26   | 65.13 / 72.77           |
+| medium, string keys, with ttl, mixed | 110.19 / 127.58 | **78.73 / 87.64**  | -                 | -                  | 108.17 / 120.13 | 108.05 / 127.41 | 101.36 / 124.75         |
+| medium, number keys, hit             | 25.28 / 31.74   | 17.48 / 19.46      | 16.44 / 17.79     | **5.81 / 6.27**    | 23.19 / 27.62   | 6.81 / 7.85     | -                       |
+| medium, number keys, mixed           | 51.2 / 84.21    | 46.16 / 49.47      | 35.56 / 41.91     | **24.69 / 25.87**  | 48.26 / 62.26   | 30.7 / 37.19    | -                       |
+| medium, number keys, with ttl, hit   | 54.35 / 56.84   | **23.68 / 26.09**  | -                 | -                  | 61.55 / 69.91   | 39.29 / 42.86   | 49.43 / 55.67           |
+| medium, number keys, with ttl, mixed | 82.41 / 93.42   | **61.02 / 82.42**  | -                 | -                  | 89.63 / 98.83   | 68.81 / 87.81   | 77.46 / 96.85           |
+| medium, object keys, hit             | 29.04 / 30.9    | 19.14 / 19.77      | **17.58 / 19.51** | -                  | 26.52 / 32.88   | -               | -                       |
+| medium, object keys, mixed           | 59.89 / 75.19   | 53.44 / 67.61      | **46.43 / 51.82** | -                  | 62.03 / 83.58   | -               | -                       |
+| medium, object keys, with ttl, hit   | 64.88 / 82.77   | **27.92 / 38.67**  | -                 | -                  | 77.34 / 86.43   | -               | 57.08 / 72.98           |
+| medium, object keys, with ttl, mixed | 99.59 / 111.07  | **66.57 / 72.27**  | -                 | -                  | 99.15 / 130.15  | -               | 84.79 / 93.13           |
+| large, string keys, hit              | 66.78 / 130.07  | 44.56 / 45.55      | 43.99 / 45.91     | **27.26 / 31.32**  | 74.63 / 100.41  | 36.08 / 42.91   | -                       |
+| large, string keys, mixed            | 128.11 / 162.23 | 89.11 / 90.92      | 76.76 / 80.25     | **44.58 / 53.21**  | 89.87 / 115.67  | 55.37 / 157.28  | -                       |
+| large, string keys, with ttl, hit    | 107.01 / 109.28 | **55.61 / 59.63**  | -                 | -                  | 141.02 / 183.08 | 101.44 / 125.07 | 100.41 / 104.85         |
+| large, string keys, with ttl, mixed  | 155.38 / 164.04 | **106.9 / 118.45** | -                 | -                  | 161.91 / 176.49 | 121.34 / 246.69 | 140.45 / 154.54         |
+| large, number keys, hit              | 52.18 / 68.53   | 33.13 / 37.17      | 33.09 / 37.35     | **12.82 / 14.92**  | 62.51 / 87.75   | 17.77 / 51.12   | -                       |
+| large, number keys, mixed            | 92.44 / 137.43  | 77 / 79.96         | **63.97 / 67.56** | 81.37 / 94.89      | 72.84 / 87.61   | 96.09 / 122.49  | -                       |
+| large, number keys, with ttl, hit    | 83.14 / 88.37   | **42.9 / 44.84**   | -                 | -                  | 108.48 / 119.68 | 65.96 / 84.3    | 80.21 / 82.88           |
+| large, number keys, with ttl, mixed  | 132.44 / 181.92 | **93.04 / 106.57** | -                 | -                  | 122.19 / 151.96 | 141.97 / 168.63 | 116.78 / 122.27         |
+| large, object keys, hit              | 58.44 / 77.79   | 38.6 / 41.33       | **37.54 / 42.87** | -                  | 73.75 / 123.13  | -               | -                       |
+| large, object keys, mixed            | 111.72 / 176.88 | 87.45 / 95.93      | **75.39 / 85.46** | -                  | 90.99 / 126.8   | -               | -                       |
+| large, object keys, with ttl, hit    | 94.23 / 100.7   | **52.32 / 56.74**  | -                 | -                  | 122.86 / 133.7  | -               | 88.47 / 91.79           |
+| large, object keys, with ttl, mixed  | 149.16 / 196.06 | **104.01 / 120**   | -                 | -                  | 148.24 / 179.91 | -               | 131.66 / 141.01         |
 
 </div>
 
@@ -199,44 +203,44 @@ Minified and gzipped bytes to import one structure.
 
 <div class="stellar-table-scroll">
 
-| Case                                 | stellar-ds     | lru-cache         | mnemonist LRUMap  | mnemonist LRUCache | quick-lru       | tiny-lru          | lru-cache (exact clock) |
-| ------------------------------------ | -------------- | ----------------- | ----------------- | ------------------ | --------------- | ----------------- | ----------------------- |
-| small, string keys, hit              | 5.81 / 6.2     | 6.75 / 8.55       | **4.69 / 5.24**   | 5.02 / 5.14        | 12.18 / 12.87   | 6.16 / 6.35       | -                       |
-| small, string keys, mixed            | 36.05 / 40.8   | 25.18 / 31.34     | **19.52 / 26.64** | 43.55 / 44.76      | 27.94 / 31.77   | 43.1 / 46.13      | -                       |
-| small, string keys, with ttl, hit    | 32.12 / 32.32  | **10.51 / 10.89** | -                 | -                  | 36.18 / 36.61   | 30.44 / 30.47     | 34.46 / 34.77           |
-| small, string keys, with ttl, mixed  | 45.69 / 54.22  | **36.95 / 43.94** | -                 | -                  | 47.62 / 49.74   | 66.19 / 67.68     | 50.89 / 56.42           |
-| small, number keys, hit              | 4.6 / 4.75     | 5.53 / 7.5        | 3.19 / 3.73       | **1.55 / 1.77**    | 10.81 / 11.55   | 2.64 / 2.68       | -                       |
-| small, number keys, mixed            | 31.39 / 42.3   | 24.17 / 30.57     | 18.47 / 26.19     | 16.89 / 17.01      | 25.45 / 27.36   | **14.01 / 15.86** | -                       |
-| small, number keys, with ttl, hit    | 31.99 / 32.07  | **9.98 / 11.8**   | -                 | -                  | 35.1 / 35.68    | 29.38 / 29.49     | 33.91 / 34.02           |
-| small, number keys, with ttl, mixed  | 45.28 / 51.69  | **35.68 / 42.46** | -                 | -                  | 44.44 / 45.62   | 35.72 / 37.82     | 48.64 / 53.6            |
-| small, object keys, hit              | 4.99 / 5.39    | 5.41 / 5.57       | **3.38 / 3.6**    | -                  | 11.15 / 15.59   | -                 | -                       |
-| small, object keys, mixed            | 35.76 / 41.45  | 24.81 / 31.3      | **18.24 / 26.24** | -                  | 25.97 / 27.1    | -                 | -                       |
-| small, object keys, with ttl, hit    | 31.81 / 31.9   | **9.87 / 10.09**  | -                 | -                  | 35.05 / 35.6    | -                 | 34.13 / 34.32           |
-| small, object keys, with ttl, mixed  | 45.61 / 53     | **35.87 / 42.14** | -                 | -                  | 45.07 / 52.54   | -                 | 48.18 / 53.41           |
-| medium, string keys, hit             | 23.35 / 24.81  | 19.47 / 25.99     | **12.26 / 12.51** | 30.26 / 33.74      | 17.6 / 24.94    | 38.99 / 40.12     | -                       |
-| medium, string keys, mixed           | 68.09 / 80.9   | 57.38 / 68.09     | **47.78 / 57.7**  | 66.45 / 71.93      | 47.91 / 53.69   | 68.48 / 74.08     | -                       |
-| medium, string keys, with ttl, hit   | 54.49 / 55.79  | **27.91 / 34.62** | -                 | -                  | 57.96 / 68.06   | 70.37 / 71.5      | 58.57 / 66.73           |
-| medium, string keys, with ttl, mixed | 92.43 / 102.7  | **74.75 / 86.74** | -                 | -                  | 86.28 / 91.23   | 102.13 / 107.39   | 96.53 / 108.19          |
-| medium, number keys, hit             | 12.52 / 13.01  | 10.93 / 17.86     | 5.38 / 5.59       | **2.1 / 2.22**     | 12.06 / 17.32   | 4.42 / 4.82       | -                       |
-| medium, number keys, mixed           | 50.39 / 63.22  | 35.67 / 43.53     | 25.3 / 28.26      | **19.64 / 20.17**  | 36.77 / 41.19   | 21.33 / 27.53     | -                       |
-| medium, number keys, with ttl, hit   | 35.18 / 37.01  | **19.22 / 24.62** | -                 | -                  | 39.77 / 46.11   | 29.54 / 29.82     | 39.33 / 46.36           |
-| medium, number keys, with ttl, mixed | 60.73 / 68.8   | 52.39 / 64.34     | -                 | -                  | 63.27 / 68.69   | **42.72 / 48.26** | 66.11 / 78.68           |
-| medium, object keys, hit             | 14.81 / 15.52  | 15.34 / 20.65     | **5.93 / 6.14**   | -                  | 12.85 / 21.33   | -                 | -                       |
-| medium, object keys, mixed           | 48.83 / 64.47  | 39.42 / 52.85     | **29.86 / 35.88** | -                  | 37.4 / 43.55    | -                 | -                       |
-| medium, object keys, with ttl, hit   | 37.44 / 38.04  | **16.8 / 24.49**  | -                 | -                  | 41.93 / 49.29   | -                 | 41.4 / 49.62            |
-| medium, object keys, with ttl, mixed | 67.88 / 80.01  | **56.3 / 67.22**  | -                 | -                  | 66.95 / 71.97   | -                 | 69.69 / 83.13           |
-| large, string keys, hit              | 38.58 / 48.9   | 32.49 / 42.78     | **24.01 / 24.53** | 51.44 / 53.51      | 49.84 / 56.93   | 62.17 / 68.48     | -                       |
-| large, string keys, mixed            | 66.91 / 103.19 | 59.98 / 63.63     | **48.64 / 50.89** | 81.49 / 117.92     | 56.23 / 90.69   | 83.38 / 120.05    | -                       |
-| large, string keys, with ttl, hit    | 83.98 / 87.57  | **40.27 / 53.42** | -                 | -                  | 102.09 / 116.96 | 102.94 / 107.71   | 92.42 / 96.81           |
-| large, string keys, with ttl, mixed  | 105.29 / 108   | **75.69 / 84.98** | -                 | -                  | 103.45 / 142.63 | 132.95 / 164.03   | 110.21 / 111.9          |
-| large, number keys, hit              | 23.28 / 36.2   | 21.27 / 26.71     | 13.31 / 13.74     | **6.1 / 6.51**     | 31.42 / 40.2    | 9.46 / 25.81      | -                       |
-| large, number keys, mixed            | 46.11 / 82.7   | 41.2 / 42.74      | 30.81 / 31.22     | **23.47 / 28**     | 36.29 / 54.62   | 31.47 / 48.19     | -                       |
-| large, number keys, with ttl, hit    | 58.79 / 61.02  | **27.06 / 34.87** | -                 | -                  | 73.39 / 92.94   | 37.56 / 45.78     | 65.04 / 70.94           |
-| large, number keys, with ttl, mixed  | 71.33 / 72.98  | 55.05 / 60.97     | -                 | -                  | 72.66 / 99.07   | **53.04 / 73.53** | 78.22 / 79.75           |
-| large, object keys, hit              | 24.93 / 30.45  | 23.44 / 38.85     | **14.05 / 14.88** | -                  | 32.78 / 52.32   | -                 | -                       |
-| large, object keys, mixed            | 51.06 / 83.03  | 42.2 / 46.05      | **32.15 / 32.74** | -                  | 37.47 / 52.48   | -                 | -                       |
-| large, object keys, with ttl, hit    | 60.42 / 62.06  | **26.8 / 38.28**  | -                 | -                  | 75.22 / 82.93   | -                 | 66.04 / 73.56           |
-| large, object keys, with ttl, mixed  | 73.93 / 75.12  | **56.1 / 62.38**  | -                 | -                  | 74.45 / 95.67   | -                 | 79.02 / 80.69           |
+| Case                                 | stellar-ds      | lru-cache         | mnemonist LRUMap  | mnemonist LRUCache | quick-lru       | tiny-lru          | lru-cache (exact clock) |
+| ------------------------------------ | --------------- | ----------------- | ----------------- | ------------------ | --------------- | ----------------- | ----------------------- |
+| small, string keys, hit              | 5.87 / 6.66     | 8.2 / 10.24       | **4.74 / 6**      | 5.09 / 5.31        | 12.71 / 13.18   | 6.15 / 7.4        | -                       |
+| small, string keys, mixed            | 36.99 / 43.81   | 25.91 / 32.23     | **19.87 / 25.98** | 43.69 / 47.18      | 28.09 / 30.42   | 43.04 / 46.45     | -                       |
+| small, string keys, with ttl, hit    | 33.19 / 35      | **10.78 / 12.18** | -                 | -                  | 36.43 / 40.01   | 30.47 / 30.78     | 34.52 / 36.83           |
+| small, string keys, with ttl, mixed  | 50.28 / 55.46   | **38.55 / 47.7**  | -                 | -                  | 47.47 / 51.01   | 66.93 / 72        | 51.58 / 59.45           |
+| small, number keys, hit              | 4.59 / 6.12     | 5.48 / 7.46       | 3.22 / 3.54       | **1.55 / 1.78**    | 10.83 / 14.13   | 2.64 / 3.67       | -                       |
+| small, number keys, mixed            | 34.36 / 45.81   | 25.09 / 30.31     | 18.46 / 25.51     | 17.08 / 18.92      | 25.59 / 28.03   | **14.2 / 15.63**  | -                       |
+| small, number keys, with ttl, hit    | 32.81 / 32.93   | **10.01 / 11.49** | -                 | -                  | 34.97 / 35.45   | 29.41 / 29.7      | 33.97 / 34.04           |
+| small, number keys, with ttl, mixed  | 48.22 / 55.58   | **35.76 / 42.38** | -                 | -                  | 44.64 / 45.61   | 37.03 / 40.67     | 48.8 / 55.53            |
+| small, object keys, hit              | 4.75 / 5.06     | 5.71 / 6.06       | **3.4 / 4.83**    | -                  | 10.84 / 12.77   | -                 | -                       |
+| small, object keys, mixed            | 34.56 / 40.01   | 25.47 / 30.63     | **19.95 / 29.27** | -                  | 26.03 / 28.89   | -                 | -                       |
+| small, object keys, with ttl, hit    | 32.65 / 33.27   | **9.93 / 10.8**   | -                 | -                  | 35.36 / 36.14   | -                 | 34.2 / 37.97            |
+| small, object keys, with ttl, mixed  | 46.75 / 54.15   | **35.5 / 42.16**  | -                 | -                  | 45.26 / 48.25   | -                 | 49.17 / 54.94           |
+| medium, string keys, hit             | 23.25 / 24.85   | 21.12 / 25.48     | **12.09 / 12.61** | 30.9 / 35.16       | 17.97 / 27.7    | 39.07 / 40.24     | -                       |
+| medium, string keys, mixed           | 67.07 / 82.93   | 57.98 / 70.92     | **44.73 / 55.19** | 66.82 / 73.63      | 48.82 / 54.77   | 68.27 / 73.98     | -                       |
+| medium, string keys, with ttl, hit   | 54.98 / 58.69   | **27 / 33.94**    | -                 | -                  | 57.8 / 66.89    | 70.83 / 71.77     | 60.76 / 66.38           |
+| medium, string keys, with ttl, mixed | 94.6 / 102.02   | **74.48 / 81.8**  | -                 | -                  | 86.79 / 93.06   | 101.9 / 107.54    | 96.55 / 103.86          |
+| medium, number keys, hit             | 12.58 / 12.88   | 14.82 / 19.99     | 5.41 / 5.57       | **2.11 / 2.2**     | 12.62 / 17.72   | 4.47 / 5.6        | -                       |
+| medium, number keys, mixed           | 49.55 / 61.94   | 36.47 / 41.1      | 25.17 / 30.16     | **19.67 / 19.98**  | 36.45 / 40.77   | 22.72 / 28.03     | -                       |
+| medium, number keys, with ttl, hit   | 35.85 / 37.94   | **18.41 / 23.86** | -                 | -                  | 39.7 / 44.04    | 29.49 / 30.37     | 39.72 / 47.74           |
+| medium, number keys, with ttl, mixed | 61.76 / 63.39   | 52.77 / 63.54     | -                 | -                  | 64.67 / 69.33   | **42.35 / 48.07** | 65.83 / 73.77           |
+| medium, object keys, hit             | 14.36 / 15.75   | 15.98 / 18.79     | **6.13 / 6.3**    | -                  | 12.59 / 21.3    | -                 | -                       |
+| medium, object keys, mixed           | 48.04 / 64.35   | 40.39 / 51.51     | **30.25 / 34.25** | -                  | 38.64 / 41.44   | -                 | -                       |
+| medium, object keys, with ttl, hit   | 38.05 / 39.63   | **21.49 / 25.52** | -                 | -                  | 41.9 / 49.47    | -                 | 41.86 / 49.58           |
+| medium, object keys, with ttl, mixed | 65.81 / 78.84   | **54.93 / 67.65** | -                 | -                  | 68.08 / 72.07   | -                 | 69.89 / 81.2            |
+| large, string keys, hit              | 38.87 / 52.18   | 33.45 / 42.27     | **23.63 / 24.89** | 52.24 / 54.1       | 47.39 / 61.61   | 62.96 / 70.54     | -                       |
+| large, string keys, mixed            | 69.79 / 107.81  | 61.7 / 64.38      | **49.39 / 50.74** | 85.63 / 123.42     | 56.71 / 92.37   | 84.1 / 119.41     | -                       |
+| large, string keys, with ttl, hit    | 85.53 / 88.17   | **40.18 / 51.04** | -                 | -                  | 103.12 / 114.99 | 107.29 / 112.17   | 90.78 / 100.84          |
+| large, string keys, with ttl, mixed  | 106.81 / 110.59 | **76.54 / 84.62** | -                 | -                  | 106.1 / 134.21  | 134.66 / 168.63   | 111.9 / 117.64          |
+| large, number keys, hit              | 23.22 / 38.53   | 21.91 / 30.92     | 13.33 / 13.76     | **6.13 / 6.35**    | 31.03 / 51.21   | 9.66 / 23.16      | -                       |
+| large, number keys, mixed            | 51.48 / 80.37   | 40.78 / 41.64     | 30.37 / 31.08     | **23.58 / 28.3**   | 44.83 / 58.91   | 31.62 / 49.16     | -                       |
+| large, number keys, with ttl, hit    | 59.9 / 62.09    | **26.58 / 36.93** | -                 | -                  | 71 / 83.79      | 37.5 / 44.46      | 65.61 / 72.18           |
+| large, number keys, with ttl, mixed  | 73.06 / 76.71   | **55.39 / 62.29** | -                 | -                  | 71.52 / 93.56   | 55.85 / 73.7      | 78.39 / 82.26           |
+| large, object keys, hit              | 25.92 / 37.85   | 21.56 / 26.75     | **14.36 / 15.04** | -                  | 33.4 / 43.68    | -                 | -                       |
+| large, object keys, mixed            | 51.58 / 85.8    | 42.66 / 45.94     | **32.59 / 33.75** | -                  | 40.18 / 65.3    | -                 | -                       |
+| large, object keys, with ttl, hit    | 60.85 / 63.03   | **27.23 / 37.49** | -                 | -                  | 74.54 / 83.7    | -                 | 66.21 / 75.37           |
+| large, object keys, with ttl, mixed  | 75.21 / 79.69   | **56.37 / 63.79** | -                 | -                  | 74.25 / 93.33   | -                 | 78.85 / 86.3            |
 
 </div>
 
@@ -244,35 +248,35 @@ Minified and gzipped bytes to import one structure.
 
 <div class="stellar-table-scroll">
 
-| Case                             | stellar-ds          | heap-js         | mnemonist           | tinyqueue         |
-| -------------------------------- | ------------------- | --------------- | ------------------- | ----------------- |
-| small, number keys, build        | 3.02 / 7.17         | 11.29 / 20.04   | 3.54 / 4.83         | **2.86 / 4.55**   |
-| small, number keys, push-pop     | 6.67 / 7.11         | 12.89 / 27.25   | **6.41 / 7.08**     | 7.4 / 8.36        |
-| small, number keys, replace-top  | **12.4 / 13.07**    | 21.73 / 26.25   | 13.15 / 13.42       | 14.21 / 14.39     |
-| small, string keys, build        | 9 / 10.1            | 19.68 / 30.58   | 11.59 / 12.16       | **8.95 / 9.26**   |
-| small, string keys, push-pop     | 36.74 / 38.06       | 44.77 / 81.29   | **35.44 / 38.82**   | 39.14 / 41.73     |
-| small, string keys, replace-top  | 84.97 / 86.09       | 89.79 / 94.55   | **75.06 / 78.77**   | 85.5 / 87.92      |
-| small, object keys, build        | **3.18 / 4.04**     | 14.38 / 22.36   | 5.58 / 6.09         | 3.47 / 4.62       |
-| small, object keys, push-pop     | **8.47 / 12.51**    | 16.83 / 43.49   | 10.03 / 12.12       | 10.41 / 13.56     |
-| small, object keys, replace-top  | **18.85 / 22.14**   | 26.42 / 27.29   | 19.94 / 22.99       | 20.14 / 23.3      |
-| medium, number keys, build       | 3.31 / 7.94         | 11.63 / 20.38   | 3.47 / 6.05         | **2.86 / 4.66**   |
-| medium, number keys, push-pop    | 27.72 / 30.18       | 33.73 / 40.42   | **27.58 / 32.31**   | 29.5 / 30.9       |
-| medium, number keys, replace-top | **31.96 / 32.81**   | 42.55 / 48.57   | 33.74 / 34.66       | 34.45 / 35.82     |
-| medium, string keys, build       | 17.89 / 21.18       | 21.45 / 36.84   | 15.59 / 37.68       | **14.74 / 16.14** |
-| medium, string keys, push-pop    | 125.06 / 130.37     | 129.59 / 132.27 | **108.68 / 117.45** | 126.24 / 128.53   |
-| medium, string keys, replace-top | 205.11 / 228.45     | 214.16 / 243.97 | **174.89 / 177.3**  | 210.95 / 215.34   |
-| medium, object keys, build       | 7.06 / 13.08        | 17.19 / 23.97   | **4.23 / 17.07**    | 4.76 / 19.03      |
-| medium, object keys, push-pop    | 40.17 / 44.02       | 46.99 / 57.65   | **39.77 / 41.22**   | 41.51 / 45.73     |
-| medium, object keys, replace-top | **49.55 / 55.99**   | 60.55 / 61.01   | 51.13 / 54.03       | 51.71 / 56.06     |
-| large, number keys, build        | 12.54 / 16.33       | 17.68 / 30.62   | 6.46 / 7.73         | **5.29 / 6.01**   |
-| large, number keys, push-pop     | **37.44 / 37.96**   | 42.41 / 47.84   | 37.45 / 38.28       | 38.72 / 39.45     |
-| large, number keys, replace-top  | **60.19 / 63.68**   | 70.9 / 83.39    | 64.46 / 69.16       | 63.13 / 65.27     |
-| large, string keys, build        | 23.78 / 28.31       | 35.63 / 80.46   | 20.25 / 22.39       | **18.89 / 21.62** |
-| large, string keys, push-pop     | 197.8 / 263.78      | 202.83 / 212.65 | **172.23 / 179.86** | 198.39 / 202.6    |
-| large, string keys, replace-top  | 383.81 / 499.21     | 384.22 / 409.1  | **344.2 / 351.8**   | 394.96 / 407.83   |
-| large, object keys, build        | 16.18 / 46.41       | 17.2 / 24.38    | 8.84 / 27.24        | **7.42 / 23.88**  |
-| large, object keys, push-pop     | 63.2 / 64.37        | 69.06 / 71.7    | **62.65 / 64.3**    | 64.89 / 65.76     |
-| large, object keys, replace-top  | **106.56 / 113.35** | 123.11 / 135.97 | 112.79 / 188.9      | 111.97 / 179.22   |
+| Case                             | stellar-ds         | heap-js         | mnemonist           | tinyqueue         |
+| -------------------------------- | ------------------ | --------------- | ------------------- | ----------------- |
+| small, number keys, build        | 3.11 / 6.56        | 12 / 23.86      | 3.53 / 4.87         | **2.88 / 4.59**   |
+| small, number keys, push-pop     | 6.78 / 7.89        | 15.32 / 29.99   | **6.71 / 8.36**     | 7.47 / 9.46       |
+| small, number keys, replace-top  | **12.52 / 13.28**  | 22.03 / 27.63   | 13.2 / 15.56        | 14.31 / 19.2      |
+| small, string keys, build        | **9.07 / 11.35**   | 20.91 / 33.19   | 11.95 / 15.48       | 9.14 / 14.31      |
+| small, string keys, push-pop     | 36.94 / 40.45      | 45.69 / 81.38   | **35.51 / 37.35**   | 38.89 / 39.81     |
+| small, string keys, replace-top  | 84.81 / 87.24      | 90.61 / 102.98  | **74.89 / 80.52**   | 86.79 / 88.72     |
+| small, object keys, build        | 3.49 / 6.85        | 14.11 / 22.19   | 5.64 / 8.65         | **3.47 / 5.91**   |
+| small, object keys, push-pop     | **8.47 / 11.74**   | 18.01 / 45.19   | 10.06 / 13.7        | 11.09 / 18.68     |
+| small, object keys, replace-top  | **19.99 / 22.72**  | 27.3 / 31.14    | 20 / 25.58          | 20.49 / 25.94     |
+| medium, number keys, build       | 3.14 / 3.31        | 12.23 / 21.63   | 3.27 / 5.65         | **3.09 / 5.11**   |
+| medium, number keys, push-pop    | **27.82 / 29.55**  | 34.42 / 42.23   | 28.41 / 30.01       | 29.52 / 31.26     |
+| medium, number keys, replace-top | **32.39 / 34.69**  | 43.59 / 48.09   | 33.75 / 34.42       | 34.58 / 35.11     |
+| medium, string keys, build       | 17.68 / 21.19      | 26.26 / 36.35   | 15.61 / 33.1        | **14.7 / 18.65**  |
+| medium, string keys, push-pop    | 126.95 / 137.34    | 131.12 / 135    | **110.78 / 114.47** | 128.26 / 132.43   |
+| medium, string keys, replace-top | 207.6 / 222.75     | 215.32 / 243.87 | **178.59 / 185.51** | 210.8 / 225.54    |
+| medium, object keys, build       | 7.2 / 14.58        | 16.45 / 25.29   | 5.51 / 18.92        | **4.86 / 20.83**  |
+| medium, object keys, push-pop    | 41.66 / 44.94      | 45.17 / 46.46   | **39.02 / 41.97**   | 43.24 / 46.45     |
+| medium, object keys, replace-top | **49.8 / 52.45**   | 60.79 / 63.82   | 50.37 / 54.4        | 52.01 / 56.27     |
+| large, number keys, build        | 13 / 18.87         | 15.26 / 35.59   | 6.53 / 8            | **5.38 / 6.32**   |
+| large, number keys, push-pop     | **37.6 / 38.65**   | 42.61 / 48.7    | 37.78 / 39.11       | 38.73 / 39.71     |
+| large, number keys, replace-top  | **61.39 / 68.23**  | 74.73 / 87.95   | 64.63 / 66.89       | 63.28 / 66.79     |
+| large, string keys, build        | 24.21 / 29.35      | 34.94 / 77.71   | 20.52 / 21.73       | **18.94 / 19.69** |
+| large, string keys, push-pop     | 197.42 / 206.34    | 202.52 / 206.51 | **173.57 / 179.74** | 199.92 / 206.77   |
+| large, string keys, replace-top  | 387.57 / 489.07    | 394.75 / 423.4  | **349.4 / 360.79**  | 398.91 / 417.15   |
+| large, object keys, build        | 17.11 / 44.8       | 17.46 / 28.02   | 8.87 / 21.18        | **7.49 / 19.79**  |
+| large, object keys, push-pop     | 65.86 / 69.51      | 69.88 / 72.95   | **63.63 / 72.15**   | 65.93 / 68.35     |
+| large, object keys, replace-top  | **106.99 / 114.5** | 124.54 / 127.43 | 115.05 / 124.86     | 113.06 / 166.51   |
 
 </div>
 
@@ -280,35 +284,35 @@ Minified and gzipped bytes to import one structure.
 
 <div class="stellar-table-scroll">
 
-| Case                             | stellar-ds          | heap-js           | mnemonist           | tinyqueue         |
-| -------------------------------- | ------------------- | ----------------- | ------------------- | ----------------- |
-| small, number keys, build        | 3.65 / 11.55        | 7.52 / 11.07      | 3.07 / 12.76        | **2.82 / 8.9**    |
-| small, number keys, push-pop     | **5.05 / 8.64**     | 7.98 / 12.43      | 6.83 / 11.31        | 5.73 / 10.25      |
-| small, number keys, replace-top  | **9.59 / 9.82**     | 13.84 / 15.02     | 15.29 / 15.66       | 11.97 / 12.05     |
-| small, string keys, build        | 13 / 27.98          | 15.97 / 20.61     | **12 / 13.07**      | 12.18 / 12.88     |
-| small, string keys, push-pop     | 47.56 / 49.53       | 50.53 / 51.86     | **44.88 / 46.81**   | 48.31 / 50.69     |
-| small, string keys, replace-top  | 90.14 / 93.51       | 90.05 / 92.53     | **81.01 / 85.87**   | 90.91 / 95.7      |
-| small, object keys, build        | 4.88 / 7.58         | 7.87 / 11.97      | 3.89 / 4.05         | **3.48 / 3.87**   |
-| small, object keys, push-pop     | **6.94 / 8.41**     | 9.53 / 12.29      | 8.72 / 9.8          | 7.22 / 9.71       |
-| small, object keys, replace-top  | **18.34 / 21.92**   | 20.91 / 24.79     | 19.75 / 22.45       | 18.43 / 23.27     |
-| medium, number keys, build       | 5.38 / 11.84        | 6.99 / 13.82      | 3.34 / 6.38         | **3.02 / 4.3**    |
-| medium, number keys, push-pop    | 35.31 / 39.57       | 36.57 / 41.97     | 37.99 / 45.67       | **29.79 / 36.05** |
-| medium, number keys, replace-top | **32.28 / 33.13**   | 37.54 / 39.36     | 40.69 / 41.06       | 36.65 / 37.13     |
-| medium, string keys, build       | 18.93 / 36.85       | 19.55 / 27.04     | 17.88 / 18.43       | **17.69 / 18.04** |
-| medium, string keys, push-pop    | 114.44 / 117.49     | 118.02 / 122.22   | **102.49 / 105.1**  | 117.24 / 119.6    |
-| medium, string keys, replace-top | 224.46 / 234.27     | 222.02 / 225.98   | **191.26 / 197.39** | 224.97 / 228.23   |
-| medium, object keys, build       | 7.64 / 10.22        | 9.06 / 16.04      | 5.34 / 8.48         | **4.28 / 6.5**    |
-| medium, object keys, push-pop    | **53.63 / 55.36**   | 56.4 / 59.42      | 56.9 / 60.61        | 54.67 / 68.14     |
-| medium, object keys, replace-top | 55.96 / 70.35       | 76.42 / 80.76     | **46.86 / 47.59**   | 64.02 / 65.7      |
-| large, number keys, build        | **8.62 / 9.44**     | 21.18 / 26.63     | 10.59 / 14.23       | 9.22 / 12.75      |
-| large, number keys, push-pop     | 43.86 / 44.94       | **40.18 / 47.49** | 46.35 / 47.93       | 46.41 / 47.03     |
-| large, number keys, replace-top  | 68.26 / 68.89       | 74.3 / 76.9       | **65.47 / 80.87**   | 73.04 / 73.94     |
-| large, string keys, build        | **21.63 / 22.17**   | 31.88 / 38.12     | 23.43 / 23.95       | 23.61 / 24.61     |
-| large, string keys, push-pop     | 190.01 / 191.77     | 193.49 / 198.26   | **166.44 / 168.5**  | 192.16 / 193.44   |
-| large, string keys, replace-top  | 378.68 / 382.98     | 379.14 / 388.48   | **327.86 / 335.58** | 383.04 / 387.35   |
-| large, object keys, build        | **12.04 / 19.44**   | 25.34 / 28.15     | 14.87 / 34.33       | 12.44 / 28.06     |
-| large, object keys, push-pop     | 76.6 / 101.49       | 103.49 / 105.76   | **70.05 / 101.38**  | 103.02 / 110.02   |
-| large, object keys, replace-top  | **100.68 / 144.66** | 109.21 / 153      | 107.08 / 157.92     | 128.26 / 154.32   |
+| Case                             | stellar-ds        | heap-js           | mnemonist           | tinyqueue           |
+| -------------------------------- | ----------------- | ----------------- | ------------------- | ------------------- |
+| small, number keys, build        | 3.75 / 12.47      | 7.19 / 11.18      | 3.06 / 11.09        | **2.75 / 8.88**     |
+| small, number keys, push-pop     | **5.11 / 8.52**   | 8.28 / 10.32      | 6.85 / 11.51        | 5.72 / 9.32         |
+| small, number keys, replace-top  | **9.59 / 9.68**   | 13.99 / 14.6      | 15.22 / 15.65       | 11.97 / 12.13       |
+| small, string keys, build        | 13 / 32.94        | 15.42 / 19.72     | **11.92 / 13.49**   | 12.15 / 13.39       |
+| small, string keys, push-pop     | 47.66 / 50.54     | 51.11 / 52        | **45.14 / 48.55**   | 49.07 / 51.85       |
+| small, string keys, replace-top  | 90.8 / 99.11      | 90.74 / 93.59     | **81.5 / 86.17**    | 91.79 / 96.56       |
+| small, object keys, build        | 4.81 / 8.17       | 7.05 / 11.81      | 3.94 / 6.95         | **3.5 / 3.75**      |
+| small, object keys, push-pop     | **6.89 / 8.51**   | 9.78 / 12.38      | 8.74 / 10.09        | 7.2 / 9.49          |
+| small, object keys, replace-top  | **16.89 / 23.93** | 21.16 / 27.79     | 20 / 21.23          | 18.54 / 23.31       |
+| medium, number keys, build       | 5.28 / 12.82      | 6.61 / 10.97      | 3.37 / 5.55         | **3.03 / 4.74**     |
+| medium, number keys, push-pop    | **34.39 / 37.16** | 35.36 / 42.66     | 38.47 / 44.83       | 36.35 / 40.18       |
+| medium, number keys, replace-top | **32.39 / 32.68** | 38.07 / 39.21     | 40.33 / 41.72       | 36.77 / 40.11       |
+| medium, string keys, build       | 18.7 / 37.25      | 19.8 / 24.86      | 18.16 / 20.7        | **17.58 / 18.08**   |
+| medium, string keys, push-pop    | 113.69 / 118.72   | 117.36 / 120.56   | **102.74 / 107.94** | 115.4 / 120.66      |
+| medium, string keys, replace-top | 225.78 / 236.14   | 217.6 / 222.21    | **184.28 / 190.66** | 224.77 / 234.88     |
+| medium, object keys, build       | 7.01 / 12.46      | 9.31 / 14.57      | **4.87 / 8.23**     | 6.45 / 9.11         |
+| medium, object keys, push-pop    | 53.26 / 55.69     | 59.89 / 64.16     | 58.35 / 64.21       | **52.94 / 59.02**   |
+| medium, object keys, replace-top | 69.35 / 69.96     | **55.01 / 56.78** | 55.59 / 76.01       | 56.42 / 72.16       |
+| large, number keys, build        | **8.59 / 9.54**   | 17.31 / 20.46     | 10.34 / 13.32       | 9.04 / 12.23        |
+| large, number keys, push-pop     | **37.7 / 44.95**  | 45.93 / 50.53     | 38.92 / 46.5        | 46.05 / 47.08       |
+| large, number keys, replace-top  | 68.86 / 69.43     | 74.49 / 76.58     | **65.15 / 80.41**   | 74.17 / 76.12       |
+| large, string keys, build        | **21.8 / 22.27**  | 29.36 / 32.94     | 23.52 / 23.79       | 23.51 / 23.99       |
+| large, string keys, push-pop     | 186.7 / 188.84    | 193.18 / 196.33   | **168.21 / 170.79** | 191.1 / 192.27      |
+| large, string keys, replace-top  | 378.95 / 385.55   | 377.23 / 386.16   | **330.18 / 335.71** | 378.58 / 385.58     |
+| large, object keys, build        | **11.31 / 21.51** | 19.98 / 24.37     | 14.18 / 28.92       | 14.12 / 32.99       |
+| large, object keys, push-pop     | 95.45 / 104.68    | 102.39 / 103.62   | 99.12 / 104.72      | **75.55 / 99.75**   |
+| large, object keys, replace-top  | 147.15 / 154.74   | 132.68 / 156.77   | 106.67 / 129.1      | **106.21 / 159.43** |
 
 </div>
 
@@ -318,18 +322,18 @@ Minified and gzipped bytes to import one structure.
 
 | Case                            | stellar-ds      | denque          | mnemonist       |
 | ------------------------------- | --------------- | --------------- | --------------- |
-| small, number keys, steady      | 3.75 / 3.97     | **2.84 / 3.02** | 2.94 / 3.27     |
-| small, number keys, fill-drain  | 4.22 / 5.36     | 3.55 / 3.7      | **2.16 / 2.77** |
-| small, object keys, steady      | **2.04 / 2.1**  | 2.93 / 3.84     | 3.43 / 3.58     |
-| small, object keys, fill-drain  | 3.91 / 5.23     | 2.89 / 3.11     | **2.27 / 3.05** |
-| medium, number keys, steady     | 3.65 / 3.87     | **2.31 / 2.32** | 2.76 / 3.21     |
-| medium, number keys, fill-drain | 4.7 / 4.88      | 3.64 / 4.3      | **2.43 / 2.57** |
-| medium, object keys, steady     | **2.55 / 2.72** | 2.83 / 3.35     | 3.11 / 3.52     |
-| medium, object keys, fill-drain | 5.79 / 6.1      | **3.03 / 4.86** | 3.81 / 4.11     |
-| large, number keys, steady      | 3.47 / 3.83     | **2.31 / 2.32** | 4.02 / 10.35    |
-| large, number keys, fill-drain  | 4.97 / 6.94     | 3.78 / 4.85     | **3.61 / 4.72** |
-| large, object keys, steady      | 2.54 / 2.58     | **1.62 / 2.47** | 3.69 / 5.82     |
-| large, object keys, fill-drain  | 4.81 / 6.41     | **2.76 / 3.33** | 4.81 / 5.35     |
+| small, number keys, steady      | 3.91 / 5.27     | **2.91 / 3.15** | 2.99 / 3.38     |
+| small, number keys, fill-drain  | 4.28 / 4.68     | 3.56 / 4.11     | **2.21 / 2.75** |
+| small, object keys, steady      | **2.07 / 3.95** | 2.82 / 3.26     | 3.49 / 3.81     |
+| small, object keys, fill-drain  | 3.73 / 3.95     | 2.89 / 3.92     | **2.2 / 2.81**  |
+| medium, number keys, steady     | 3.64 / 3.85     | **2.3 / 2.36**  | 2.78 / 3.26     |
+| medium, number keys, fill-drain | 4.83 / 5.58     | 3.84 / 5        | **2.07 / 2.69** |
+| medium, object keys, steady     | **2.57 / 4.16** | 2.88 / 3.32     | 3.17 / 3.86     |
+| medium, object keys, fill-drain | 5.97 / 6.61     | **2.39 / 4.57** | 3.83 / 4.13     |
+| large, number keys, steady      | 3.49 / 4.4      | **2.32 / 3.14** | 4.03 / 10.74    |
+| large, number keys, fill-drain  | 5.02 / 6.91     | 3.85 / 5.74     | **3.7 / 5.98**  |
+| large, object keys, steady      | 2.57 / 2.72     | **1.64 / 2.65** | 3.41 / 6.54     |
+| large, object keys, fill-drain  | 4.87 / 6.87     | **2.78 / 3.26** | 4.84 / 5.52     |
 
 </div>
 
@@ -339,18 +343,18 @@ Minified and gzipped bytes to import one structure.
 
 | Case                            | stellar-ds  | denque          | mnemonist       |
 | ------------------------------- | ----------- | --------------- | --------------- |
-| small, number keys, steady      | 1.88 / 4.5  | **0.95 / 2.81** | 1.31 / 1.93     |
-| small, number keys, fill-drain  | 3.59 / 4.29 | 2.42 / 3.12     | **2.25 / 2.82** |
-| small, object keys, steady      | 2.12 / 4.59 | **1.04 / 2.89** | 1.73 / 2.57     |
-| small, object keys, fill-drain  | 3.18 / 3.82 | 2.11 / 3.03     | **2.01 / 2.6**  |
-| medium, number keys, steady     | 1.95 / 2    | **0.87 / 2.62** | 1.24 / 2.74     |
-| medium, number keys, fill-drain | 4.27 / 4.9  | **2.34 / 3.3**  | 2.46 / 3.13     |
-| medium, object keys, steady     | 2.19 / 2.78 | **1.02 / 2.82** | 1.58 / 2.49     |
-| medium, object keys, fill-drain | 3.56 / 3.98 | **1.74 / 2.45** | 2.14 / 2.68     |
-| large, number keys, steady      | 1.87 / 1.99 | **0.89 / 0.95** | 1.86 / 3.82     |
-| large, number keys, fill-drain  | 5.47 / 7.36 | 3.39 / 5.31     | **2.53 / 3.75** |
-| large, object keys, steady      | 2.23 / 2.28 | **1.06 / 1.07** | 1.91 / 4.97     |
-| large, object keys, fill-drain  | 3.01 / 5.24 | 3.96 / 6.22     | **2.07 / 3.67** |
+| small, number keys, steady      | 1.89 / 4.46 | **0.89 / 2.91** | 1.3 / 1.93      |
+| small, number keys, fill-drain  | 3.64 / 4.4  | 2.41 / 3.12     | **2.27 / 2.84** |
+| small, object keys, steady      | 2.12 / 3.73 | **1.06 / 2.9**  | 1.72 / 2.25     |
+| small, object keys, fill-drain  | 3.18 / 3.87 | 2.14 / 2.9      | **1.98 / 2.63** |
+| medium, number keys, steady     | 1.95 / 2.05 | **0.86 / 2.72** | 1.21 / 2.67     |
+| medium, number keys, fill-drain | 4.22 / 4.84 | **2.34 / 3.36** | 2.49 / 3.29     |
+| medium, object keys, steady     | 2.19 / 2.22 | **1.03 / 2.79** | 1.73 / 3.06     |
+| medium, object keys, fill-drain | 3.53 / 4.13 | **1.69 / 2.31** | 2.32 / 2.7      |
+| large, number keys, steady      | 1.88 / 1.97 | **0.88 / 0.93** | 1.95 / 4.24     |
+| large, number keys, fill-drain  | 5.53 / 7.5  | 3.59 / 5.22     | **2.61 / 3.74** |
+| large, object keys, steady      | 2.22 / 2.35 | **1.05 / 1.08** | 2.05 / 4.11     |
+| large, object keys, fill-drain  | 3.02 / 5.28 | 3.89 / 6.17     | **2.07 / 3.67** |
 
 </div>
 
@@ -360,12 +364,12 @@ Minified and gzipped bytes to import one structure.
 
 | Case                           | stellar-ds  | denque      | mnemonist FixedDeque |
 | ------------------------------ | ----------- | ----------- | -------------------- |
-| small, number keys, both-ends  | 4.29 / 4.57 | 4.26 / 4.37 | **3.45 / 3.53**      |
-| small, object keys, both-ends  | 4.05 / 4.52 | 3.94 / 3.99 | **3.56 / 3.62**      |
-| medium, number keys, both-ends | 4.3 / 4.74  | 4.23 / 4.4  | **3.45 / 3.52**      |
-| medium, object keys, both-ends | 4.01 / 4.13 | 3.85 / 3.88 | **3.51 / 3.55**      |
-| large, number keys, both-ends  | 4.29 / 5.02 | 4.23 / 4.49 | **3.46 / 3.5**       |
-| large, object keys, both-ends  | 4.03 / 4.11 | 3.9 / 3.94  | **3.56 / 3.96**      |
+| small, number keys, both-ends  | 4.33 / 4.38 | 4.25 / 4.53 | **3.56 / 4.66**      |
+| small, object keys, both-ends  | 4.11 / 4.86 | 3.92 / 4.11 | **3.59 / 3.73**      |
+| medium, number keys, both-ends | 4.33 / 4.38 | 4.22 / 4.42 | **3.57 / 3.65**      |
+| medium, object keys, both-ends | 4.02 / 4.53 | 3.94 / 4.31 | **3.62 / 3.77**      |
+| large, number keys, both-ends  | 4.4 / 4.76  | 4.24 / 4.43 | **3.55 / 4.19**      |
+| large, object keys, both-ends  | 4.1 / 4.21  | 3.94 / 4.02 | **3.53 / 3.66**      |
 
 </div>
 
@@ -375,12 +379,12 @@ Minified and gzipped bytes to import one structure.
 
 | Case                           | stellar-ds  | denque      | mnemonist FixedDeque |
 | ------------------------------ | ----------- | ----------- | -------------------- |
-| small, number keys, both-ends  | 5.37 / 5.42 | 4.17 / 4.28 | **2.95 / 3.4**       |
-| small, object keys, both-ends  | 5.45 / 5.65 | 4.45 / 4.69 | **3.07 / 3.64**      |
-| medium, number keys, both-ends | 5.39 / 5.5  | 4.15 / 4.29 | **2.74 / 2.91**      |
-| medium, object keys, both-ends | 5.47 / 5.56 | 4.35 / 4.81 | **2.99 / 3.07**      |
-| large, number keys, both-ends  | 5.29 / 5.39 | 4.12 / 4.69 | **2.67 / 2.95**      |
-| large, object keys, both-ends  | 5.57 / 5.65 | 4.35 / 4.54 | **3.01 / 3.29**      |
+| small, number keys, both-ends  | 5.39 / 5.47 | 4.18 / 4.27 | **2.93 / 3.26**      |
+| small, object keys, both-ends  | 5.44 / 5.76 | 4.31 / 4.68 | **3.1 / 3.58**       |
+| medium, number keys, both-ends | 5.4 / 5.46  | 4.17 / 4.29 | **2.78 / 2.93**      |
+| medium, object keys, both-ends | 5.45 / 5.54 | 4.36 / 4.75 | **3 / 3.11**         |
+| large, number keys, both-ends  | 5.29 / 5.38 | 4.16 / 4.74 | **2.67 / 2.94**      |
+| large, object keys, both-ends  | 5.69 / 5.95 | 4.27 / 4.56 | **2.98 / 3.36**      |
 
 </div>
 
@@ -390,42 +394,42 @@ Minified and gzipped bytes to import one structure.
 
 | Case                         | stellar-ds          | sorted-btree        |
 | ---------------------------- | ------------------- | ------------------- |
-| small, number keys, build    | **10.55 / 13.04**   | 43.06 / 44.13       |
-| small, number keys, get      | **20.61 / 20.76**   | 27.49 / 27.76       |
-| small, number keys, floor    | **26.41 / 28.79**   | 37.12 / 42.16       |
-| small, number keys, range    | 13.6 / 14.1         | **4.87 / 5.05**     |
-| small, number keys, iterate  | **11.86 / 15.83**   | 16.78 / 17.29       |
-| small, number keys, delete   | **10.91 / 13.88**   | 54.95 / 74.79       |
-| small, string keys, build    | **36.05 / 36.76**   | 81.75 / 83.73       |
-| small, string keys, get      | **48.51 / 50.68**   | 60.22 / 61.68       |
-| small, string keys, floor    | **55.67 / 57.43**   | 72.14 / 75.37       |
-| small, string keys, range    | 16.5 / 16.75        | **8.53 / 9.24**     |
-| small, string keys, iterate  | 10.71 / 11.21       | **5.89 / 6.06**     |
-| small, string keys, delete   | **28.05 / 31.3**    | 85.94 / 87.86       |
-| medium, number keys, build   | **69.23 / 75.85**   | 113.3 / 119.91      |
-| medium, number keys, get     | **57.68 / 60.07**   | 65.7 / 67.54        |
-| medium, number keys, floor   | **65.61 / 70.36**   | 78.48 / 86.45       |
-| medium, number keys, range   | 18.59 / 27.94       | **6.14 / 6.96**     |
-| medium, number keys, iterate | **15.53 / 24.4**    | 17.51 / 25.79       |
-| medium, number keys, delete  | **73.8 / 74.66**    | 126.88 / 147.76     |
-| medium, string keys, build   | **153.04 / 156.27** | 221 / 223.13        |
-| medium, string keys, get     | **148.09 / 151.51** | 162.21 / 167.51     |
-| medium, string keys, floor   | **167 / 172.71**    | 185.04 / 200.1      |
-| medium, string keys, range   | 32.05 / 34.57       | **15.19 / 20.34**   |
-| medium, string keys, iterate | 15.32 / 16.01       | **6 / 6.38**        |
-| medium, string keys, delete  | **139.92 / 141.54** | 218.8 / 221.99      |
-| large, number keys, build    | **131.84 / 142.84** | 156.22 / 172.41     |
-| large, number keys, get      | 116.67 / 119.17     | **105.05 / 112.48** |
-| large, number keys, floor    | **124.13 / 130.55** | 127.28 / 136.4      |
-| large, number keys, range    | 30.52 / 41.42       | **8.22 / 9.29**     |
-| large, number keys, iterate  | 24.35 / 35.5        | **18.4 / 21.21**    |
-| large, number keys, delete   | **119.22 / 123.64** | 203.7 / 224.7       |
-| large, string keys, build    | **282.36 / 343.55** | 346.61 / 350.94     |
-| large, string keys, get      | **276 / 331.61**    | 293.89 / 297.9      |
-| large, string keys, floor    | **299.6 / 356.45**  | 325.33 / 331.52     |
-| large, string keys, range    | 46.22 / 108.75      | **21.34 / 21.81**   |
-| large, string keys, iterate  | 23.48 / 85.98       | **8.44 / 11.13**    |
-| large, string keys, delete   | **240.19 / 251.97** | 342.03 / 354.97     |
+| small, number keys, build    | **10.34 / 12.62**   | 43.49 / 45.36       |
+| small, number keys, get      | **20.7 / 21.79**    | 27.37 / 28.22       |
+| small, number keys, floor    | **26.36 / 28.92**   | 37.95 / 42.77       |
+| small, number keys, range    | 13.58 / 15.2        | **5 / 5.55**        |
+| small, number keys, iterate  | **12.08 / 14.29**   | 17.29 / 21.33       |
+| small, number keys, delete   | **10.98 / 13.09**   | 55.56 / 76.86       |
+| small, string keys, build    | **34.87 / 37.14**   | 82.09 / 86.33       |
+| small, string keys, get      | **49.14 / 52.52**   | 60.71 / 63.58       |
+| small, string keys, floor    | **56.13 / 58.78**   | 72.4 / 77.15        |
+| small, string keys, range    | 17.03 / 19.18       | **8.65 / 9.7**      |
+| small, string keys, iterate  | 10.79 / 11.56       | **5.71 / 6.15**     |
+| small, string keys, delete   | **28.8 / 33.3**     | 89.63 / 96.17       |
+| medium, number keys, build   | **70.17 / 76.49**   | 113.86 / 123.5      |
+| medium, number keys, get     | **57.89 / 60.47**   | 65.62 / 68.56       |
+| medium, number keys, floor   | **67.42 / 70.79**   | 79.55 / 87.51       |
+| medium, number keys, range   | 18.99 / 28.76       | **6.29 / 6.88**     |
+| medium, number keys, iterate | **16.3 / 24.48**    | 17.91 / 28.57       |
+| medium, number keys, delete  | **74.75 / 77.84**   | 129.59 / 147.49     |
+| medium, string keys, build   | **155.92 / 161.9**  | 223.86 / 228.65     |
+| medium, string keys, get     | **151.09 / 153.22** | 164.8 / 168.56      |
+| medium, string keys, floor   | **167.19 / 172.9**  | 190.73 / 208.62     |
+| medium, string keys, range   | 32.43 / 35.99       | **15.19 / 17.51**   |
+| medium, string keys, iterate | 15.62 / 18.46       | **5.94 / 6.31**     |
+| medium, string keys, delete  | **142.89 / 146.38** | 223.03 / 230.93     |
+| large, number keys, build    | **133.08 / 148.42** | 157.36 / 181.34     |
+| large, number keys, get      | 118.58 / 125.43     | **106.67 / 111.71** |
+| large, number keys, floor    | 128 / 136.52        | **126.56 / 139.81** |
+| large, number keys, range    | 31.59 / 39.06       | **8.34 / 9.75**     |
+| large, number keys, iterate  | 25.87 / 33.27       | **19.7 / 22.95**    |
+| large, number keys, delete   | **121.14 / 127.65** | 211.35 / 223.89     |
+| large, string keys, build    | **289.27 / 349.54** | 354.93 / 359.27     |
+| large, string keys, get      | **288.7 / 345.9**   | 302.44 / 307.98     |
+| large, string keys, floor    | **309.8 / 376.72**  | 339.64 / 355.3      |
+| large, string keys, range    | 48.88 / 124.03      | **21.76 / 23.83**   |
+| large, string keys, iterate  | 25.67 / 67.51       | **9.48 / 11.22**    |
+| large, string keys, delete   | **246.57 / 259.18** | 345.73 / 357.47     |
 
 </div>
 
@@ -435,42 +439,42 @@ Minified and gzipped bytes to import one structure.
 
 | Case                         | stellar-ds          | sorted-btree      |
 | ---------------------------- | ------------------- | ----------------- |
-| small, number keys, build    | **11.73 / 12.95**   | 38.22 / 39.6      |
-| small, number keys, get      | **32.25 / 32.44**   | 38.84 / 39.13     |
-| small, number keys, floor    | **31.62 / 32.64**   | 47.25 / 47.82     |
-| small, number keys, range    | 8.42 / 8.87         | **3.52 / 4.09**   |
-| small, number keys, iterate  | **6.96 / 7.35**     | 8.77 / 9.7        |
-| small, number keys, delete   | **10.21 / 14.24**   | 36.95 / 37.9      |
-| small, string keys, build    | **42.13 / 44.25**   | 78.66 / 80.43     |
-| small, string keys, get      | **54.35 / 59.3**    | 71.48 / 72.33     |
-| small, string keys, floor    | **61.78 / 64**      | 78.71 / 80.86     |
-| small, string keys, range    | 11.88 / 13.86       | **5.91 / 8.52**   |
-| small, string keys, iterate  | **5.85 / 7.44**     | 7.55 / 9.32       |
-| small, string keys, delete   | **34.66 / 38.77**   | 77.66 / 80.86     |
-| medium, number keys, build   | **71.11 / 72.74**   | 110.29 / 113.93   |
-| medium, number keys, get     | **82.63 / 83.4**    | 96.89 / 100.17    |
-| medium, number keys, floor   | **80.66 / 83.01**   | 99 / 101.16       |
-| medium, number keys, range   | 17.07 / 19.3        | **4.24 / 4.67**   |
-| medium, number keys, iterate | 21.53 / 24.95       | **9.13 / 9.84**   |
-| medium, number keys, delete  | **68.61 / 76.07**   | 118.35 / 119.52   |
-| medium, string keys, build   | **170.13 / 175.67** | 229.35 / 234.75   |
-| medium, string keys, get     | **168.62 / 171.35** | 197.78 / 200.51   |
-| medium, string keys, floor   | **187.89 / 191.15** | 208.8 / 214.34    |
-| medium, string keys, range   | 26.74 / 31.66       | **12.85 / 13.24** |
-| medium, string keys, iterate | 19 / 34.51          | **6.99 / 10.15**  |
-| medium, string keys, delete  | **159.01 / 168.13** | 218.15 / 222.06   |
-| large, number keys, build    | **115.14 / 127.56** | 151.52 / 156.48   |
-| large, number keys, get      | **136.86 / 138.45** | 149.47 / 150.7    |
-| large, number keys, floor    | **139.13 / 150.12** | 142.26 / 151.47   |
-| large, number keys, range    | 21.36 / 33.7        | **6.46 / 6.67**   |
-| large, number keys, iterate  | 28.04 / 38.51       | **14.21 / 17.41** |
-| large, number keys, delete   | **112.93 / 119.68** | 170.16 / 174.48   |
-| large, string keys, build    | **293.99 / 305.84** | 371.35 / 403.54   |
-| large, string keys, get      | **299.27 / 301.76** | 346.71 / 349.8    |
-| large, string keys, floor    | **319.98 / 328.46** | 356.11 / 368.23   |
-| large, string keys, range    | 37.64 / 48.6        | **20.02 / 20.76** |
-| large, string keys, iterate  | 22.5 / 34.29        | **9.16 / 12.99**  |
-| large, string keys, delete   | **263.89 / 268.45** | 348.55 / 358.99   |
+| small, number keys, build    | **11.8 / 13.06**    | 39.32 / 42.04     |
+| small, number keys, get      | **32.35 / 33.33**   | 38.99 / 39.96     |
+| small, number keys, floor    | **31.37 / 32.11**   | 47.14 / 49.38     |
+| small, number keys, range    | 8.47 / 9.29         | **3.53 / 4.11**   |
+| small, number keys, iterate  | **6.92 / 7.39**     | 8.9 / 9.49        |
+| small, number keys, delete   | **10.3 / 14.5**     | 37.05 / 37.81     |
+| small, string keys, build    | **43.35 / 47.67**   | 77.86 / 83.81     |
+| small, string keys, get      | **54.32 / 55.26**   | 71.71 / 73.76     |
+| small, string keys, floor    | **61.5 / 63.52**    | 78.73 / 80.72     |
+| small, string keys, range    | 11.86 / 13.61       | **6.09 / 7.34**   |
+| small, string keys, iterate  | **5.84 / 7.24**     | 7.51 / 9.11       |
+| small, string keys, delete   | **34.67 / 38.44**   | 76.96 / 78.47     |
+| medium, number keys, build   | **71.01 / 73.09**   | 109.82 / 112.13   |
+| medium, number keys, get     | **82.55 / 84.19**   | 97.82 / 100.22    |
+| medium, number keys, floor   | **82.67 / 84.42**   | 98.94 / 99.99     |
+| medium, number keys, range   | 16.84 / 19.7        | **4.29 / 4.66**   |
+| medium, number keys, iterate | 22.1 / 24.59        | **9.02 / 9.86**   |
+| medium, number keys, delete  | **69.01 / 76.48**   | 117.29 / 119.78   |
+| medium, string keys, build   | **171.5 / 177.48**  | 228.75 / 233.62   |
+| medium, string keys, get     | **169.82 / 171.93** | 198.38 / 199.7    |
+| medium, string keys, floor   | **189.56 / 194.2**  | 207.73 / 212.06   |
+| medium, string keys, range   | 26.7 / 31.42        | **12.93 / 13.32** |
+| medium, string keys, iterate | 17.66 / 35.03       | **7.7 / 11.29**   |
+| medium, string keys, delete  | **159.35 / 169.97** | 220.07 / 222.98   |
+| large, number keys, build    | **115.79 / 128.98** | 151.95 / 156      |
+| large, number keys, get      | **137.91 / 141.86** | 152.23 / 153.16   |
+| large, number keys, floor    | **139.58 / 150.51** | 141.24 / 153.96   |
+| large, number keys, range    | 20.81 / 33.73       | **6.52 / 6.68**   |
+| large, number keys, iterate  | 23.17 / 40.72       | **13.82 / 16.87** |
+| large, number keys, delete   | **113.9 / 117.97**  | 171.1 / 174.23    |
+| large, string keys, build    | **296.83 / 309.46** | 373.16 / 387.21   |
+| large, string keys, get      | **299.26 / 504.07** | 348.35 / 355.57   |
+| large, string keys, floor    | **320.27 / 356.56** | 362.34 / 372.28   |
+| large, string keys, range    | 38.36 / 46.99       | **19.83 / 20.82** |
+| large, string keys, iterate  | 22.46 / 39.33       | **10 / 12.38**    |
+| large, string keys, delete   | **265.15 / 267.58** | 354.22 / 364.04   |
 
 </div>
 
@@ -490,18 +494,18 @@ KiB per structure, Node / Bun.
 | small, number keys, with ttl  | 14.4 / 15.7       | 12.8 / 15.8       | -                | -                  | 14.7 / 19.7       | 10.4 / 9.1        | 12.5 / 15.6             |
 | small, object keys            | 18.9 / 21.2       | 10.5 / 13.6       | 9.4 / 12.3       | -                  | 12.6 / 19.7       | -                 | -                       |
 | small, object keys, with ttl  | 14.4 / 15.7       | 12.8 / 15.8       | -                | -                  | 14.7 / 19.7       | -                 | 12.5 / 15.6             |
-| medium, string keys           | 2070.9 / 2758.4   | 1114.5 / 1919.2   | 1092.1 / 1860.1  | 580.2 / 703.4      | 1005.6 / 1156.7   | 1010.8 / 1132.9   | -                       |
-| medium, string keys, with ttl | 1368.3 / 2201.6   | 1273.3 / 2075.8   | -                | -                  | 1182.5 / 1156.8   | 1166.9 / 1132.9   | 1274.7 / 2076.0         |
-| medium, number keys           | 2070.7 / 2758.6   | 1114.7 / 1919.9   | 1092.1 / 1860.2  | 419.9 / 417.6      | 1005.4 / 1156.5   | 849.1 / 846.9     | -                       |
-| medium, number keys, with ttl | 1368.4 / 2201.1   | 1273.7 / 2076.7   | -                | -                  | 1182.9 / 1156.5   | 1005.6 / 847.0    | 1274.0 / 2076.2         |
-| medium, object keys           | 2070.7 / 2758.5   | 1114.4 / 1919.7   | 1091.8 / 1860.1  | -                  | 1004.9 / 1156.6   | -                 | -                       |
-| medium, object keys, with ttl | 1368.2 / 2201.2   | 1273.7 / 2076.6   | -                | -                  | 1182.3 / 1156.8   | -                 | 1273.9 / 2076.0         |
-| large, string keys            | 18892.6 / 17597.9 | 9910.6 / 9398.6   | 9513.6 / 9002.7  | 8489.6 / 6250.7    | 11910.8 / 13784.4 | 12397.6 / 10159.1 | -                       |
-| large, string keys, with ttl  | 12535.9 / 12770.2 | 11478.9 / 10959.1 | -                | -                  | 13805.8 / 13785.0 | 13960.4 / 10159.7 | 11484.0 / 10959.2       |
-| large, number keys            | 18889.3 / 17597.4 | 9909.6 / 9399.3   | 9513.5 / 9002.6  | 4566.6 / 4560.5    | 11911.9 / 13779.7 | 8478.3 / 8463.9   | -                       |
-| large, number keys, with ttl  | 12535.9 / 12774.8 | 11477.1 / 10963.4 | -                | -                  | 13804.6 / 13783.5 | 10041.9 / 8465.1  | 11479.9 / 10959.1       |
-| large, object keys            | 18888.4 / 17597.9 | 9909.3 / 9399.4   | 9513.9 / 9002.7  | -                  | 11910.7 / 13779.6 | -                 | -                       |
-| large, object keys, with ttl  | 12535.6 / 12770.2 | 11474.4 / 10963.3 | -                | -                  | 13805.9 / 13784.2 | -                 | 11478.0 / 10958.8       |
+| medium, string keys           | 2070.8 / 2758.3   | 1114.6 / 1919.2   | 1092.1 / 1860.1  | 580.2 / 703.4      | 1005.1 / 1156.7   | 1010.6 / 1132.9   | -                       |
+| medium, string keys, with ttl | 1368.4 / 2201.2   | 1275.1 / 2075.8   | -                | -                  | 1182.5 / 1156.8   | 1167.4 / 1132.9   | 1274.1 / 2076.0         |
+| medium, number keys           | 2070.7 / 2758.6   | 1114.5 / 1920.3   | 1091.9 / 1860.2  | 419.9 / 417.6      | 1005.4 / 1156.4   | 849.2 / 846.9     | -                       |
+| medium, number keys, with ttl | 1368.5 / 2201.1   | 1273.7 / 2076.6   | -                | -                  | 1182.9 / 1156.6   | 1005.6 / 847.0    | 1274.0 / 2076.2         |
+| medium, object keys           | 2070.7 / 2758.5   | 1114.6 / 1919.8   | 1092.0 / 1860.1  | -                  | 1004.9 / 1156.7   | -                 | -                       |
+| medium, object keys, with ttl | 1368.2 / 2201.1   | 1273.7 / 2076.6   | -                | -                  | 1182.3 / 1156.8   | -                 | 1273.9 / 2075.9         |
+| large, string keys            | 18892.6 / 17596.5 | 9910.6 / 9397.9   | 9513.6 / 9002.7  | 8489.6 / 6250.7    | 11910.8 / 13784.4 | 12397.5 / 10159.1 | -                       |
+| large, string keys, with ttl  | 12535.8 / 12769.9 | 11480.3 / 10959.0 | -                | -                  | 13806.5 / 13785.0 | 13958.2 / 10159.7 | 11484.0 / 10959.2       |
+| large, number keys            | 18894.3 / 17597.4 | 9909.5 / 9399.4   | 9513.5 / 9002.6  | 4570.0 / 4560.4    | 11911.0 / 13779.7 | 8478.3 / 8463.9   | -                       |
+| large, number keys, with ttl  | 12535.5 / 12774.7 | 11477.8 / 10963.3 | -                | -                  | 13804.7 / 13784.3 | 10041.9 / 8465.1  | 11476.1 / 10959.2       |
+| large, object keys            | 18888.7 / 17598.1 | 9911.6 / 9399.4   | 9513.9 / 9002.7  | -                  | 11910.7 / 13779.6 | -                 | -                       |
+| large, object keys, with ttl  | 12535.8 / 12770.0 | 11475.9 / 10963.3 | -                | -                  | 13805.8 / 13784.6 | -                 | 11476.2 / 10962.2       |
 
 </div>
 
@@ -516,12 +520,12 @@ KiB per structure, Node / Bun.
 | small, number keys  | 1.2 / 1.0      | 1.1 / 1.1      | 0.9 / 1.0     | 0.9 / 1.0     |
 | small, string keys  | 1.2 / 1.0      | 1.1 / 1.1      | 0.9 / 1.0     | 0.9 / 1.0     |
 | small, object keys  | 1.2 / 1.0      | 1.1 / 1.1      | 0.9 / 1.0     | 0.9 / 1.0     |
-| medium, number keys | 78.5 / 90.3    | 79.3 / 71.2    | 79.1 / 78.6   | 78.7 / 78.4   |
-| medium, string keys | 78.0 / 90.1    | 78.4 / 71.2    | 78.2 / 78.4   | 78.2 / 78.3   |
-| medium, object keys | 79.1 / 90.4    | 79.5 / 71.4    | 79.2 / 78.7   | 78.9 / 78.6   |
-| large, number keys  | 884.9 / 1021.5 | 772.5 / 1021.8 | 769.3 / 782.8 | 772.1 / 782.6 |
-| large, string keys  | 894.9 / 1022.6 | 782.0 / 1023.2 | 781.4 / 783.8 | 781.4 / 783.7 |
-| large, object keys  | 882.9 / 1022.6 | 770.0 / 1022.0 | 781.2 / 783.1 | 769.8 / 782.8 |
+| medium, number keys | 78.5 / 90.3    | 79.4 / 79.0    | 79.5 / 78.6   | 78.7 / 78.4   |
+| medium, string keys | 78.9 / 90.1    | 78.0 / 79.0    | 78.2 / 78.3   | 78.2 / 78.3   |
+| medium, object keys | 79.1 / 90.5    | 79.5 / 79.2    | 79.2 / 78.6   | 78.9 / 78.6   |
+| large, number keys  | 884.9 / 1021.4 | 772.5 / 1021.8 | 769.3 / 782.8 | 772.1 / 782.6 |
+| large, string keys  | 894.9 / 1022.6 | 782.0 / 1023.1 | 781.4 / 783.8 | 781.4 / 783.7 |
+| large, object keys  | 882.9 / 1021.5 | 770.0 / 1021.9 | 766.9 / 783.1 | 769.8 / 782.8 |
 
 </div>
 
@@ -535,10 +539,10 @@ KiB per structure, Node / Bun.
 | ------------------- | --------------- | --------------- | -------------- |
 | small, number keys  | 1.2 / 1.4       | 1.3 / 1.9       | 1.2 / 1.0      |
 | small, object keys  | 1.2 / 1.4       | 1.3 / 1.9       | 1.2 / 1.0      |
-| medium, number keys | 128.5 / 129.0   | 128.5 / 192.7   | 77.9 / 89.8    |
-| medium, object keys | 128.6 / 129.0   | 128.3 / 192.7   | 77.6 / 89.8    |
+| medium, number keys | 128.4 / 129.0   | 128.2 / 192.7   | 77.9 / 89.8    |
+| medium, object keys | 128.9 / 129.0   | 128.6 / 192.7   | 77.5 / 89.8    |
 | large, number keys  | 1024.8 / 1025.9 | 1027.6 / 1536.5 | 894.5 / 1021.7 |
-| large, object keys  | 1013.3 / 1026.5 | 1030.9 / 1535.3 | 889.1 / 1021.6 |
+| large, object keys  | 1012.0 / 1026.5 | 1030.9 / 1535.2 | 889.1 / 1021.3 |
 
 </div>
 
@@ -552,10 +556,10 @@ KiB per structure, Node / Bun.
 | ------------------- | --------------- | --------------- | -------------------- |
 | small, number keys  | 1.1 / 1.3       | 1.3 / 1.9       | 0.9 / 1.0            |
 | small, object keys  | 1.1 / 1.3       | 1.3 / 1.9       | 0.9 / 1.0            |
-| medium, number keys | 128.7 / 128.9   | 128.2 / 192.7   | 78.6 / 78.6          |
-| medium, object keys | 128.4 / 128.9   | 128.3 / 192.7   | 78.7 / 78.6          |
-| large, number keys  | 1016.0 / 1024.2 | 1027.6 / 1535.3 | 776.6 / 782.6        |
-| large, object keys  | 1012.6 / 1026.2 | 1030.9 / 1536.4 | 775.2 / 782.4        |
+| medium, number keys | 128.9 / 128.9   | 128.3 / 192.7   | 78.1 / 78.6          |
+| medium, object keys | 128.4 / 128.9   | 128.3 / 192.7   | 78.6 / 78.6          |
+| large, number keys  | 1022.7 / 1025.5 | 1027.6 / 1536.5 | 776.6 / 782.6        |
+| large, object keys  | 1012.6 / 1025.5 | 1030.9 / 1535.2 | 775.2 / 782.8        |
 
 </div>
 
@@ -568,11 +572,11 @@ KiB per structure, Node / Bun.
 | Case                | stellar-ds      | sorted-btree    |
 | ------------------- | --------------- | --------------- |
 | small, number keys  | 7.2 / 6.4       | 3.8 / 3.4       |
-| small, string keys  | 7.2 / 6.4       | 3.8 / 3.4       |
-| medium, number keys | 706.5 / 625.5   | 349.2 / 343.3   |
-| medium, string keys | 703.8 / 625.6   | 352.7 / 343.7   |
-| large, number keys  | 7031.9 / 6252.6 | 3431.0 / 3382.0 |
-| large, string keys  | 7025.6 / 6252.8 | 3427.3 / 3384.0 |
+| small, string keys  | 7.1 / 6.4       | 3.8 / 3.4       |
+| medium, number keys | 706.5 / 625.5   | 349.2 / 343.1   |
+| medium, string keys | 703.5 / 625.6   | 352.6 / 343.7   |
+| large, number keys  | 7031.9 / 6252.6 | 3431.0 / 3381.7 |
+| large, string keys  | 7025.6 / 6252.8 | 3427.3 / 3382.2 |
 
 </div>
 

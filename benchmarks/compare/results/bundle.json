@@ -1,7 +1,7 @@
 {
     "lru": {
         "stellar-ds": 1507,
-        "stellar-ds ExpiringLRUCache": 1841,
+        "stellar-ds ExpiringLRUCache": 1991,
         "lru-cache": 6495,
         "mnemonist LRUMap": 2601,
         "mnemonist LRUCache": 2379,
@@ -9,7 +9,7 @@
         "tiny-lru": 1440
     },
     "heap": {
-        "stellar-ds": 879,
+        "stellar-ds": 874,
         "heap-js": 6636,
         "mnemonist": 2483,
         "tinyqueue": 353
