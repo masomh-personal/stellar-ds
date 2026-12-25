@@ -32,6 +32,11 @@ export { IndexedBinaryHeap } from "./indexed-heap.js";
 export { LFUCache } from "./lfu-cache.js";
 export { DoublyLinkedList, ListNode } from "./linked-list.js";
 export { LRUCache } from "./lru-cache.js";
+export {
+    ExpiringLRUCache,
+    type ExpiringLRUCacheOptions,
+    type LRUEvictionReason,
+} from "./expiring-lru-cache.js";
 export { Queue } from "./queue.js";
 export { RingBuffer } from "./ring-buffer.js";
 export { SegmentTree, type SegmentCombine } from "./segment-tree.js";

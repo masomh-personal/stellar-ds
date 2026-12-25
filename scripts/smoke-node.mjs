@@ -47,6 +47,9 @@ import { MultiSet } from "stellar-ds/multi-set";
 import { PriorityQueue } from "stellar-ds/priority-queue";
 import { TrieSet } from "stellar-ds/trie-set";
 import { SinglyLinkedList } from "stellar-ds/singly-linked-list";
+import { ExpiringLRUCache } from "stellar-ds/expiring-lru-cache";
+import { IntervalMultiMap } from "stellar-ds/interval-multi-map";
+import { findCycle, shortestPath, topologicalLayers } from "stellar-ds/graph";
 
 // Resolve every public package entry through its exports map.
 const pkg = JSON.parse(
@@ -231,5 +234,25 @@ assert.deepEqual(PriorityQueue.min([2, 1, 3]).toArray(), [1, 2, 3]);
 assert.equal(TrieSet.from(["/api"]).longestPrefixOf("/api/v1"), "/api");
 assert.deepEqual(SinglyLinkedList.from([1, 2]).reverse().toArray(), [2, 1]);
 assert.deepEqual(MultiSet.from(["a", "b", "b"]).mostCommon(1), [["b", 2]]);
+
+// 2.2.0: expiry, booking overlaps, graph helpers and ordered neighbors
+let clock = 0;
+const expiring = new ExpiringLRUCache(2, { ttl: 10, now: () => clock });
+assert.equal(
+    expiring.getOrInsertComputed("a", () => 1),
+    1
+);
+clock = 10;
+assert.equal(expiring.get("a"), undefined);
+const bookings = new IntervalMultiMap({ bounds: "[)" }).add(9, 10, "Ada");
+assert.equal(bookings.hasOverlap(10, 11), false);
+const chain = Graph.directed().addEdge("a", "b");
+assert.deepEqual(topologicalLayers(chain), [["a"], ["b"]]);
+assert.equal(findCycle(chain), undefined);
+assert.deepEqual(shortestPath(chain, "a", "b"), {
+    distance: 1,
+    path: ["a", "b"],
+});
+assert.equal(TreeSet.from([1, 2]).popMin(), 1);
 
 console.log("Node LTS ESM smoke test passed for all subpaths.");

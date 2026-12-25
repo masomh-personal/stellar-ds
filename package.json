@@ -18,6 +18,7 @@
         "disjoint-set",
         "doubly-linked-list",
         "esm",
+        "expiring-lru-cache",
         "fenwick-tree",
         "graph",
         "heap",
@@ -167,6 +168,10 @@
         "./interval-tree": {
             "types": "./dist/interval-tree.d.ts",
             "default": "./dist/interval-tree.js"
+        },
+        "./expiring-lru-cache": {
+            "types": "./dist/expiring-lru-cache.d.ts",
+            "default": "./dist/expiring-lru-cache.js"
         },
         "./interval-multi-map": {
             "types": "./dist/interval-multi-map.d.ts",
