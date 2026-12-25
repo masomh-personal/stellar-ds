@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Iterating an `LRUCache` is about twice as fast.
-- `BinaryHeap` and `IndexedBinaryHeap` sifting is faster, up to twice as fast to pop and push with number keys. A comparator that throws still leaves every item in the heap.
+- `BinaryHeap` and `IndexedBinaryHeap` sifting is faster, up to twice as fast to pop and push with number keys. A comparator that throws still leaves the remaining items in the heap.
 - `IntervalTree` inserts on Bun are about 8% slower than 2.1.0.
 - Size budgets rose for the `graph` and root entries.
 
