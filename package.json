@@ -1,6 +1,6 @@
 {
     "name": "stellar-ds",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "description": "Zero-dependency, pure-ESM, TypeScript-native data structures and algorithms",
     "keywords": [
         "algorithms",
@@ -18,10 +18,12 @@
         "disjoint-set",
         "doubly-linked-list",
         "esm",
+        "expiring-lru-cache",
         "fenwick-tree",
         "graph",
         "heap",
         "indexed-heap",
+        "interval-multi-map",
         "interval-tree",
         "lfu-cache",
         "linked-list",
@@ -166,6 +168,14 @@
         "./interval-tree": {
             "types": "./dist/interval-tree.d.ts",
             "default": "./dist/interval-tree.js"
+        },
+        "./expiring-lru-cache": {
+            "types": "./dist/expiring-lru-cache.d.ts",
+            "default": "./dist/expiring-lru-cache.js"
+        },
+        "./interval-multi-map": {
+            "types": "./dist/interval-multi-map.d.ts",
+            "default": "./dist/interval-multi-map.js"
         },
         "./sorted-array": {
             "types": "./dist/sorted-array.d.ts",

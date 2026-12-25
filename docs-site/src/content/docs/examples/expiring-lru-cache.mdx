@@ -1,0 +1,30 @@
+---
+title: "ExpiringLRUCache: Cached Prices That Go Stale"
+description: A size-limited cache with expiry, a weight limit and an eviction hook, using ExpiringLRUCache<K, V>.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/expiring-lru-cache.ts?raw";
+
+## The Problem
+
+Cached prices must not outlive their source. A plain LRU cache keeps a value until space runs out, and one timer per key is easy to leak. `ExpiringLRUCache<K, V>` gives each entry a lifetime and checks it when the entry is read.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/expiring-lru-cache.ts" />
+
+## Expected Output
+
+```text title="Output"
+14900
+dropped sku-kb: expiry
+undefined
+```
+
+## Walkthrough & Tradeoffs
+
+- **Lifetime (`ttl`):** An entry expires after its lifetime and is removed when it is next read. There are no timers, so call `purgeExpired()` if expired entries should free memory sooner.
+- **One cleanup hook (`onEvict`):** It fires whenever a value leaves the cache, with a reason: `capacity`, `weight`, `expiry`, `replace` or `delete`.
+- **Weight limit (`maxWeight`, `weigh`):** Bounds the total weight, such as characters of cached HTML, as well as the entry count.
+- **When not to use it:** Without these options, [LRUCache](/examples/lru-cache/) has faster reads.

@@ -5,6 +5,24 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-25
+
+### Added
+
+- `ExpiringLRUCache` (`stellar-ds/expiring-lru-cache`): an LRU cache with `ttl`, an injectable `now` clock, `maxWeight` with `weigh`, and `onEvict` with the reason a value left. `set(key, value, { ttl })` overrides the lifetime of one entry. Expiry is lazy, with no timers. It also has `getOrInsertComputed()` and `purgeExpired()`. `LRUCache` is unchanged.
+- `IntervalMultiMap` (`stellar-ds/interval-multi-map`), which keeps every value at the same bounds.
+- `IntervalTree.hasOverlap()` and an opt-in half-open `"[)"` bounds mode. Closed bounds remain the default.
+- `findCycle`, `topologicalLayers` and `shortestPath` in `stellar-ds/graph`.
+- `lower`, `higher`, `popMin` and `popMax` on `TreeMap` and `TreeSet`.
+- Competitor benchmarks in `benchmarks/compare`, with their own lockfile.
+
+### Changed
+
+- Iterating an `LRUCache` is about twice as fast.
+- `BinaryHeap` and `IndexedBinaryHeap` sifting is faster, up to twice as fast to pop and push with number keys. A comparator that throws still leaves the remaining items in the heap.
+- `IntervalTree` inserts on Bun are about 8% slower than 2.1.0.
+- Size budgets rose for the `graph` and root entries.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added

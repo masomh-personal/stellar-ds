@@ -20,6 +20,9 @@ export {
     dfs,
     dijkstra,
     topologicalSort,
+    topologicalLayers,
+    findCycle,
+    shortestPath,
     type GraphEdge,
     type GraphOptions,
     type ShortestPathEntry,
@@ -29,6 +32,11 @@ export { IndexedBinaryHeap } from "./indexed-heap.js";
 export { LFUCache } from "./lfu-cache.js";
 export { DoublyLinkedList, ListNode } from "./linked-list.js";
 export { LRUCache } from "./lru-cache.js";
+export {
+    ExpiringLRUCache,
+    type ExpiringLRUCacheOptions,
+    type LRUEvictionReason,
+} from "./expiring-lru-cache.js";
 export { Queue } from "./queue.js";
 export { RingBuffer } from "./ring-buffer.js";
 export { SegmentTree, type SegmentCombine } from "./segment-tree.js";
@@ -40,7 +48,8 @@ export { BiMap } from "./bi-map.js";
 export { MultiMap } from "./multi-map.js";
 export { MultiSet } from "./multi-set.js";
 export { OrderedMultiMap } from "./ordered-multi-map.js";
-export { IntervalTree } from "./interval-tree.js";
+export { IntervalTree, type IntervalOptions } from "./interval-tree.js";
+export { IntervalMultiMap } from "./interval-multi-map.js";
 export { SortedArray } from "./sorted-array.js";
 export { SkipList } from "./skip-list.js";
 export { RadixTree } from "./radix-tree.js";

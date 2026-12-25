@@ -203,7 +203,11 @@ export class TreeMap<K, V> {
         if (target === undefined) {
             return false;
         }
+        this.#removeNode(target);
+        return true;
+    }
 
+    #removeNode(target: RBNode<K, V>): void {
         let y = target;
         let yOriginalColor = y.color;
         let x: RBNode<K, V> | undefined;
@@ -245,7 +249,6 @@ export class TreeMap<K, V> {
         if (yOriginalColor === BLACK) {
             this.#fixDelete(x, xParent);
         }
-        return true;
     }
 
     /**
@@ -270,10 +273,39 @@ export class TreeMap<K, V> {
         if (this.#root === undefined) {
             return undefined;
         }
-        let node = this.#root;
-        while (node.right !== undefined) {
-            node = node.right;
+        const node = this.#maxNode(this.#root);
+        return [node.key, node.value];
+    }
+
+    /**
+     * Removes and returns the entry with the smallest key, or `undefined` if empty.
+     *
+     * Time complexity: O(log n).
+     *
+     * @returns The removed `[key, value]` entry.
+     */
+    popMin(): [K, V] | undefined {
+        if (this.#root === undefined) {
+            return undefined;
         }
+        const node = this.#minNode(this.#root);
+        this.#removeNode(node);
+        return [node.key, node.value];
+    }
+
+    /**
+     * Removes and returns the entry with the largest key, or `undefined` if empty.
+     *
+     * Time complexity: O(log n).
+     *
+     * @returns The removed `[key, value]` entry.
+     */
+    popMax(): [K, V] | undefined {
+        if (this.#root === undefined) {
+            return undefined;
+        }
+        const node = this.#maxNode(this.#root);
+        this.#removeNode(node);
         return [node.key, node.value];
     }
 
@@ -314,6 +346,52 @@ export class TreeMap<K, V> {
     ceil(key: K): [K, V] | undefined {
         const node = this.#lowerBoundNode(key);
         return node === undefined ? undefined : [node.key, node.value];
+    }
+
+    /**
+     * Returns the entry with the greatest key strictly `< key`, or `undefined`
+     * if there is none. The strict form of {@link TreeMap.floor}.
+     *
+     * Time complexity: O(log n).
+     *
+     * @param key - Exclusive upper bound key.
+     * @returns The preceding `[key, value]` entry.
+     */
+    lower(key: K): [K, V] | undefined {
+        let current = this.#root;
+        let best: RBNode<K, V> | undefined = undefined;
+        while (current !== undefined) {
+            if (this.#compare(key, current.key) > 0) {
+                best = current;
+                current = current.right;
+            } else {
+                current = current.left;
+            }
+        }
+        return best === undefined ? undefined : [best.key, best.value];
+    }
+
+    /**
+     * Returns the entry with the smallest key strictly `> key`, or `undefined`
+     * if there is none. The strict form of {@link TreeMap.ceil}.
+     *
+     * Time complexity: O(log n).
+     *
+     * @param key - Exclusive lower bound key.
+     * @returns The following `[key, value]` entry.
+     */
+    higher(key: K): [K, V] | undefined {
+        let current = this.#root;
+        let best: RBNode<K, V> | undefined = undefined;
+        while (current !== undefined) {
+            if (this.#compare(key, current.key) < 0) {
+                best = current;
+                current = current.left;
+            } else {
+                current = current.right;
+            }
+        }
+        return best === undefined ? undefined : [best.key, best.value];
     }
 
     /**
@@ -501,6 +579,14 @@ export class TreeMap<K, V> {
         let current = node;
         while (current.left !== undefined) {
             current = current.left;
+        }
+        return current;
+    }
+
+    #maxNode(node: RBNode<K, V>): RBNode<K, V> {
+        let current = node;
+        while (current.right !== undefined) {
+            current = current.right;
         }
         return current;
     }

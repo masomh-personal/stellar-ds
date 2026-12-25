@@ -37,3 +37,8 @@ console.log(`Ceil(10010): ${nearestAtOrAbove?.[0]}`);
 console.log(
     `Liquidity in [10000..10020]: ${bandShares} shares across [${bandPrices.join(", ")}]`
 );
+
+// Strict neighbors, and taking the best level off the book.
+console.log(`Below 10005: ${bids.lower(10005)?.[0]}`);
+console.log(`Above 10005: ${bids.higher(10005)?.[0]}`);
+console.log(`Filled: ${bids.popMax()?.[0]}, next best: ${bids.max()?.[0]}`);

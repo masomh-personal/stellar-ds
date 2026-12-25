@@ -8,9 +8,11 @@ import { Graph } from "../src/graph.js";
 import { BinaryHeap } from "../src/heap.js";
 import { IndexedBinaryHeap } from "../src/indexed-heap.js";
 import { IntervalTree } from "../src/interval-tree.js";
+import { IntervalMultiMap } from "../src/interval-multi-map.js";
 import { LFUCache } from "../src/lfu-cache.js";
 import { DoublyLinkedList } from "../src/linked-list.js";
 import { LRUCache } from "../src/lru-cache.js";
+import { ExpiringLRUCache } from "../src/expiring-lru-cache.js";
 import { MultiMap } from "../src/multi-map.js";
 import { MultiSet } from "../src/multi-set.js";
 import { OrderedMultiMap } from "../src/ordered-multi-map.js";
@@ -191,6 +193,44 @@ const STRUCTURES: readonly StructureDescriptor<IterableStructure>[] = [
                 label: "entries()",
                 create: (s) => s.entries(),
                 expectedError: /LRUCache was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "ExpiringLRUCache",
+        createEmpty: () => new ExpiringLRUCache<string, number>(4),
+        createSample: () =>
+            ExpiringLRUCache.from(
+                [
+                    ["a", 1],
+                    ["b", 2],
+                    ["c", 3],
+                ],
+                4
+            ),
+        insert: (s) => {
+            s.set("z", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [k] = first as [string, number];
+            s.delete(k);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "keys()",
+                create: (s) => s.keys(),
+                expectedError: /ExpiringLRUCache was modified during iteration/,
+            },
+            {
+                label: "values()",
+                create: (s) => s.values(),
+                expectedError: /ExpiringLRUCache was modified during iteration/,
+            },
+            {
+                label: "entries()",
+                create: (s) => s.entries(),
+                expectedError: /ExpiringLRUCache was modified during iteration/,
             },
         ],
     }),
@@ -605,6 +645,36 @@ const STRUCTURES: readonly StructureDescriptor<IterableStructure>[] = [
                 label: "atPoint()",
                 create: (s) => s.atPoint(5),
                 expectedError: /IntervalTree was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "IntervalMultiMap",
+        createEmpty: () => new IntervalMultiMap<string>(),
+        createSample: () =>
+            IntervalMultiMap.from([
+                [1, 5, "a"],
+                [2, 6, "b"],
+                [4, 8, "c"],
+            ]),
+        insert: (s) => {
+            s.add(90, 99, "z");
+        },
+        removeCurrent: (s, first) => {
+            const [start, end, value] = first as [number, number, string];
+            s.delete(start, end, value);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "overlaps()",
+                create: (s) => s.overlaps(1, 8),
+                expectedError: /IntervalMultiMap was modified during iteration/,
+            },
+            {
+                label: "atPoint()",
+                create: (s) => s.atPoint(5),
+                expectedError: /IntervalMultiMap was modified during iteration/,
             },
         ],
     }),

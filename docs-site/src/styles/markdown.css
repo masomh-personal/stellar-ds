@@ -295,3 +295,7 @@ starlight-tabs [role="tab"][aria-selected="true"] {
     white-space: nowrap;
     font-size: 0.84em;
 }
+
+.stellar-table-scroll {
+    overflow-x: auto;
+}

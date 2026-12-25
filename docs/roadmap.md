@@ -2,6 +2,18 @@
 
 Prioritized backlog of candidate data structures and graph algorithms for future releases. Every addition follows the core library contract (zero runtime dependencies, pure ESM subpath export, TypeScript 7 strict + `isolatedDeclarations`, full fail-fast semantics where applicable, deterministic differential tests, and per-subpath gzip size budgets).
 
+## Implemented in 2.2.0
+
+- `ExpiringLRUCache`: expiry, weight limits, `onEvict`, `getOrInsertComputed` and `purgeExpired`.
+- IntervalMultiMap, half-open bounds and `hasOverlap`.
+- `findCycle`, `topologicalLayers` and `shortestPath`.
+- `TreeMap` and `TreeSet` `lower`, `higher`, `popMin` and `popMax`.
+- Competitor benchmarks in `benchmarks/compare`.
+
+## Planned for 2.3.0
+
+- `SpatialIndex` (dynamic R-tree), `RankedMap` (leaderboard ranks) and `TupleMap`. `RankedMap` is expected to cover the `OrderStatisticTree` candidate below.
+
 ## Implemented in 2.1.0
 
 - PriorityQueue, TrieSet and SinglyLinkedList.

@@ -51,6 +51,97 @@ const shared = BitSet.from(enabled).intersection(requested);
 console.log(shared.toArray()); // [1, 3]
 ```
 
+## Common problems
+
+### Cache with expiry
+
+Set a default lifetime and override it per entry. Expired entries are never returned, and there are no timers to clean up. `onEvict` fires whenever a value leaves, so one hook handles all cleanup.
+
+```ts title="sessions.ts"
+import { ExpiringLRUCache } from "stellar-ds/expiring-lru-cache";
+
+let now = 0; // Stands in for Date.now so the example is instant.
+const sessions = new ExpiringLRUCache<string, string>(1000, {
+    ttl: 30_000,
+    now: () => now,
+    onEvict: (id, _user, reason) => console.log(id, reason),
+});
+
+sessions.set("s1", "Ada").set("s2", "Grace", { ttl: 5_000 });
+now = 5_000;
+console.log(sessions.get("s2")); // logs "s2 expiry", then undefined
+console.log(sessions.get("s1")); // Ada
+```
+
+### Share one in-flight request
+
+Cache the promise, not the result. Callers that arrive while a request is running get the same promise. Remove it on failure so the next call retries.
+
+```ts title="load-user.ts"
+import { ExpiringLRUCache } from "stellar-ds/expiring-lru-cache";
+
+async function fetchUser(id: string): Promise<string> {
+    return `user ${id}`;
+}
+
+const users = new ExpiringLRUCache<string, Promise<string>>(500, {
+    ttl: 60_000,
+});
+
+function loadUser(id: string): Promise<string> {
+    return users.getOrInsertComputed(id, () => {
+        const request: Promise<string> = fetchUser(id).catch(
+            (error: unknown) => {
+                if (users.peek(id) === request) users.delete(id);
+                throw error;
+            }
+        );
+        return request;
+    });
+}
+
+console.log(loadUser("1") === loadUser("1")); // true
+```
+
+The lifetime starts when the request starts. For cancellation or serving stale data while refreshing, use [lru-cache](https://www.npmjs.com/package/lru-cache).
+
+### Find overlapping bookings
+
+Half-open bounds (`"[)"`) let one meeting end when the next begins. `hasOverlap` stops at the first clash.
+
+```ts title="room-bookings.ts"
+import { IntervalMultiMap } from "stellar-ds/interval-multi-map";
+
+const room = new IntervalMultiMap<string>({ bounds: "[)" });
+room.add(9, 10, "standup").add(13, 14, "review");
+
+console.log(room.hasOverlap(10, 11)); // false
+console.log(room.hasOverlap(9.5, 10.5)); // true
+console.log([...room.overlaps(9, 14)].map(([, , name]) => name));
+```
+
+### Build order, cycles and cheapest route
+
+```ts title="build-plan.ts"
+import {
+    Graph,
+    findCycle,
+    shortestPath,
+    topologicalLayers,
+} from "stellar-ds/graph";
+
+const build = Graph.directed<string>()
+    .addEdge("parse", "lint")
+    .addEdge("parse", "typecheck")
+    .addEdge("typecheck", "bundle");
+console.log(topologicalLayers(build)); // [["parse"], ["lint", "typecheck"], ["bundle"]]
+
+build.addEdge("bundle", "parse");
+console.log(findCycle(build)); // ["parse", "typecheck", "bundle"]
+console.log(shortestPath(build, "parse", "bundle"));
+// { distance: 2, path: ["parse", "typecheck", "bundle"] }
+```
+
 ## Linear & Bounded Collections
 
 <CookbookRecipe
@@ -258,7 +349,7 @@ console.log(steps.reverse().toArray().join(", "));
     </Fragment>
     <Fragment slot="summary">
 
-Expected O(1) cache operations using one linked-list node per key and a map for direct access.
+Expected O(1) cache operations using one linked-list node per key and a map for direct access. For expiry, weight limits or an eviction hook, use ExpiringLRUCache.
 
     </Fragment>
 
@@ -269,6 +360,38 @@ const userCache = new LRUCache<string, { name: string }>(500);
 userCache.set("u:1", { name: "Ada" }).set("u:2", { name: "Grace" });
 userCache.get("u:1"); // Promotes "u:1" to most-recently-used
 userCache.peek("u:2"); // Reads without changing recency
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe
+    accent="emerald"
+    subpaths={["stellar-ds/expiring-lru-cache"]}
+    apiLinks={[
+        { label: "API Reference", href: "/api/classes/expiringlrucache/" },
+    ]}
+    useCases={["Sessions", "API responses"]}
+>
+    <Fragment slot="heading">
+
+### ExpiringLRUCache&lt;K, V&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+An LRU cache with a lifetime per entry, a weight limit and one eviction hook. See [cache with expiry](#cache-with-expiry).
+
+    </Fragment>
+
+```ts title="page-cache.ts"
+import { ExpiringLRUCache } from "stellar-ds/expiring-lru-cache";
+
+const pages = new ExpiringLRUCache<string, string>(100, {
+    maxWeight: 10,
+    weigh: (html) => html.length,
+});
+pages.set("/a", "123456").set("/b", "123456");
+console.log([...pages.keys()]); // ["/b"]
 ```
 
 </CookbookRecipe>
@@ -446,6 +569,8 @@ ticks.floor(2500); // [2000, 43.1]
 
 const deadlines = TreeSet.from([500, 1200, 3000]);
 deadlines.ceil(1000); // 1200
+deadlines.higher(1200); // 3000 (strictly greater)
+deadlines.popMin(); // 500, now removed
 ```
 
 </CookbookRecipe>
@@ -525,7 +650,7 @@ console.log(commands.longestPrefixOf("ls -la"));
     </Fragment>
     <Fragment slot="summary">
 
-Directed or undirected weighted adjacency-map graph with standalone, tree-shakeable `bfs`, `dfs`, `topologicalSort`, and `dijkstra` helpers.
+Directed or undirected weighted adjacency-map graph with standalone, tree-shakeable traversal, ordering, cycle and shortest-path helpers. See [build order, cycles and cheapest route](#build-order-cycles-and-cheapest-route).
 
     </Fragment>
 
@@ -848,6 +973,33 @@ import { IntervalTree } from "stellar-ds/interval-tree";
 
 const shifts = new IntervalTree<string>().set(8, 12, "Sam").set(12, 16, "Jo");
 console.log([...shifts.atPoint(12)].map(([, , name]) => name).join(", "));
+console.log(shifts.hasOverlap(16, 18)); // true, closed bounds touch
+
+// Same start and end: the second value replaces the first.
+shifts.set(8, 12, "Kim");
+console.log(shifts.get(8, 12)); // Kim
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/interval-multi-map"]} apiLinks={[{ label: "API Reference", href: "/api/classes/intervalmultimap/" }]} useCases={["Room bookings"]}>
+    <Fragment slot="heading">
+
+### IntervalMultiMap
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Keep every booking, including several in the same slot. Remove one by value or a whole slot at once.
+
+    </Fragment>
+
+```ts title="interval-multi-map.ts"
+import { IntervalMultiMap } from "stellar-ds/interval-multi-map";
+
+const slots = new IntervalMultiMap<string>().add(9, 10, "Sam").add(9, 10, "Jo");
+slots.delete(9, 10, "Sam");
+console.log(slots.get(9, 10)); // ["Jo"]
 ```
 
 </CookbookRecipe>

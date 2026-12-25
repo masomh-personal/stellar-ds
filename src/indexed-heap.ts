@@ -401,14 +401,15 @@ export class IndexedBinaryHeap<K, V> {
         }
     }
 
-    // Sifting moves a hole instead of swapping. The comparisons and the final
-    // order match a swap-based sift, even if the comparator throws.
+    // Sifting moves a hole instead of swapping. The hole is refilled even if
+    // the comparator throws. `try`/`catch` rather than `finally`, which made
+    // sifts about twice as slow.
     #siftUp(index: number): void {
         const moving = this.#heap[index] as [K, V];
         let current = index;
         try {
             while (current > 0) {
-                const parent = Math.floor((current - 1) / 2);
+                const parent = (current - 1) >>> 1;
                 const parentEntry = this.#heap[parent] as [K, V];
                 if (this.#compare(moving[1], parentEntry[1]) >= 0) {
                     break;
@@ -416,11 +417,11 @@ export class IndexedBinaryHeap<K, V> {
                 this.#place(current, parentEntry);
                 current = parent;
             }
-        } finally {
-            if (current !== index) {
-                this.#place(current, moving);
-            }
+        } catch (error) {
+            this.#refill(index, current, moving);
+            throw error;
         }
+        this.#refill(index, current, moving);
     }
 
     #siftDown(index: number): void {
@@ -454,10 +455,16 @@ export class IndexedBinaryHeap<K, V> {
                 this.#place(current, bestEntry);
                 current = best;
             }
-        } finally {
-            if (current !== index) {
-                this.#place(current, moving);
-            }
+        } catch (error) {
+            this.#refill(index, current, moving);
+            throw error;
+        }
+        this.#refill(index, current, moving);
+    }
+
+    #refill(from: number, hole: number, moving: [K, V]): void {
+        if (hole !== from) {
+            this.#place(hole, moving);
         }
     }
 

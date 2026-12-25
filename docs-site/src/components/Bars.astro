@@ -1,0 +1,86 @@
+---
+interface Bar {
+    name: string;
+    value: number;
+    ours?: boolean;
+}
+
+interface Props {
+    /** Each group is scaled to its own largest bar. */
+    groups: { label: string; bars: Bar[] }[];
+    unit: string;
+}
+
+const { groups, unit } = Astro.props;
+---
+
+<div class="stellar-bars not-content">
+    {groups.map(({ label, bars }) => {
+        const max = Math.max(...bars.map((bar) => bar.value));
+        return (
+            <figure>
+                <figcaption>{label}</figcaption>
+                <ul>
+                    {bars.map(({ name, value, ours }) => (
+                        <li class:list={{ ours }}>
+                            <span>{name}</span>
+                            <span class="track" aria-hidden="true">
+                                <span
+                                    style={`width: ${(value / max) * 100}%`}
+                                />
+                            </span>
+                            <span class="value">
+                                {value} {unit}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </figure>
+        );
+    })}
+</div>
+
+<style>
+    .stellar-bars {
+        display: grid;
+        gap: 1.25rem;
+        margin-block: 1.5rem;
+    }
+    figure {
+        margin: 0;
+    }
+    figcaption {
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+    }
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    li {
+        display: grid;
+        grid-template-columns: 8rem 1fr 5rem;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: var(--sl-text-sm);
+        color: var(--sl-color-gray-2);
+    }
+    li.ours {
+        color: var(--sl-color-white);
+        font-weight: 600;
+    }
+    .track span {
+        display: block;
+        height: 0.65rem;
+        border-radius: 999px;
+        background: var(--sl-color-gray-4);
+    }
+    .ours .track span {
+        background: var(--sl-color-text-accent);
+    }
+    .value {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+</style>

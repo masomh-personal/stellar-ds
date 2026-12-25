@@ -121,6 +121,10 @@ export default defineConfig({
                             slug: "guides/getting-started",
                         },
                         {
+                            label: "Why stellar-ds",
+                            slug: "guides/comparisons",
+                        },
+                        {
                             label: "Choosing a Structure",
                             slug: "guides/choosing-a-structure",
                         },
@@ -139,6 +143,10 @@ export default defineConfig({
                         {
                             label: "Benchmarks",
                             slug: "guides/benchmarks",
+                        },
+                        {
+                            label: "Full Benchmark Data",
+                            slug: "guides/comparison-data",
                         },
                     ],
                 },
@@ -171,6 +179,10 @@ export default defineConfig({
                                 {
                                     label: "LRUCache",
                                     slug: "examples/lru-cache",
+                                },
+                                {
+                                    label: "ExpiringLRUCache",
+                                    slug: "examples/expiring-lru-cache",
                                 },
                                 {
                                     label: "LFUCache",
@@ -231,6 +243,10 @@ export default defineConfig({
                                 {
                                     label: "IntervalTree",
                                     slug: "examples/interval-tree",
+                                },
+                                {
+                                    label: "IntervalMultiMap",
+                                    slug: "examples/interval-multi-map",
                                 },
                                 {
                                     label: "SortedArray",

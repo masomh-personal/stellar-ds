@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { createRng, randInt } from "../test/helpers/rng.ts";
 
+// Internal, so it has no package export.
+const intervalIndex = new URL(
+    "../dist/internal/interval-index.js",
+    import.meta.url
+).href;
+
 // Expose private state only in this verification process, never in dist/.
 const targets = new Map([
     [
@@ -12,10 +18,10 @@ const targets = new Map([
         ],
     ],
     [
-        import.meta.resolve("stellar-ds/interval-tree"),
+        intervalIndex,
         [
-            "export class IntervalTree {",
-            "export class IntervalTree { get testRoot(){return this.#root;} ",
+            "export class IntervalIndex {",
+            "export class IntervalIndex { get testRoot(){return this.#root;} ",
         ],
     ],
     [
@@ -57,10 +63,10 @@ const hooks = registerHooks({
     },
 });
 
-const [{ TreeMap }, { IntervalTree }, { SkipList }, { RadixTree }, { Deque }] =
+const [{ TreeMap }, { IntervalIndex }, { SkipList }, { RadixTree }, { Deque }] =
     await Promise.all([
         import("stellar-ds/tree-map"),
-        import("stellar-ds/interval-tree"),
+        import(intervalIndex),
         import("stellar-ds/skip-list"),
         import("stellar-ds/radix-tree"),
         import("stellar-ds/deque"),
@@ -163,7 +169,7 @@ function verifyIntervalTree(tree) {
 
 for (const seed of [19, 2026]) {
     const rng = createRng(seed);
-    const tree = new IntervalTree();
+    const tree = new IntervalIndex("IntervalTree", undefined);
     for (let step = 0; step < 3000; step++) {
         const a = randInt(rng, 80);
         const b = a + randInt(rng, 40);

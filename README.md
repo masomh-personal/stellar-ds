@@ -7,7 +7,7 @@
 <h1 align="center">stellar-ds</h1>
 
 <p align="center">
-  <strong>30 typed data structures and graph algorithms for TypeScript and JavaScript, with no runtime dependencies.</strong>
+  <strong>The data structures JavaScript doesn't ship, in one typed package with no runtime dependencies.</strong>
 </p>
 
 <p align="center">
@@ -18,11 +18,37 @@
   <a href="https://stellar-ds.hamadeh.dev"><img src="https://img.shields.io/badge/docs-stellar--ds.hamadeh.dev-8ecae6" alt="Docs" /></a>
 </p>
 
-`stellar-ds` adds the collections JavaScript does not ship: queues, priority queues, caches, sorted maps, prefix indexes, graphs and more. They share one API style, include types, and state their time costs.
+Queues, heaps, caches, sorted maps, interval and prefix indexes, graphs and more: 32 structures that work the same way, instead of a different package and API for each.
+
+- **One dependency to audit.** No runtime dependencies, so nothing else enters your lockfile.
+- **Small imports.** Minified and gzipped, `BinaryHeap`, `Queue` and `Deque` are each under 1 KB, and `TreeMap` is about 1.5 KB.
+- **A fast sorted map.** `TreeMap` built and deleted faster than [sorted-btree](https://www.npmjs.com/package/sorted-btree) in every [measured case](https://stellar-ds.hamadeh.dev/guides/comparisons/).
+- **Predictable behavior.** Actionable errors, `undefined` on empty reads and iterators that fail fast.
 
 ```bash
 npm install stellar-ds
 # or: bun add stellar-ds, pnpm add stellar-ds
+```
+
+## Common problems
+
+| You searched for                  | Use                                  | What you get                                     |
+| --------------------------------- | ------------------------------------ | ------------------------------------------------ |
+| Cache with expiry                 | `ExpiringLRUCache` with `ttl`        | Lazy expiry, weight limits and one evict hook    |
+| Find overlapping bookings         | `IntervalMultiMap` or `IntervalTree` | Closed or half-open bounds, O(log n) clash check |
+| Build order and dependency cycles | `topologicalLayers` and `findCycle`  | Parallel batches, or the loop that blocks them   |
+| Shortest path with the route      | `shortestPath`                       | Distance and path, stops at the goal             |
+| Next or previous key              | `TreeMap.higher` and `TreeMap.lower` | O(log n) strict neighbors                        |
+
+```ts
+import { ExpiringLRUCache } from "stellar-ds/expiring-lru-cache";
+import { IntervalMultiMap } from "stellar-ds/interval-multi-map";
+
+const sessions = new ExpiringLRUCache<string, string>(1000, { ttl: 30_000 });
+sessions.set("s1", "Ada");
+
+const room = new IntervalMultiMap<string>({ bounds: "[)" }).add(9, 10, "Ada");
+console.log(room.hasOverlap(10, 11)); // false: back-to-back is fine
 ```
 
 ## Example
@@ -54,13 +80,13 @@ console.log([...results.keys()]); // [ 'a', 'c' ]
 
 Keep `Array`, `Map` and `Set` for simple lookups and short lists. Reach for `stellar-ds` when the native version means extra work:
 
-| You need                            | With native collections        | With `stellar-ds`                  |
-| ----------------------------------- | ------------------------------ | ---------------------------------- |
-| The most urgent item                | Sort again after inserting     | `BinaryHeap` inserts in O(log n)   |
-| The nearest key at or below a value | Scan every key                 | `TreeMap.floor` in O(log n)        |
-| A size-limited cache                | Track recency yourself         | `LRUCache` or `LFUCache`           |
-| Every key with a given prefix       | Scan every key                 | `TrieMap.prefixKeys`               |
-| A shortest path                     | Write the graph and the search | `Graph` with `dijkstra` or `aStar` |
+| You need                             | With native collections        | With `stellar-ds`                  |
+| ------------------------------------ | ------------------------------ | ---------------------------------- |
+| The most urgent item                 | Sort again after inserting     | `BinaryHeap` inserts in O(log n)   |
+| The nearest key at or below a value  | Scan every key                 | `TreeMap.floor` in O(log n)        |
+| A size-limited cache or one with TTL | Track recency and timers       | `LRUCache` or `ExpiringLRUCache`   |
+| Every key with a given prefix        | Scan every key                 | `TrieMap.prefixKeys`               |
+| A shortest path                      | Write the graph and the search | `Graph` with `dijkstra` or `aStar` |
 
 Writing your own is reasonable for one small case. The library already handles the parts that are easy to get wrong:
 
@@ -72,20 +98,20 @@ Writing your own is reasonable for one small case. The library already handles t
 
 Measured speed and memory comparisons, including cases where native code wins, are in the [benchmarks](https://stellar-ds.hamadeh.dev/guides/benchmarks/). See also [when to switch from native collections](https://stellar-ds.hamadeh.dev/guides/structures-cookbook/#when-to-switch-from-native-collections).
 
-### Other libraries
+### When to pick something else
 
-Another package may fit better:
+The [comparison page](https://stellar-ds.hamadeh.dev/guides/comparisons/) publishes every measured case, wins and losses. Another package fits better here:
 
-| If you need                                                  | Consider                                               |
-| ------------------------------------------------------------ | ------------------------------------------------------ |
-| Structures not listed here, or CommonJS builds               | [mnemonist](https://www.npmjs.com/package/mnemonist)   |
-| Only a heap, with more heap utilities                        | [heap-js](https://www.npmjs.com/package/heap-js)       |
-| Cache expiry, size limits by weight or request deduplication | [lru-cache](https://www.npmjs.com/package/lru-cache)   |
-| Graph analytics, layouts or serialization                    | [graphology](https://www.npmjs.com/package/graphology) |
+| If you need                                          | Consider                                                   |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| Cache lifetimes on a hot path, or background refresh | [lru-cache](https://www.npmjs.com/package/lru-cache)       |
+| Mostly range scans over a sorted map                 | [sorted-btree](https://www.npmjs.com/package/sorted-btree) |
+| Structures not listed here, or CommonJS builds       | [mnemonist](https://www.npmjs.com/package/mnemonist)       |
+| Graph analytics, layouts or serialization            | [graphology](https://www.npmjs.com/package/graphology)     |
 
 ## Find a structure
 
-Import from a subpath, or import any of the 30 structures from `stellar-ds`. There are 31 subpaths including `stellar-ds/compare`, which provides `defaultCompare` and `reverseCompare`. For help choosing, see [Choosing a structure](https://stellar-ds.hamadeh.dev/guides/choosing-a-structure/).
+Import from a subpath, or import any of the 32 structures from `stellar-ds`. There are 33 subpaths including `stellar-ds/compare`, which provides `defaultCompare` and `reverseCompare`. For help choosing, see [Choosing a structure](https://stellar-ds.hamadeh.dev/guides/choosing-a-structure/).
 
 ### Queues, stacks and lists
 
@@ -108,20 +134,22 @@ Import from a subpath, or import any of the 30 structures from `stellar-ds`. The
 
 ### Caches
 
-| Structure                                                        | Import                 | Use it for                               | Key costs                     |
-| ---------------------------------------------------------------- | ---------------------- | ---------------------------------------- | ----------------------------- |
-| [LRUCache](https://stellar-ds.hamadeh.dev/api/classes/lrucache/) | `stellar-ds/lru-cache` | Evicting the least recently used entry   | Expected O(1) `get` and `set` |
-| [LFUCache](https://stellar-ds.hamadeh.dev/api/classes/lfucache/) | `stellar-ds/lfu-cache` | Evicting the least frequently used entry | Expected O(1) `get` and `set` |
+| Structure                                                                        | Import                          | Use it for                               | Key costs                     |
+| -------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------- | ----------------------------- |
+| [LRUCache](https://stellar-ds.hamadeh.dev/api/classes/lrucache/)                 | `stellar-ds/lru-cache`          | Evicting the least recently used entry   | Expected O(1) `get` and `set` |
+| [ExpiringLRUCache](https://stellar-ds.hamadeh.dev/api/classes/expiringlrucache/) | `stellar-ds/expiring-lru-cache` | LRU with expiry and weight limits        | Expected O(1) `get` and `set` |
+| [LFUCache](https://stellar-ds.hamadeh.dev/api/classes/lfucache/)                 | `stellar-ds/lfu-cache`          | Evicting the least frequently used entry | Expected O(1) `get` and `set` |
 
 ### Sorted data and intervals
 
-| Structure                                                                | Import                     | Use it for                             | Key costs                                         |
-| ------------------------------------------------------------------------ | -------------------------- | -------------------------------------- | ------------------------------------------------- |
-| [TreeMap](https://stellar-ds.hamadeh.dev/api/classes/treemap/)           | `stellar-ds/tree-map`      | Nearest key and range queries          | O(log n) `floor` and `ceil`, O(log n + k) `range` |
-| [TreeSet](https://stellar-ds.hamadeh.dev/api/classes/treeset/)           | `stellar-ds/tree-set`      | Sorted unique values                   | O(log n) `add` and `delete`, O(log n + k) `range` |
-| [SortedArray](https://stellar-ds.hamadeh.dev/api/classes/sortedarray/)   | `stellar-ds/sorted-array`  | Read-heavy sorted data with duplicates | O(log n) search, O(n) insert, O(1) `at`           |
-| [SkipList](https://stellar-ds.hamadeh.dev/api/classes/skiplist/)         | `stellar-ds/skip-list`     | Sorted unique values with range scans  | Expected O(log n) updates                         |
-| [IntervalTree](https://stellar-ds.hamadeh.dev/api/classes/intervaltree/) | `stellar-ds/interval-tree` | Which time windows overlap this one    | O(log n) updates, O(n) worst-case overlap search  |
+| Structure                                                                        | Import                          | Use it for                             | Key costs                                         |
+| -------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------- | ------------------------------------------------- |
+| [TreeMap](https://stellar-ds.hamadeh.dev/api/classes/treemap/)                   | `stellar-ds/tree-map`           | Nearest key and range queries          | O(log n) `floor` and `ceil`, O(log n + k) `range` |
+| [TreeSet](https://stellar-ds.hamadeh.dev/api/classes/treeset/)                   | `stellar-ds/tree-set`           | Sorted unique values                   | O(log n) `add` and `delete`, O(log n + k) `range` |
+| [SortedArray](https://stellar-ds.hamadeh.dev/api/classes/sortedarray/)           | `stellar-ds/sorted-array`       | Read-heavy sorted data with duplicates | O(log n) search, O(n) insert, O(1) `at`           |
+| [SkipList](https://stellar-ds.hamadeh.dev/api/classes/skiplist/)                 | `stellar-ds/skip-list`          | Sorted unique values with range scans  | Expected O(log n) updates                         |
+| [IntervalTree](https://stellar-ds.hamadeh.dev/api/classes/intervaltree/)         | `stellar-ds/interval-tree`      | Which time windows overlap this one    | O(log n) updates and `hasOverlap`                 |
+| [IntervalMultiMap](https://stellar-ds.hamadeh.dev/api/classes/intervalmultimap/) | `stellar-ds/interval-multi-map` | Bookings that can share a time slot    | O(log n) `add` and `hasOverlap`                   |
 
 ### Prefix search
 
@@ -157,7 +185,7 @@ Import from a subpath, or import any of the 30 structures from `stellar-ds`. The
 | ---------------------------------------------------------- | ------------------ | ------------------------------------- | ----------------------------------------- |
 | [Graph](https://stellar-ds.hamadeh.dev/api/classes/graph/) | `stellar-ds/graph` | Dependencies, routes and connectivity | BFS, DFS and topological sort in O(V + E) |
 
-The graph subpath also exports `bfs`, `dfs`, `topologicalSort`, `dijkstra`, `aStar`, `minimumSpanningTree`, `hasCycle`, `connectedComponents` and `stronglyConnectedComponents`.
+The graph subpath also exports `bfs`, `dfs`, `topologicalSort`, `topologicalLayers`, `findCycle`, `shortestPath`, `dijkstra`, `aStar`, `minimumSpanningTree`, `hasCycle`, `connectedComponents` and `stronglyConnectedComponents`.
 
 Costs count comparisons and combines as one operation. Native map and set costs are expected. `BloomFilter` and `CountMinSketch` cannot list their inputs. Other collections share `size`, `isEmpty`, `clear()`, `toArray()` and iteration.
 
@@ -176,6 +204,7 @@ Types are included. Use `"moduleResolution": "NodeNext"` or `"Bundler"` to resol
 - [Guides and examples](https://stellar-ds.hamadeh.dev): getting started, choosing a structure, design contract and cookbook recipes.
 - [API reference](https://stellar-ds.hamadeh.dev/api/readme/): every class and function with costs and examples.
 - [Benchmarks](https://stellar-ds.hamadeh.dev/guides/benchmarks/): reproducible Node.js and Bun measurements against simple baselines.
+- [Library comparisons](https://stellar-ds.hamadeh.dev/guides/comparisons/): time, memory and bundle size against popular packages.
 - [Specification](https://github.com/masomh-personal/stellar-ds/blob/main/docs/spec.md): behavior, errors and structural rules.
 - [Changelog](https://github.com/masomh-personal/stellar-ds/blob/main/CHANGELOG.md): release history.
 

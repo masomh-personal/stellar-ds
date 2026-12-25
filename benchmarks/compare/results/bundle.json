@@ -1,0 +1,31 @@
+{
+    "lru": {
+        "stellar-ds": 1507,
+        "stellar-ds ExpiringLRUCache": 1991,
+        "lru-cache": 6495,
+        "mnemonist LRUMap": 2601,
+        "mnemonist LRUCache": 2379,
+        "quick-lru": 1313,
+        "tiny-lru": 1440
+    },
+    "heap": {
+        "stellar-ds": 874,
+        "heap-js": 6636,
+        "mnemonist": 2483,
+        "tinyqueue": 353
+    },
+    "queue": {
+        "stellar-ds": 983,
+        "denque": 1777,
+        "mnemonist": 1156
+    },
+    "deque": {
+        "stellar-ds": 836,
+        "denque": 1777,
+        "mnemonist FixedDeque": 2215
+    },
+    "map": {
+        "stellar-ds": 1507,
+        "sorted-btree": 6076
+    }
+}

@@ -1,0 +1,24 @@
+---
+title: "IntervalMultiMap: Find overlapping bookings"
+description: Reject clashing room bookings while keeping every booking that shares a time slot. Half-open bounds let back-to-back bookings fit.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/interval-multi-map.ts?raw";
+
+Reject clashing room bookings while keeping every booking that shares a time slot. Half-open bounds let back-to-back bookings fit.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/interval-multi-map.ts" />
+
+## Expected Output
+
+```text title="Output"
+Ana: clashes with Sam and Jo
+Lee: booked
+```
+
+[IntervalTree](/examples/interval-tree/) is keyed by the two endpoints, so a second value at the same start and end replaces the first. Use `IntervalMultiMap` when both must stay.
+
+See the [IntervalMultiMap API](/api/classes/intervalmultimap/) for argument constraints and operation costs.
