@@ -18,4 +18,6 @@ Find all shifts covering a given time. Both ends are inclusive, so two shifts ca
 Sam, Jo
 ```
 
+Entries are keyed by their two endpoints, so `set` on an existing start and end replaces the value. To keep every booking in a shared slot, use [IntervalMultiMap](/examples/interval-multi-map/). To only ask whether anything clashes, `hasOverlap` answers in O(log n).
+
 See the [IntervalTree API](/api/classes/intervaltree/) for argument constraints and operation costs.

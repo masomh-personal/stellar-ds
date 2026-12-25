@@ -28,6 +28,8 @@ const BUDGETS = [
     { file: "dist/multi-set.js", maxGzipBytes: 2048 },
     { file: "dist/ordered-multi-map.js", maxGzipBytes: 2048 },
     { file: "dist/interval-tree.js", maxGzipBytes: 3072 },
+    { file: "dist/interval-multi-map.js", maxGzipBytes: 3072 },
+    { file: "dist/internal/interval-index.js", maxGzipBytes: 3072 },
     { file: "dist/sorted-array.js", maxGzipBytes: 2048 },
     { file: "dist/skip-list.js", maxGzipBytes: 3072 },
     { file: "dist/radix-tree.js", maxGzipBytes: 3072 },

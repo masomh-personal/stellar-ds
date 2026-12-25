@@ -22,6 +22,7 @@
         "graph",
         "heap",
         "indexed-heap",
+        "interval-multi-map",
         "interval-tree",
         "lfu-cache",
         "linked-list",
@@ -166,6 +167,10 @@
         "./interval-tree": {
             "types": "./dist/interval-tree.d.ts",
             "default": "./dist/interval-tree.js"
+        },
+        "./interval-multi-map": {
+            "types": "./dist/interval-multi-map.d.ts",
+            "default": "./dist/interval-multi-map.js"
         },
         "./sorted-array": {
             "types": "./dist/sorted-array.d.ts",
