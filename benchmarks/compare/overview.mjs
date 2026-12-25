@@ -7,14 +7,20 @@ const AT = { size: "medium", keyType: "string" };
 const SPEED = [
     ["Cache read", "lru", "none", "hit", "lru-cache"],
     ["Cache read with expiry", "lru", "ttl", "hit", "lru-cache"],
-    ["Priority queue push and pop", "heap", "none", "push-pop", "heap-js"],
+    ["Heap push or pop, average", "heap", "none", "push-pop", "heap-js"],
     ["Sorted map lookup", "map", "none", "get", "sorted-btree"],
     ["Sorted map delete", "map", "none", "delete", "sorted-btree"],
-    ["Sorted map range scan", "map", "none", "range", "sorted-btree"],
+    [
+        "Sorted map range scan, per entry returned",
+        "map",
+        "none",
+        "range",
+        "sorted-btree",
+    ],
 ];
 
 const SIZES = [
-    ["LRU cache", "lru", "lru-cache"],
+    ["Cache with expiry", "lru", "lru-cache", "stellar-ds ExpiringLRUCache"],
     ["Priority queue (heap)", "heap", "heap-js"],
     ["Double-ended queue", "deque", "denque"],
     ["Sorted map", "map", "sorted-btree"],
@@ -41,10 +47,10 @@ export function overview(node, bundle) {
             Math.round(median(category, mode, workload, library));
         return { label, bars: bars(other, at("stellar-ds"), at(other)) };
     });
-    const sizes = SIZES.map(([label, category, other]) => {
+    const sizes = SIZES.map(([label, category, other, ours = "stellar-ds"]) => {
         const kb = (library) =>
             Number((bundle[category][library] / 1000).toFixed(1));
-        return { label, bars: bars(other, kb("stellar-ds"), kb(other)) };
+        return { label, bars: bars(other, kb(ours), kb(other)) };
     });
     const readNs = median("lru", "none", "hit", "stellar-ds");
     // Rounded down to two figures, so the claim never overstates.

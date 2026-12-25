@@ -78,7 +78,8 @@ const LIBRARIES = {
             return {
                 from(items, cmp) {
                     const heap = new Heap(cmp);
-                    heap.init(items.slice());
+                    // init() copies its input.
+                    heap.init(items);
                     return heap;
                 },
             };

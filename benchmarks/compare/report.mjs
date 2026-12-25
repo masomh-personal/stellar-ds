@@ -59,23 +59,40 @@ function score(tally, library, ours, theirs) {
     entry[ratio < 1 - TIE ? 0 : ratio > 1 + TIE ? 2 : 1]++;
 }
 
+// Cache cases with a lifetime measure a different class, with its own size.
+const COMPARED = [
+    ["LRUCache", "lru", "none", "stellar-ds"],
+    ["ExpiringLRUCache", "lru", "ttl", "stellar-ds ExpiringLRUCache"],
+    ...["heap", "queue", "deque", "map"].map((category) => [
+        TITLES[category],
+        category,
+        "none",
+        "stellar-ds",
+    ]),
+];
+
+function bundleVerdict(ours, theirs) {
+    if (theirs === undefined) return "-";
+    if (ours < theirs * (1 - TIE)) return "smaller";
+    return ours > theirs * (1 + TIE) ? "larger" : "same";
+}
+
 function scoreboard() {
     const rows = [];
-    for (const category of Object.keys(TITLES)) {
+    for (const [title, category, mode, bundleKey] of COMPARED) {
+        const matches = (row) => row.category === category && row.mode === mode;
         const time = {};
         const memory = {};
         for (const [runtime, run] of Object.entries(runs)) {
             const perRuntime = (time[runtime] = {});
-            for (const row of run.results) {
-                if (row.category !== category) continue;
+            for (const row of run.results.filter(matches)) {
                 const ours = row.libraries["stellar-ds"].p50;
                 for (const [library, s] of Object.entries(row.libraries)) {
                     if (library !== "stellar-ds")
                         score(perRuntime, library, ours, s.p50);
                 }
             }
-            for (const row of run.memory) {
-                if (row.category !== category) continue;
+            for (const row of run.memory.filter(matches)) {
                 const ours = row.libraries["stellar-ds"];
                 for (const [library, bytes] of Object.entries(row.libraries)) {
                     if (library !== "stellar-ds")
@@ -83,25 +100,19 @@ function scoreboard() {
                 }
             }
         }
-        const ours = bundle[category]["stellar-ds"];
         // Rows come from the timings, which also list configurations such as
         // "lru-cache (exact clock)" that have no bundle size of their own.
-        const timed = runs.Node.results.filter((r) => r.category === category);
-        for (const library of columns(timed)) {
+        for (const library of columns(runs.Node.results.filter(matches))) {
             if (library === "stellar-ds") continue;
-            const theirs = bundle[category][library];
             rows.push([
-                `${TITLES[category]} vs ${library}`,
+                `${title} vs ${library}`,
                 time.Node[library]?.join(" / ") ?? "-",
                 time.Bun[library]?.join(" / ") ?? "-",
                 memory[library]?.join(" / ") ?? "-",
-                theirs === undefined
-                    ? "-"
-                    : ours < theirs * (1 - TIE)
-                      ? "smaller"
-                      : ours > theirs * (1 + TIE)
-                        ? "larger"
-                        : "same",
+                bundleVerdict(
+                    bundle[category][bundleKey],
+                    bundle[category][library]
+                ),
             ]);
         }
     }
@@ -214,6 +225,7 @@ node report.mjs
 - **Method:** ${env.measurementMethod}. Every library is checked against a reference result before it is timed.
 - **Sizes:** small is 100 items, medium 10,000 and large 100,000.
 - **Time:** median / p95 nanoseconds per operation. Bold marks the lowest median in a row.
+- **Operations:** \`push-pop\` counts each push and each pop. \`replace-top\` counts a pop and a push as one. \`range\` counts each entry returned.
 
 ${table(["Package", "Version"], versions)}
 

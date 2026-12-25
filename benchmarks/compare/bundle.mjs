@@ -1,5 +1,6 @@
 // Minified gzip size of importing each structure. Run with Bun.
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
@@ -38,14 +39,14 @@ const ENTRIES = {
     },
 };
 
-const dir = new URL(".tmp/", import.meta.url);
-mkdirSync(dir, { recursive: true });
+// A fresh directory, so cleanup can only remove what this run created.
+const dir = mkdtempSync(fileURLToPath(new URL(".tmp-", import.meta.url)));
 const sizes = {};
 try {
     for (const [category, libraries] of Object.entries(ENTRIES)) {
         sizes[category] = {};
         for (const [library, source] of Object.entries(libraries)) {
-            const entry = fileURLToPath(new URL("entry.js", dir));
+            const entry = join(dir, "entry.js");
             writeFileSync(entry, source);
             const { outputs } = await Bun.build({
                 entrypoints: [entry],
