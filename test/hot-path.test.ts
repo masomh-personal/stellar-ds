@@ -97,6 +97,49 @@ describe("Hot path behavior", () => {
             const result = heap.toArray().sort();
             expect(result).toEqual(expected);
         });
+
+        test("a comparator throwing during pop keeps the remaining items", () => {
+            const expected = [2, 3, 4, 5];
+            let fail = false;
+            const heap = BinaryHeap.from(
+                [1, 2, 3, 4, 5],
+                (a: number, b: number) => {
+                    if (fail) {
+                        throw new Error("compare failed");
+                    }
+                    return a - b;
+                }
+            );
+            fail = true;
+            expect(() => heap.pop()).toThrow("compare failed");
+            const result = heap.toArray().sort();
+            expect(result).toEqual(expected);
+        });
+
+        test("an indexed heap keeps keys and positions in step after a throw", () => {
+            const expected = [["b", "c", "d", "e"], true];
+            // Throw on the second comparison, after one entry has moved.
+            let remaining = Infinity;
+            const heap = new IndexedBinaryHeap<string, number>((a, b) => {
+                if (remaining-- === 0) {
+                    throw new Error("compare failed");
+                }
+                return a - b;
+            });
+            for (const [i, key] of ["a", "b", "c", "d", "e"].entries()) {
+                heap.set(key, i);
+            }
+            remaining = 2;
+            expect(() => heap.pop()).toThrow("compare failed");
+            remaining = 1;
+            expect(() => heap.set("z", -1)).toThrow("compare failed");
+            remaining = Infinity;
+            heap.delete("z");
+            const keys = [...heap].map(([key]) => key).sort();
+            const found = keys.every((key) => heap.delete(key));
+            const result = [keys, found && heap.size === 0];
+            expect(result).toEqual(expected);
+        });
     });
 
     describe("Edge Cases", () => {
