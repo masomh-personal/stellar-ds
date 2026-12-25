@@ -32,13 +32,14 @@ npm install stellar-ds
 
 ## Common problems
 
-| You searched for                  | Use                                  | What you get                                     |
-| --------------------------------- | ------------------------------------ | ------------------------------------------------ |
-| Cache with expiry                 | `ExpiringLRUCache` with `ttl`        | Lazy expiry, weight limits and one evict hook    |
-| Find overlapping bookings         | `IntervalMultiMap` or `IntervalTree` | Closed or half-open bounds, O(log n) clash check |
-| Build order and dependency cycles | `topologicalLayers` and `findCycle`  | Parallel batches, or the loop that blocks them   |
-| Shortest path with the route      | `shortestPath`                       | Distance and path, stops at the goal             |
-| Next or previous key              | `TreeMap.higher` and `TreeMap.lower` | O(log n) strict neighbors                        |
+| You searched for                  | Use                                              | What you get                                     |
+| --------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| Cache with expiry                 | `ExpiringLRUCache` with `ttl`                    | Lazy expiry, weight limits and one evict hook    |
+| Find overlapping bookings         | `IntervalMultiMap` or `IntervalTree`             | Closed or half-open bounds, O(log n) clash check |
+| Build order and dependency cycles | `topologicalLayers` and `findCycle`              | Parallel batches, or the loop that blocks them   |
+| Shortest path with the route      | `shortestPath`                                   | Distance and path, stops at the goal             |
+| Next or previous key              | `higher` and `lower` on `TreeMap` and `TreeSet`  | O(log n) strict neighbors                        |
+| Take the smallest or largest key  | `popMin` and `popMax` on `TreeMap` and `TreeSet` | O(log n) remove and return                       |
 
 ```ts
 import { ExpiringLRUCache } from "stellar-ds/expiring-lru-cache";

@@ -19,3 +19,12 @@ console.log(`Overdue (< 1500s): [${overdue.join(", ")}]`);
 console.log(`Next due (>= 1500s): ${nextDue}`);
 console.log(`Due in [1500s..3600s]: [${dueInWindow.join(", ")}]`);
 console.log(`Sorted schedule: [${schedule.toArray().join(", ")}]`);
+
+// Strict neighbors skip the timestamp itself.
+console.log(`Before 2400s: ${schedule.lower(2400)}`);
+console.log(`After 2400s: ${schedule.higher(2400)}`);
+
+// Remove and return the entry at either end.
+console.log(`Renewing now: ${schedule.popMin()}`);
+console.log(`Dropped from the far end: ${schedule.popMax()}`);
+console.log(`Remaining: [${schedule.toArray().join(", ")}]`);

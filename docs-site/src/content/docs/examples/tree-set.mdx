@@ -22,6 +22,11 @@ Overdue (< 1500s): [1200]
 Next due (>= 1500s): 1800
 Due in [1500s..3600s]: [1800, 2400, 3600]
 Sorted schedule: [1200, 1800, 2400, 3600, 5400]
+Before 2400s: 1800
+After 2400s: 3600
+Renewing now: 1200
+Dropped from the far end: 5400
+Remaining: [1800, 2400, 3600]
 ```
 
 ## Walkthrough & Tradeoffs
@@ -29,6 +34,8 @@ Sorted schedule: [1200, 1800, 2400, 3600, 5400]
 - **Automatic deduplication:** Inserting `3600` twice keeps a single sorted entry (`size` is 5 after adding `2400` and deleting `7200`).
 - **Next-wake lookup (`ceil`):** `schedule.ceil(nowSec)` finds the next timestamp at or after `nowSec` in O(log n) time.
 - **Window queries (`range`):** Both `overdue` and `dueInWindow` visit only matching timestamps in O(log n + k) time.
+- **Strict neighbors (`lower`, `higher`):** Unlike `floor` and `ceil`, they skip the value you pass, in O(log n) time.
+- **Taking from the ends (`popMin`, `popMax`):** Each removes and returns the smallest or largest timestamp in O(log n) time, and returns `undefined` when the set is empty.
 
 <Aside type="tip" title="Need Associated Metadata Per Timestamp?">
 `TreeSet<T>` stores keys only. If each timestamp maps to a list of certificate IDs or tenant payloads, use [TreeMap](/examples/tree-map/) instead.
