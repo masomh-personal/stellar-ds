@@ -1,4 +1,5 @@
 import {
+    assertFiniteNumber,
     assertNonNegativeInt,
     assertPositiveInt,
 } from "./internal/validation.js";
@@ -40,7 +41,11 @@ export type LRUEvictionReason =
 export interface ExpiringLRUCacheOptions<K, V> {
     /** Default lifetime in ms, greater than `0`. `Infinity` never expires. */
     readonly ttl?: number | undefined;
-    /** Clock in ms (`Date.now` by default). */
+    /**
+     * Clock in ms (`Date.now` by default). It must return a finite number and
+     * must not modify the cache. Each operation reads it before changing
+     * anything, so a clock that throws leaves the cache as it was.
+     */
     readonly now?: (() => number) | undefined;
     /** Largest total weight to keep. Requires `weigh`. */
     readonly maxWeight?: number | undefined;
@@ -143,6 +148,7 @@ export class ExpiringLRUCache<K, V> {
         assertPositiveInt(capacity, "ExpiringLRUCache capacity");
         this.#capacity = capacity;
         if (options !== undefined) {
+            assertOptions(options, "ExpiringLRUCache");
             this.#configure(options);
         }
     }
@@ -338,9 +344,18 @@ export class ExpiringLRUCache<K, V> {
                 Number.MAX_SAFE_INTEGER
             );
         }
-        const deadline = ttl === undefined ? Infinity : this.#now() + ttl;
+        const lifetime =
+            ttl === undefined || ttl === Infinity ? undefined : ttl;
+        // One reading covers every check below, and it happens before anything
+        // changes. While nothing can expire, the clock is not read at all.
+        const now =
+            this.#expires || lifetime !== undefined
+                ? this.#readClock()
+                : -Infinity;
+        const deadline = lifetime === undefined ? Infinity : now + lifetime;
         let slot = this.#map.get(key);
-        const expired = slot !== undefined && this.#isExpired(slot);
+        const expired =
+            slot !== undefined && (this.#deadlines[slot] as number) <= now;
         const events = this.#collector();
         // A value that stays in the cache has not been evicted.
         const replaced =
@@ -371,7 +386,7 @@ export class ExpiringLRUCache<K, V> {
             this.#touch(slot);
         } else {
             if (this.isFull) {
-                this.#dropOldest("capacity", events);
+                this.#dropOldest("capacity", now, events);
             }
             slot = this.#order.add();
             this.#keys[slot] = stored;
@@ -390,7 +405,7 @@ export class ExpiringLRUCache<K, V> {
             this.#weights[slot] = 0;
             // This slot is newest, so it is never the entry dropped here.
             while (this.#totalWeight > this.#maxWeight - weight) {
-                this.#dropOldest("weight", events);
+                this.#dropOldest("weight", now, events);
             }
             this.#weights[slot] = weight;
             this.#totalWeight += weight;
@@ -452,7 +467,7 @@ export class ExpiringLRUCache<K, V> {
         if (!this.#expires) {
             return 0;
         }
-        const now = this.#now();
+        const now = this.#readClock();
         const events = this.#collector();
         let removed = 0;
         let slot = this.#order.head;
@@ -482,9 +497,22 @@ export class ExpiringLRUCache<K, V> {
         return undefined;
     }
 
+    // The clock is only read for a slot that can expire.
     #isExpired(slot: number): boolean {
         const deadline = this.#deadlines[slot] as number;
-        return deadline !== Infinity && this.#now() >= deadline;
+        return deadline !== Infinity && this.#readClock() >= deadline;
+    }
+
+    // Callers hold slot numbers across this call, so a clock that changes the
+    // cache is rejected rather than allowed to move entries under them.
+    #readClock(): number {
+        const version = this.#version;
+        const now = this.#now();
+        assertFiniteNumber(now, "ExpiringLRUCache now() result");
+        if (this.#version !== version) {
+            throw new Error("ExpiringLRUCache now() must not modify the cache");
+        }
+        return now;
     }
 
     // Events are only built when there is a hook to receive them.
@@ -511,11 +539,11 @@ export class ExpiringLRUCache<K, V> {
 
     #dropOldest(
         reason: LRUEvictionReason,
+        now: number,
         events: Eviction<K, V>[] | undefined
     ): void {
         const slot = this.#order.head;
-        // The clock is only read when the reason will be reported.
-        const expired = events !== undefined && this.#isExpired(slot);
+        const expired = (this.#deadlines[slot] as number) <= now;
         this.#remove(slot, events, expired ? "expiry" : reason);
     }
 
@@ -570,9 +598,10 @@ export class ExpiringLRUCache<K, V> {
     evict(): [K, V] | undefined {
         const events = this.#collector();
         let found: [K, V] | undefined;
+        const now = this.#expires ? this.#readClock() : -Infinity;
         while (this.#order.head !== -1 && !found) {
             const slot = this.#order.head;
-            const expired = this.#isExpired(slot);
+            const expired = (this.#deadlines[slot] as number) <= now;
             if (!expired) {
                 found = [this.#keys[slot] as K, this.#values[slot] as V];
             }
@@ -593,12 +622,15 @@ export class ExpiringLRUCache<K, V> {
         if (this.#map.size > 0) {
             const events = this.#collector();
             if (events !== undefined) {
+                const now = this.#expires ? this.#readClock() : -Infinity;
                 let slot = this.#order.head;
                 for (; slot !== -1; slot = this.#order.next(slot)) {
                     events.push([
                         this.#keys[slot] as K,
                         this.#values[slot] as V,
-                        this.#isExpired(slot) ? "expiry" : "delete",
+                        (this.#deadlines[slot] as number) <= now
+                            ? "expiry"
+                            : "delete",
                     ]);
                 }
             }

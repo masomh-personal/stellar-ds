@@ -462,4 +462,134 @@ describe("ExpiringLRUCache options", () => {
             expect(result).toEqual(expected);
         });
     });
+
+    describe("Faulty clocks and options", () => {
+        /** A clock that throws once `calls` readings have succeeded. */
+        function fragileClock(): {
+            now: () => number;
+            time: number;
+            calls: number;
+        } {
+            const clock = {
+                time: 0,
+                calls: Infinity,
+                now: (): number => {
+                    if (clock.calls-- === 0) {
+                        throw new Error("clock failed");
+                    }
+                    return clock.time;
+                },
+            };
+            return clock;
+        }
+
+        test("set() never leaves the cache over its weight limit", () => {
+            const clock = fragileClock();
+            const cache = new ExpiringLRUCache<string, number>(3, {
+                ttl: 100,
+                maxWeight: 5,
+                weigh: (value) => value,
+                onEvict: () => {},
+                now: clock.now,
+            });
+            cache.set("a", 4);
+            const expected: [string, number][] = [["b", 4]];
+            clock.calls = 1; // One reading is all set() may take.
+            cache.set("b", 4);
+            clock.calls = Infinity;
+            const result = cache.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("a clock that throws leaves the cache unchanged", () => {
+            const clock = fragileClock();
+            const cache = new ExpiringLRUCache<string, number>(2, {
+                ttl: 100,
+                now: clock.now,
+            });
+            cache.set("a", 1).set("b", 2);
+            const expected: [string, number][] = [
+                ["a", 1],
+                ["b", 2],
+            ];
+            for (const operation of [
+                () => cache.get("a"),
+                () => cache.set("c", 3),
+                () => cache.delete("a"),
+                () => cache.evict(),
+                () => cache.purgeExpired(),
+            ]) {
+                clock.calls = 0;
+                expect(operation).toThrow("clock failed");
+            }
+            clock.calls = Infinity;
+            const result = cache.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("evict() reports every entry it removes", () => {
+            const clock = fragileClock();
+            const notified: string[] = [];
+            const cache = new ExpiringLRUCache<string, number>(3, {
+                ttl: 10,
+                now: clock.now,
+                onEvict: (key) => notified.push(key),
+            });
+            cache.set("a", 1).set("b", 2);
+            const expected = ["a", "b"];
+            clock.time = 20;
+            clock.calls = 1;
+            cache.evict();
+            const result = notified;
+            expect(result).toEqual(expected);
+        });
+
+        test("a clock that modifies the cache is rejected", () => {
+            let meddle = false;
+            const cache: ExpiringLRUCache<string, number> =
+                new ExpiringLRUCache<string, number>(1, {
+                    ttl: 100,
+                    now: () => {
+                        if (meddle) {
+                            meddle = false;
+                            cache.set("b", 2);
+                        }
+                        return 0;
+                    },
+                });
+            cache.set("a", 1);
+            meddle = true;
+            expect(() => cache.get("a")).toThrow(
+                "ExpiringLRUCache now() must not modify the cache"
+            );
+            const expected: [string, number][] = [["b", 2]];
+            const result = cache.toArray();
+            expect(result).toEqual(expected);
+        });
+
+        test("a non-finite or non-number clock reading throws", () => {
+            for (const [reading, error] of [
+                [NaN, RangeError],
+                [Infinity, RangeError],
+                ["1" as unknown as number, TypeError],
+            ] as const) {
+                const cache = new ExpiringLRUCache<string, number>(1, {
+                    ttl: 10,
+                    now: () => reading,
+                });
+                expect(() => cache.set("a", 1)).toThrow(error);
+                const expected = 0;
+                const result = cache.size;
+                expect(result).toBe(expected);
+            }
+        });
+
+        test("non-object options throw", () => {
+            for (const options of [123, "ttl", true, null, () => {}]) {
+                expect(
+                    () => new ExpiringLRUCache(1, options as unknown as object)
+                ).toThrow("ExpiringLRUCache options must be an object");
+            }
+        });
+    });
 });
