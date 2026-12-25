@@ -44,17 +44,17 @@ export class IntervalTree<T> {
      *
      * Time complexity: O(n log n).
      *
+     * For `"[)"` bounds, construct the tree and call {@link IntervalTree.set}.
+     *
      * @param entries - Triples of start, end and value.
-     * @param options - Bound handling, see the constructor.
      * @returns A new tree.
      * @throws {TypeError} If a bound is not a number.
      * @throws {RangeError} For reversed or nonfinite bounds.
      */
     static from<T>(
-        entries: Iterable<readonly [number, number, T]>,
-        options?: IntervalOptions
+        entries: Iterable<readonly [number, number, T]>
     ): IntervalTree<T> {
-        const tree = new IntervalTree<T>(options);
+        const tree = new IntervalTree<T>();
         for (const [start, end, value] of entries) {
             tree.set(start, end, value);
         }
@@ -187,7 +187,10 @@ export class IntervalTree<T> {
      * @throws {Error} If the tree is structurally modified during iteration.
      */
     atPoint(point: number): IterableIterator<[number, number, T]> {
-        return this.#checked(this.#index.containing(point));
+        // The label matches the message this method has always thrown.
+        return this.#checked(
+            this.#index.containing(point, "IntervalTree start")
+        );
     }
 
     #checked(

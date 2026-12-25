@@ -187,4 +187,21 @@ describe("Hot path behavior", () => {
             }
         });
     });
+
+    describe("Compatibility", () => {
+        test("the heap stays the comparator's receiver, as in 2.1.0", () => {
+            const expected = true;
+            let result = false;
+            const heap: BinaryHeap<number> = new BinaryHeap<number>(function (
+                this: unknown,
+                a,
+                b
+            ) {
+                result = this === heap;
+                return a - b;
+            });
+            heap.push(2).push(1);
+            expect(result).toBe(expected);
+        });
+    });
 });

@@ -180,4 +180,33 @@ describe("IntervalMultiMap", () => {
             });
         }
     });
+
+    describe("IntervalTree compatibility with 2.1.0", () => {
+        test("from() works as a map() callback", () => {
+            const batches: [number, number, string][][] = [
+                [[1, 2, "a"]],
+                [
+                    [3, 4, "b"],
+                    [5, 6, "c"],
+                ],
+            ];
+            const expected = [1, 2];
+            const result = batches
+                .map(IntervalTree.from)
+                .map((tree) => tree.size);
+            expect(result).toEqual(expected);
+        });
+
+        test("atPoint() keeps its error message", () => {
+            expect(() => new IntervalTree().atPoint(NaN)).toThrow(
+                "IntervalTree start must be a finite number, received NaN"
+            );
+        });
+
+        test("null bounds throw", () => {
+            const options = { bounds: null } as unknown as IntervalOptions;
+            expect(() => new IntervalTree(options)).toThrow(TypeError);
+            expect(() => new IntervalMultiMap(options)).toThrow(TypeError);
+        });
+    });
 });

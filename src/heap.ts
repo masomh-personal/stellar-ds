@@ -334,14 +334,13 @@ export class BinaryHeap<T> {
     // sifts about twice as slow.
     #siftUp(startIndex: number): void {
         const items = this.#items;
-        const compare = this.#compare;
         const moving = items[startIndex] as T;
         let index = startIndex;
         try {
             while (index > 0) {
                 const parentIndex = (index - 1) >>> 1;
                 const parent = items[parentIndex] as T;
-                if (compare(moving, parent) >= 0) {
+                if (this.#compare(moving, parent) >= 0) {
                     break;
                 }
                 items[index] = parent;
@@ -356,7 +355,6 @@ export class BinaryHeap<T> {
 
     #siftDown(startIndex: number): void {
         const items = this.#items;
-        const compare = this.#compare;
         const length = items.length;
         const moving = items[startIndex] as T;
         let index = startIndex;
@@ -367,12 +365,12 @@ export class BinaryHeap<T> {
                 const right = child + 1;
                 if (right < length) {
                     const other = items[right] as T;
-                    if (compare(other, item) < 0) {
+                    if (this.#compare(other, item) < 0) {
                         child = right;
                         item = other;
                     }
                 }
-                if (!(compare(item, moving) < 0)) {
+                if (!(this.#compare(item, moving) < 0)) {
                     break;
                 }
                 items[index] = item;

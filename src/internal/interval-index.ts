@@ -93,10 +93,10 @@ export class IntervalIndex<T> {
                 );
             }
         }
-        const bounds = options?.bounds ?? "[]";
+        const bounds = options?.bounds === undefined ? "[]" : options.bounds;
         if (typeof bounds !== "string") {
             throw new TypeError(
-                `${name} bounds must be a string, received ${typeof bounds}`
+                `${name} bounds must be a string, received ${bounds === null ? "null" : typeof bounds}`
             );
         }
         if (bounds !== "[]" && bounds !== "[)") {
@@ -223,8 +223,11 @@ export class IntervalIndex<T> {
     }
 
     /** Validates a point, then returns the intervals that contain it. */
-    containing(point: number): Iterable<[number, number, T]> {
-        assertFiniteNumber(point, `${this.#name} point`);
+    containing(
+        point: number,
+        label = `${this.#name} point`
+    ): Iterable<[number, number, T]> {
+        assertFiniteNumber(point, label);
         // A half-open interval includes a point at its start, not at its end.
         return this.#walk(point, point, false, this.#halfOpen);
     }
