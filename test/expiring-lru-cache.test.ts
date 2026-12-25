@@ -567,6 +567,43 @@ describe("ExpiringLRUCache options", () => {
             expect(result).toEqual(expected);
         });
 
+        test("a clock that replaces the newest value is rejected", () => {
+            let meddle = false;
+            let time = 0;
+            const cache: ExpiringLRUCache<string, number> =
+                new ExpiringLRUCache<string, number>(1, {
+                    ttl: 10,
+                    now: () => {
+                        if (meddle) {
+                            meddle = false;
+                            cache.set("a", 2, { ttl: Infinity });
+                        }
+                        return time;
+                    },
+                });
+            cache.set("a", 1);
+            time = 20;
+            meddle = true;
+            expect(() => cache.get("a")).toThrow(
+                "ExpiringLRUCache now() must not modify the cache"
+            );
+            const expected = 2;
+            const result = cache.peek("a");
+            expect(result).toBe(expected);
+        });
+
+        test("evict() on an empty cache does not read the clock", () => {
+            const cache = new ExpiringLRUCache<string, number>(1, {
+                ttl: 10,
+                now: () => {
+                    throw new Error("clock failed");
+                },
+            });
+            const expected = undefined;
+            const result = cache.evict();
+            expect(result).toBe(expected);
+        });
+
         test("a non-finite or non-number clock reading throws", () => {
             for (const [reading, error] of [
                 [NaN, RangeError],

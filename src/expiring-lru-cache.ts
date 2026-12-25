@@ -43,8 +43,9 @@ export interface ExpiringLRUCacheOptions<K, V> {
     readonly ttl?: number | undefined;
     /**
      * Clock in ms (`Date.now` by default). It must return a finite number and
-     * must not modify the cache. Each operation reads it before changing
-     * anything, so a clock that throws leaves the cache as it was.
+     * must not modify the cache. `set`, `delete`, `evict`, `clear` and
+     * `purgeExpired` read it before changing anything, so a clock that throws
+     * during one of them leaves the cache as it was.
      */
     readonly now?: (() => number) | undefined;
     /** Largest total weight to keep. Requires `weigh`. */
@@ -125,6 +126,8 @@ export class ExpiringLRUCache<K, V> {
     #weights: number[] = [];
     readonly #capacity: number;
     #version = 0;
+    // Counts stored values, including ones that leave iterators valid.
+    #writes = 0;
     #ttl: number | undefined = undefined;
     #now: () => number = Date.now;
     // False until an entry can expire.
@@ -396,6 +399,7 @@ export class ExpiringLRUCache<K, V> {
         }
         this.#values[slot] = value;
         this.#deadlines[slot] = deadline;
+        this.#writes++;
 
         if (deadline !== Infinity) {
             this.#expires = true;
@@ -507,9 +511,10 @@ export class ExpiringLRUCache<K, V> {
     // cache is rejected rather than allowed to move entries under them.
     #readClock(): number {
         const version = this.#version;
+        const writes = this.#writes;
         const now = this.#now();
         assertFiniteNumber(now, "ExpiringLRUCache now() result");
-        if (this.#version !== version) {
+        if (this.#version !== version || this.#writes !== writes) {
             throw new Error("ExpiringLRUCache now() must not modify the cache");
         }
         return now;
@@ -598,7 +603,10 @@ export class ExpiringLRUCache<K, V> {
     evict(): [K, V] | undefined {
         const events = this.#collector();
         let found: [K, V] | undefined;
-        const now = this.#expires ? this.#readClock() : -Infinity;
+        const now =
+            this.#expires && this.#order.head !== -1
+                ? this.#readClock()
+                : -Infinity;
         while (this.#order.head !== -1 && !found) {
             const slot = this.#order.head;
             const expired = (this.#deadlines[slot] as number) <= now;
