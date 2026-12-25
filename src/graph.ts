@@ -665,6 +665,22 @@ export function dfs<V, E>(graph: Graph<V, E>, start: V): IterableIterator<V> {
     return dfsIterate(graph, start, getGraphVersion(graph));
 }
 
+function countInDegrees<V, E>(
+    graph: Graph<V, E>,
+    adjacency: ReadonlyMap<V, ReadonlyMap<V, E>> | undefined
+): Map<V, number> {
+    const inDegrees = new Map<V, number>();
+    for (const vertex of adjacency?.keys() ?? graph.vertices()) {
+        inDegrees.set(vertex, 0);
+    }
+    for (const vertex of inDegrees.keys()) {
+        for (const [neighbor] of neighborEntries(graph, adjacency, vertex)) {
+            inDegrees.set(neighbor, (inDegrees.get(neighbor) as number) + 1);
+        }
+    }
+    return inDegrees;
+}
+
 /**
  * Computes a topological ordering of a directed acyclic graph (DAG) using
  * Kahn's algorithm, or returns `undefined` if a cycle is detected.
@@ -697,15 +713,7 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
     }
 
     const adjacency = getAdjacency(graph);
-    const inDegrees = new Map<V, number>();
-    for (const vertex of adjacency?.keys() ?? graph.vertices()) {
-        inDegrees.set(vertex, 0);
-    }
-    for (const vertex of inDegrees.keys()) {
-        for (const [neighbor] of neighborEntries(graph, adjacency, vertex)) {
-            inDegrees.set(neighbor, (inDegrees.get(neighbor) as number) + 1);
-        }
-    }
+    const inDegrees = countInDegrees(graph, adjacency);
 
     const ready = new Queue<V>();
     for (const [vertex, deg] of inDegrees.entries()) {
@@ -728,6 +736,139 @@ export function topologicalSort<V, E>(graph: Graph<V, E>): V[] | undefined {
     }
 
     return order.length === graph.size ? order : undefined;
+}
+
+/**
+ * Groups a directed acyclic graph into layers that can run in parallel: each
+ * vertex depends only on vertices in earlier layers. Flattened, the layers
+ * equal {@link topologicalSort}.
+ *
+ * Time complexity: O(V + E).
+ *
+ * @typeParam V - Vertex type.
+ * @typeParam E - Edge weight type.
+ * @param graph - Directed graph.
+ * @returns Layers in dependency order, or `undefined` if cyclic.
+ * @throws {TypeError} If `graph` is not a `Graph` instance.
+ * @throws {RangeError} If `graph` is undirected.
+ *
+ * @example
+ * ```ts
+ * import { Graph, topologicalLayers } from "stellar-ds/graph";
+ *
+ * const build = Graph.directed<string>()
+ *     .addEdge("parse", "lint")
+ *     .addEdge("parse", "typecheck")
+ *     .addEdge("lint", "bundle");
+ * topologicalLayers(build); // [["parse"], ["lint", "typecheck"], ["bundle"]]
+ * ```
+ */
+export function topologicalLayers<V, E>(graph: Graph<V, E>): V[][] | undefined {
+    assertGraph(graph, "topologicalLayers");
+    if (!graph.isDirected) {
+        throw new RangeError(
+            "topologicalLayers() requires a directed Graph, received an undirected Graph"
+        );
+    }
+    const adjacency = getAdjacency(graph);
+    const inDegrees = countInDegrees(graph, adjacency);
+    let layer: V[] = [];
+    for (const [vertex, degree] of inDegrees) {
+        if (degree === 0) {
+            layer.push(vertex);
+        }
+    }
+
+    const layers: V[][] = [];
+    let placed = 0;
+    while (layer.length > 0) {
+        layers.push(layer);
+        placed += layer.length;
+        const next: V[] = [];
+        for (const current of layer) {
+            for (const [neighbor] of neighborEntries(
+                graph,
+                adjacency,
+                current
+            )) {
+                const degree = (inDegrees.get(neighbor) as number) - 1;
+                inDegrees.set(neighbor, degree);
+                if (degree === 0) {
+                    next.push(neighbor);
+                }
+            }
+        }
+        layer = next;
+    }
+    return placed === graph.size ? layers : undefined;
+}
+
+/**
+ * Returns the vertices of one cycle in edge order, for error messages such as
+ * "a -> b -> c -> a". It is the first cycle found, not necessarily the
+ * shortest.
+ *
+ * Time complexity: O(V + E). Auxiliary space: O(V).
+ *
+ * @typeParam V - Vertex type.
+ * @typeParam E - Edge weight type.
+ * @param graph - Graph of either orientation.
+ * @returns Each vertex of the cycle once, or `undefined` if acyclic. A
+ * self-loop returns one vertex.
+ * @throws {TypeError} If `graph` is not a `Graph` instance.
+ *
+ * @example
+ * ```ts
+ * import { Graph, findCycle } from "stellar-ds/graph";
+ *
+ * const imports = Graph.directed<string>()
+ *     .addEdge("app", "db")
+ *     .addEdge("db", "log")
+ *     .addEdge("log", "app");
+ * findCycle(imports); // ["app", "db", "log"]
+ * ```
+ */
+export function findCycle<V, E>(graph: Graph<V, E>): V[] | undefined {
+    assertGraph(graph, "findCycle");
+    const directed = graph.isDirected;
+    const done = new Set<V>();
+    const path: V[] = [];
+    // Position of each vertex on the current path.
+    const depths = new Map<V, number>();
+    const frames: IterableIterator<[V, E]>[] = [];
+    const enter = (vertex: V): void => {
+        depths.set(vertex, path.length);
+        path.push(vertex);
+        frames.push(graph.neighbors(vertex));
+    };
+
+    for (const root of graph) {
+        if (done.has(root)) {
+            continue;
+        }
+        enter(root);
+        while (frames.length > 0) {
+            const next = (frames.at(-1) as IterableIterator<[V, E]>).next();
+            if (next.done) {
+                const vertex = path.pop() as V;
+                depths.delete(vertex);
+                done.add(vertex);
+                frames.pop();
+                continue;
+            }
+            const [neighbor] = next.value;
+            const depth = depths.get(neighbor);
+            if (depth === undefined) {
+                if (!done.has(neighbor)) {
+                    enter(neighbor);
+                }
+            } else if (directed || depth !== path.length - 2) {
+                // An undirected edge back to the parent is the edge just used.
+                return path.slice(depth);
+            }
+        }
+    }
+    return undefined;
 }
 
 /**
@@ -1073,6 +1214,93 @@ export function dijkstra<V, E>(
         );
     }
 
+    return search(graph, start, getWeight, "dijkstra");
+}
+
+/**
+ * Finds the shortest path between two vertices with Dijkstra's algorithm,
+ * stopping as soon as the goal is reached. Weights follow the same rules as
+ * {@link dijkstra}, and only traversed edges are validated.
+ *
+ * Time complexity: O((V + E) log V). Auxiliary space: O(V).
+ *
+ * @typeParam V - Vertex type.
+ * @typeParam E - Edge weight type.
+ * @param graph - Graph to search.
+ * @param start - Source vertex.
+ * @param goal - Destination vertex.
+ * @param getWeight - Numeric weight extractor, required for custom edge types.
+ * @returns Distance and inclusive path, or `undefined` for absent or unreachable endpoints.
+ * @throws {TypeError} For an invalid graph, callback or weight type.
+ * @throws {RangeError} If a traversed weight is negative or non-finite.
+ *
+ * @example
+ * ```ts
+ * import { Graph, shortestPath } from "stellar-ds/graph";
+ *
+ * const roads = Graph.directed<string>()
+ *     .addEdge("a", "b", 2)
+ *     .addEdge("b", "c", 2)
+ *     .addEdge("a", "c", 9);
+ * shortestPath(roads, "a", "c"); // { distance: 4, path: ["a", "b", "c"] }
+ * ```
+ */
+export function shortestPath<V>(
+    graph: Graph<V, number>,
+    start: V,
+    goal: V,
+    getWeight?: (edgeWeight: number) => number
+): { distance: number; path: V[] } | undefined;
+export function shortestPath<V, E>(
+    graph: Graph<V, E>,
+    start: V,
+    goal: V,
+    getWeight: (edgeWeight: E) => number
+): { distance: number; path: V[] } | undefined;
+export function shortestPath<V, E>(
+    graph: Graph<V, E>,
+    start: V,
+    goal: V,
+    getWeight?: (edgeWeight: E) => number
+): { distance: number; path: V[] } | undefined {
+    assertGraph(graph, "shortestPath");
+    if (getWeight !== undefined && typeof getWeight !== "function") {
+        throw new TypeError(
+            `shortestPath() getWeight must be a function, received ${typeof getWeight}`
+        );
+    }
+    if (!graph.hasVertex(goal)) {
+        return undefined;
+    }
+    const found = search(graph, start, getWeight, "shortestPath", {
+        vertex: goal,
+    });
+    let entry = found.get(goal);
+    if (!entry) {
+        return undefined;
+    }
+    const distance = entry.distance;
+    const path = [goal];
+    // `undefined` can be a vertex, so stop at the start, not at a missing link.
+    const isStart = (vertex: V): boolean =>
+        vertex === start || Object.is(vertex, start);
+    let cursor = goal;
+    while (!isStart(cursor)) {
+        cursor = entry.previous as V;
+        path.push(cursor);
+        entry = found.get(cursor) as ShortestPathEntry<V>;
+    }
+    return { distance, path: path.reverse() };
+}
+
+/** Dijkstra from `start`, optionally stopping once `goal` is settled. */
+function search<V, E>(
+    graph: Graph<V, E>,
+    start: V,
+    getWeight: ((edgeWeight: E) => number) | undefined,
+    name: string,
+    goal?: { readonly vertex: V }
+): Map<V, ShortestPathEntry<V>> {
     const result = new Map<V, ShortestPathEntry<V>>();
     if (!graph.hasVertex(start)) {
         return result;
@@ -1092,6 +1320,13 @@ export function dijkstra<V, E>(
             distance: currentDist,
             previous: prev.get(current),
         });
+        // Object.is covers a NaN vertex, `===` covers -0.
+        if (
+            goal !== undefined &&
+            (goal.vertex === popped || Object.is(goal.vertex, popped))
+        ) {
+            break;
+        }
 
         for (const [neighbor, rawWeight] of neighborEntries(
             graph,
@@ -1104,12 +1339,12 @@ export function dijkstra<V, E>(
                     : (rawWeight as unknown as number);
             if (typeof weight !== "number") {
                 throw new TypeError(
-                    `dijkstra() edge weight must be a number, received ${typeof weight}`
+                    `${name}() edge weight must be a number, received ${typeof weight}`
                 );
             }
             if (!Number.isFinite(weight) || weight < 0) {
                 throw new RangeError(
-                    `dijkstra() requires finite non-negative edge weights, received ${String(weight)}`
+                    `${name}() requires finite non-negative edge weights, received ${String(weight)}`
                 );
             }
             // getWeight may change the structure. neighbors() checks this itself.
