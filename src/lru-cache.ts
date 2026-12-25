@@ -303,8 +303,8 @@ export class LRUCache<K, V> {
         if (this.#version !== expectedVersion) {
             throw new Error("LRUCache was modified during iteration");
         }
-        for (const [key] of this.#order) {
-            yield key;
+        for (let node = this.#order.head; node; node = node.next) {
+            yield node.value[0];
             if (this.#version !== expectedVersion) {
                 throw new Error("LRUCache was modified during iteration");
             }
@@ -315,8 +315,8 @@ export class LRUCache<K, V> {
         if (this.#version !== expectedVersion) {
             throw new Error("LRUCache was modified during iteration");
         }
-        for (const [, value] of this.#order) {
-            yield value;
+        for (let node = this.#order.head; node; node = node.next) {
+            yield node.value[1];
             if (this.#version !== expectedVersion) {
                 throw new Error("LRUCache was modified during iteration");
             }
@@ -327,8 +327,8 @@ export class LRUCache<K, V> {
         if (this.#version !== expectedVersion) {
             throw new Error("LRUCache was modified during iteration");
         }
-        for (const [key, value] of this.#order) {
-            yield [key, value];
+        for (let node = this.#order.head; node; node = node.next) {
+            yield [node.value[0], node.value[1]];
             if (this.#version !== expectedVersion) {
                 throw new Error("LRUCache was modified during iteration");
             }
