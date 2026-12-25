@@ -1,0 +1,3455 @@
+{
+    "environment": {
+        "commit": "51707b8",
+        "command": "node benchmarks/compare/run.mjs",
+        "seed": 20261224,
+        "runtime": "node",
+        "runtimeVersion": "v26.15.1",
+        "engine": "V8",
+        "engineVersion": "14.6.202.34-node.59",
+        "os": "linux 7.3.9-ogc1.1.fc45.x86_64 (x64)",
+        "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+        "cpuCount": 16,
+        "memoryBytes": 67021565952,
+        "measurementMethod": "3 rounds x 10 trials after 5 warmups, one process per library and case, rotated order, setup excluded",
+        "timestamp": "2026-12-25T07:06:21.359Z"
+    },
+    "versions": {
+        "denque": "2.1.0",
+        "heap-js": "4.0.2",
+        "lru-cache": "11.6.6",
+        "mnemonist": "0.40.8",
+        "quick-lru": "8.0.0",
+        "sorted-btree": "2.2.0",
+        "tiny-lru": "13.1.1",
+        "tinyqueue": "3.0.0",
+        "stellar-ds": "2.2.0"
+    },
+    "results": [
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 15.64,
+                    "p95": 16.08,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 13.31,
+                    "p95": 14.8,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 13.07,
+                    "p95": 13.36,
+                    "hitRate": 1
+                },
+                "mnemonist LRUCache": {
+                    "p50": 8.31,
+                    "p95": 8.52,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 19.54,
+                    "p95": 20.07,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 9.2,
+                    "p95": 10.2,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 31.66,
+                    "p95": 34.71,
+                    "hitRate": 0.62756
+                },
+                "lru-cache": {
+                    "p50": 30.94,
+                    "p95": 32.22,
+                    "hitRate": 0.62756
+                },
+                "mnemonist LRUMap": {
+                    "p50": 25.2,
+                    "p95": 27.33,
+                    "hitRate": 0.62756
+                },
+                "mnemonist LRUCache": {
+                    "p50": 31.79,
+                    "p95": 32.39,
+                    "hitRate": 0.62756
+                },
+                "quick-lru": {
+                    "p50": 31.99,
+                    "p95": 34.36,
+                    "hitRate": 0.74916
+                },
+                "tiny-lru": {
+                    "p50": 33.16,
+                    "p95": 34.4,
+                    "hitRate": 0.62756
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "string",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 42.61,
+                    "p95": 43.4,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 17.94,
+                    "p95": 18.19,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 40.27,
+                    "p95": 40.68,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 46.83,
+                    "p95": 47.03,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 37.84,
+                    "p95": 38.89,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "string",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 57.4,
+                    "p95": 57.97,
+                    "hitRate": 0.62756
+                },
+                "lru-cache": {
+                    "p50": 40.9,
+                    "p95": 42.41,
+                    "hitRate": 0.62756
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 52.85,
+                    "p95": 53.93,
+                    "hitRate": 0.62756
+                },
+                "quick-lru": {
+                    "p50": 59.52,
+                    "p95": 64.44,
+                    "hitRate": 0.74916
+                },
+                "tiny-lru": {
+                    "p50": 61.5,
+                    "p95": 64.62,
+                    "hitRate": 0.62756
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 15.52,
+                    "p95": 16.38,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 14.28,
+                    "p95": 14.83,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 13.11,
+                    "p95": 14.29,
+                    "hitRate": 1
+                },
+                "mnemonist LRUCache": {
+                    "p50": 4.3,
+                    "p95": 4.97,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 19.49,
+                    "p95": 19.91,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 4.16,
+                    "p95": 4.27,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 33.23,
+                    "p95": 38.26,
+                    "hitRate": 0.62756
+                },
+                "lru-cache": {
+                    "p50": 33.57,
+                    "p95": 34.29,
+                    "hitRate": 0.62756
+                },
+                "mnemonist LRUMap": {
+                    "p50": 26.83,
+                    "p95": 27.71,
+                    "hitRate": 0.62756
+                },
+                "mnemonist LRUCache": {
+                    "p50": 17.45,
+                    "p95": 18.07,
+                    "hitRate": 0.62756
+                },
+                "quick-lru": {
+                    "p50": 33.7,
+                    "p95": 35.23,
+                    "hitRate": 0.74916
+                },
+                "tiny-lru": {
+                    "p50": 21,
+                    "p95": 22.5,
+                    "hitRate": 0.62756
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "number",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 42.74,
+                    "p95": 43.08,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 18.85,
+                    "p95": 19.78,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 40.95,
+                    "p95": 45.22,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 47.44,
+                    "p95": 50.42,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 35.91,
+                    "p95": 36.86,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "number",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 59.62,
+                    "p95": 63.66,
+                    "hitRate": 0.62756
+                },
+                "lru-cache": {
+                    "p50": 42.87,
+                    "p95": 44.14,
+                    "hitRate": 0.62756
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 55.73,
+                    "p95": 60.03,
+                    "hitRate": 0.62756
+                },
+                "quick-lru": {
+                    "p50": 61.71,
+                    "p95": 64.71,
+                    "hitRate": 0.74916
+                },
+                "tiny-lru": {
+                    "p50": 52.32,
+                    "p95": 55.22,
+                    "hitRate": 0.62756
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 14.8,
+                    "p95": 15.24,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 14.48,
+                    "p95": 15.25,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 12.21,
+                    "p95": 16.99,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 20.51,
+                    "p95": 20.89,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 32.37,
+                    "p95": 35.48,
+                    "hitRate": 0.62756
+                },
+                "lru-cache": {
+                    "p50": 31.6,
+                    "p95": 32.31,
+                    "hitRate": 0.62756
+                },
+                "mnemonist LRUMap": {
+                    "p50": 25.37,
+                    "p95": 27.58,
+                    "hitRate": 0.62756
+                },
+                "quick-lru": {
+                    "p50": 33.38,
+                    "p95": 34.83,
+                    "hitRate": 0.74916
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "object",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 42.74,
+                    "p95": 43.87,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 18.32,
+                    "p95": 19.22,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 41.7,
+                    "p95": 42.76,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 47.05,
+                    "p95": 47.47,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "object",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 57.39,
+                    "p95": 59.49,
+                    "hitRate": 0.62756
+                },
+                "lru-cache": {
+                    "p50": 40.47,
+                    "p95": 41.75,
+                    "hitRate": 0.62756
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 53.53,
+                    "p95": 55.35,
+                    "hitRate": 0.62756
+                },
+                "quick-lru": {
+                    "p50": 60.95,
+                    "p95": 63.42,
+                    "hitRate": 0.74916
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 34.55,
+                    "p95": 36.01,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 23.24,
+                    "p95": 25.68,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 21.12,
+                    "p95": 21.89,
+                    "hitRate": 1
+                },
+                "mnemonist LRUCache": {
+                    "p50": 18.97,
+                    "p95": 19.52,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 30.02,
+                    "p95": 33.74,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 23.67,
+                    "p95": 27.02,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 66.71,
+                    "p95": 79.27,
+                    "hitRate": 0.63487
+                },
+                "lru-cache": {
+                    "p50": 62.86,
+                    "p95": 72.9,
+                    "hitRate": 0.63487
+                },
+                "mnemonist LRUMap": {
+                    "p50": 50.49,
+                    "p95": 67.42,
+                    "hitRate": 0.63487
+                },
+                "mnemonist LRUCache": {
+                    "p50": 63.12,
+                    "p95": 65.52,
+                    "hitRate": 0.63487
+                },
+                "quick-lru": {
+                    "p50": 62.15,
+                    "p95": 91.62,
+                    "hitRate": 0.75629
+                },
+                "tiny-lru": {
+                    "p50": 65.28,
+                    "p95": 85.79,
+                    "hitRate": 0.63487
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 68.12,
+                    "p95": 69.56,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 32.13,
+                    "p95": 32.58,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 61.47,
+                    "p95": 66.89,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 81.14,
+                    "p95": 92.9,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 69.05,
+                    "p95": 75.55,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 104.61,
+                    "p95": 131.6,
+                    "hitRate": 0.63487
+                },
+                "lru-cache": {
+                    "p50": 78.27,
+                    "p95": 89.1,
+                    "hitRate": 0.63487
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 97.25,
+                    "p95": 109.56,
+                    "hitRate": 0.63487
+                },
+                "quick-lru": {
+                    "p50": 104.14,
+                    "p95": 121.04,
+                    "hitRate": 0.75629
+                },
+                "tiny-lru": {
+                    "p50": 105.33,
+                    "p95": 121.43,
+                    "hitRate": 0.63487
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 24.56,
+                    "p95": 24.88,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 17.05,
+                    "p95": 17.29,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 16.33,
+                    "p95": 16.91,
+                    "hitRate": 1
+                },
+                "mnemonist LRUCache": {
+                    "p50": 5.79,
+                    "p95": 5.89,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 23.15,
+                    "p95": 27.74,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 6.72,
+                    "p95": 7.27,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 49.73,
+                    "p95": 75.05,
+                    "hitRate": 0.63487
+                },
+                "lru-cache": {
+                    "p50": 45.69,
+                    "p95": 47.79,
+                    "hitRate": 0.63487
+                },
+                "mnemonist LRUMap": {
+                    "p50": 35.77,
+                    "p95": 42.01,
+                    "hitRate": 0.63487
+                },
+                "mnemonist LRUCache": {
+                    "p50": 24.94,
+                    "p95": 26.09,
+                    "hitRate": 0.63487
+                },
+                "quick-lru": {
+                    "p50": 48.25,
+                    "p95": 65.48,
+                    "hitRate": 0.75629
+                },
+                "tiny-lru": {
+                    "p50": 29.11,
+                    "p95": 37.25,
+                    "hitRate": 0.63487
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 52.1,
+                    "p95": 55.63,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 23.44,
+                    "p95": 25.5,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 48.13,
+                    "p95": 60.9,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 62.47,
+                    "p95": 69.75,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 38.54,
+                    "p95": 42.22,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 79.34,
+                    "p95": 90.71,
+                    "hitRate": 0.63487
+                },
+                "lru-cache": {
+                    "p50": 58.46,
+                    "p95": 75.7,
+                    "hitRate": 0.63487
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 73.64,
+                    "p95": 93.23,
+                    "hitRate": 0.63487
+                },
+                "quick-lru": {
+                    "p50": 84.55,
+                    "p95": 96.13,
+                    "hitRate": 0.75629
+                },
+                "tiny-lru": {
+                    "p50": 64.7,
+                    "p95": 88.76,
+                    "hitRate": 0.63487
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 28.17,
+                    "p95": 29.77,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 18.8,
+                    "p95": 19.29,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 17.39,
+                    "p95": 17.55,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 26.53,
+                    "p95": 31.33,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 56.47,
+                    "p95": 71.21,
+                    "hitRate": 0.63487
+                },
+                "lru-cache": {
+                    "p50": 51.66,
+                    "p95": 59.79,
+                    "hitRate": 0.63487
+                },
+                "mnemonist LRUMap": {
+                    "p50": 40.81,
+                    "p95": 45.82,
+                    "hitRate": 0.63487
+                },
+                "quick-lru": {
+                    "p50": 59.04,
+                    "p95": 81.53,
+                    "hitRate": 0.75629
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 58.65,
+                    "p95": 75.55,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 26.12,
+                    "p95": 31.74,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 52.76,
+                    "p95": 70.7,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 70.93,
+                    "p95": 77.29,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 92.59,
+                    "p95": 95.12,
+                    "hitRate": 0.63487
+                },
+                "lru-cache": {
+                    "p50": 66.29,
+                    "p95": 78.44,
+                    "hitRate": 0.63487
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 83.55,
+                    "p95": 90.21,
+                    "hitRate": 0.63487
+                },
+                "quick-lru": {
+                    "p50": 97.16,
+                    "p95": 113.64,
+                    "hitRate": 0.75629
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 61.83,
+                    "p95": 129.31,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 44.05,
+                    "p95": 44.52,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 42.41,
+                    "p95": 43.7,
+                    "hitRate": 1
+                },
+                "mnemonist LRUCache": {
+                    "p50": 26.41,
+                    "p95": 27.29,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 74.1,
+                    "p95": 88.57,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 32.52,
+                    "p95": 34.49,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 112.87,
+                    "p95": 219.09,
+                    "hitRate": 0.68153
+                },
+                "lru-cache": {
+                    "p50": 86.97,
+                    "p95": 89.49,
+                    "hitRate": 0.68153
+                },
+                "mnemonist LRUMap": {
+                    "p50": 74.83,
+                    "p95": 78.08,
+                    "hitRate": 0.68153
+                },
+                "mnemonist LRUCache": {
+                    "p50": 43.1,
+                    "p95": 44.52,
+                    "hitRate": 0.68153
+                },
+                "quick-lru": {
+                    "p50": 86.96,
+                    "p95": 122.33,
+                    "hitRate": 0.78649
+                },
+                "tiny-lru": {
+                    "p50": 51.48,
+                    "p95": 141.78,
+                    "hitRate": 0.68153
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "string",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 103.45,
+                    "p95": 108.25,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 60.35,
+                    "p95": 138.04,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 99.79,
+                    "p95": 101.53,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 131.67,
+                    "p95": 143.16,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 92.46,
+                    "p95": 96.22,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "string",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 147.81,
+                    "p95": 160.32,
+                    "hitRate": 0.68153
+                },
+                "lru-cache": {
+                    "p50": 102.87,
+                    "p95": 117.53,
+                    "hitRate": 0.68153
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 134.75,
+                    "p95": 148.6,
+                    "hitRate": 0.68153
+                },
+                "quick-lru": {
+                    "p50": 143.23,
+                    "p95": 151.23,
+                    "hitRate": 0.78649
+                },
+                "tiny-lru": {
+                    "p50": 107.38,
+                    "p95": 221.2,
+                    "hitRate": 0.68153
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 43.94,
+                    "p95": 58.01,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 32.39,
+                    "p95": 35.99,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 31.46,
+                    "p95": 35.69,
+                    "hitRate": 1
+                },
+                "mnemonist LRUCache": {
+                    "p50": 12.74,
+                    "p95": 14.58,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 58.81,
+                    "p95": 65.06,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 15.09,
+                    "p95": 18.74,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 83.22,
+                    "p95": 130.38,
+                    "hitRate": 0.68153
+                },
+                "lru-cache": {
+                    "p50": 75.31,
+                    "p95": 82.99,
+                    "hitRate": 0.68153
+                },
+                "mnemonist LRUMap": {
+                    "p50": 63.07,
+                    "p95": 66.33,
+                    "hitRate": 0.68153
+                },
+                "mnemonist LRUCache": {
+                    "p50": 78.97,
+                    "p95": 123.85,
+                    "hitRate": 0.68153
+                },
+                "quick-lru": {
+                    "p50": 69.73,
+                    "p95": 88.61,
+                    "hitRate": 0.78649
+                },
+                "tiny-lru": {
+                    "p50": 92.16,
+                    "p95": 116.88,
+                    "hitRate": 0.68153
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "number",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 80.2,
+                    "p95": 82.36,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 42.17,
+                    "p95": 44.97,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 78.1,
+                    "p95": 80.94,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 100.2,
+                    "p95": 107.38,
+                    "hitRate": 1
+                },
+                "tiny-lru": {
+                    "p50": 54.84,
+                    "p95": 57.43,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "number",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 123.75,
+                    "p95": 132.35,
+                    "hitRate": 0.68153
+                },
+                "lru-cache": {
+                    "p50": 90.37,
+                    "p95": 99.32,
+                    "hitRate": 0.68153
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 114.1,
+                    "p95": 119.99,
+                    "hitRate": 0.68153
+                },
+                "quick-lru": {
+                    "p50": 115.18,
+                    "p95": 130.72,
+                    "hitRate": 0.78649
+                },
+                "tiny-lru": {
+                    "p50": 127.97,
+                    "p95": 137.4,
+                    "hitRate": 0.68153
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 51.28,
+                    "p95": 100.1,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 37.03,
+                    "p95": 40.09,
+                    "hitRate": 1
+                },
+                "mnemonist LRUMap": {
+                    "p50": 36.48,
+                    "p95": 38.1,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 65.91,
+                    "p95": 115.95,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 95.14,
+                    "p95": 137.1,
+                    "hitRate": 0.68153
+                },
+                "lru-cache": {
+                    "p50": 83.24,
+                    "p95": 92.32,
+                    "hitRate": 0.68153
+                },
+                "mnemonist LRUMap": {
+                    "p50": 74.58,
+                    "p95": 86.1,
+                    "hitRate": 0.68153
+                },
+                "quick-lru": {
+                    "p50": 81.42,
+                    "p95": 91.08,
+                    "hitRate": 0.78649
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "object",
+            "mode": "ttl",
+            "workload": "hit",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 92.44,
+                    "p95": 101.32,
+                    "hitRate": 1
+                },
+                "lru-cache": {
+                    "p50": 50.97,
+                    "p95": 53.02,
+                    "hitRate": 1
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 86.95,
+                    "p95": 93.59,
+                    "hitRate": 1
+                },
+                "quick-lru": {
+                    "p50": 114.79,
+                    "p95": 137.57,
+                    "hitRate": 1
+                }
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "object",
+            "mode": "ttl",
+            "workload": "mixed",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 137.27,
+                    "p95": 147.54,
+                    "hitRate": 0.68153
+                },
+                "lru-cache": {
+                    "p50": 98.61,
+                    "p95": 111.26,
+                    "hitRate": 0.68153
+                },
+                "lru-cache (exact clock)": {
+                    "p50": 124.06,
+                    "p95": 141.32,
+                    "hitRate": 0.68153
+                },
+                "quick-lru": {
+                    "p50": 130.79,
+                    "p95": 163.44,
+                    "hitRate": 0.78649
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 3.02,
+                    "p95": 7.17
+                },
+                "heap-js": {
+                    "p50": 11.29,
+                    "p95": 20.04
+                },
+                "mnemonist": {
+                    "p50": 3.54,
+                    "p95": 4.83
+                },
+                "tinyqueue": {
+                    "p50": 2.86,
+                    "p95": 4.55
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 6.67,
+                    "p95": 7.11
+                },
+                "heap-js": {
+                    "p50": 12.89,
+                    "p95": 27.25
+                },
+                "mnemonist": {
+                    "p50": 6.41,
+                    "p95": 7.08
+                },
+                "tinyqueue": {
+                    "p50": 7.4,
+                    "p95": 8.36
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 12.4,
+                    "p95": 13.07
+                },
+                "heap-js": {
+                    "p50": 21.73,
+                    "p95": 26.25
+                },
+                "mnemonist": {
+                    "p50": 13.15,
+                    "p95": 13.42
+                },
+                "tinyqueue": {
+                    "p50": 14.21,
+                    "p95": 14.39
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 9,
+                    "p95": 10.1
+                },
+                "heap-js": {
+                    "p50": 19.68,
+                    "p95": 30.58
+                },
+                "mnemonist": {
+                    "p50": 11.59,
+                    "p95": 12.16
+                },
+                "tinyqueue": {
+                    "p50": 8.95,
+                    "p95": 9.26
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 36.74,
+                    "p95": 38.06
+                },
+                "heap-js": {
+                    "p50": 44.77,
+                    "p95": 81.29
+                },
+                "mnemonist": {
+                    "p50": 35.44,
+                    "p95": 38.82
+                },
+                "tinyqueue": {
+                    "p50": 39.14,
+                    "p95": 41.73
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 84.97,
+                    "p95": 86.09
+                },
+                "heap-js": {
+                    "p50": 89.79,
+                    "p95": 94.55
+                },
+                "mnemonist": {
+                    "p50": 75.06,
+                    "p95": 78.77
+                },
+                "tinyqueue": {
+                    "p50": 85.5,
+                    "p95": 87.92
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 3.18,
+                    "p95": 4.04
+                },
+                "heap-js": {
+                    "p50": 14.38,
+                    "p95": 22.36
+                },
+                "mnemonist": {
+                    "p50": 5.58,
+                    "p95": 6.09
+                },
+                "tinyqueue": {
+                    "p50": 3.47,
+                    "p95": 4.62
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 8.47,
+                    "p95": 12.51
+                },
+                "heap-js": {
+                    "p50": 16.83,
+                    "p95": 43.49
+                },
+                "mnemonist": {
+                    "p50": 10.03,
+                    "p95": 12.12
+                },
+                "tinyqueue": {
+                    "p50": 10.41,
+                    "p95": 13.56
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 18.85,
+                    "p95": 22.14
+                },
+                "heap-js": {
+                    "p50": 26.42,
+                    "p95": 27.29
+                },
+                "mnemonist": {
+                    "p50": 19.94,
+                    "p95": 22.99
+                },
+                "tinyqueue": {
+                    "p50": 20.14,
+                    "p95": 23.3
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 3.31,
+                    "p95": 7.94
+                },
+                "heap-js": {
+                    "p50": 11.63,
+                    "p95": 20.38
+                },
+                "mnemonist": {
+                    "p50": 3.47,
+                    "p95": 6.05
+                },
+                "tinyqueue": {
+                    "p50": 2.86,
+                    "p95": 4.66
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 27.72,
+                    "p95": 30.18
+                },
+                "heap-js": {
+                    "p50": 33.73,
+                    "p95": 40.42
+                },
+                "mnemonist": {
+                    "p50": 27.58,
+                    "p95": 32.31
+                },
+                "tinyqueue": {
+                    "p50": 29.5,
+                    "p95": 30.9
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 31.96,
+                    "p95": 32.81
+                },
+                "heap-js": {
+                    "p50": 42.55,
+                    "p95": 48.57
+                },
+                "mnemonist": {
+                    "p50": 33.74,
+                    "p95": 34.66
+                },
+                "tinyqueue": {
+                    "p50": 34.45,
+                    "p95": 35.82
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 17.89,
+                    "p95": 21.18
+                },
+                "heap-js": {
+                    "p50": 21.45,
+                    "p95": 36.84
+                },
+                "mnemonist": {
+                    "p50": 15.59,
+                    "p95": 37.68
+                },
+                "tinyqueue": {
+                    "p50": 14.74,
+                    "p95": 16.14
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 125.06,
+                    "p95": 130.37
+                },
+                "heap-js": {
+                    "p50": 129.59,
+                    "p95": 132.27
+                },
+                "mnemonist": {
+                    "p50": 108.68,
+                    "p95": 117.45
+                },
+                "tinyqueue": {
+                    "p50": 126.24,
+                    "p95": 128.53
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 205.11,
+                    "p95": 228.45
+                },
+                "heap-js": {
+                    "p50": 214.16,
+                    "p95": 243.97
+                },
+                "mnemonist": {
+                    "p50": 174.89,
+                    "p95": 177.3
+                },
+                "tinyqueue": {
+                    "p50": 210.95,
+                    "p95": 215.34
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 7.06,
+                    "p95": 13.08
+                },
+                "heap-js": {
+                    "p50": 17.19,
+                    "p95": 23.97
+                },
+                "mnemonist": {
+                    "p50": 4.23,
+                    "p95": 17.07
+                },
+                "tinyqueue": {
+                    "p50": 4.76,
+                    "p95": 19.03
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 40.17,
+                    "p95": 44.02
+                },
+                "heap-js": {
+                    "p50": 46.99,
+                    "p95": 57.65
+                },
+                "mnemonist": {
+                    "p50": 39.77,
+                    "p95": 41.22
+                },
+                "tinyqueue": {
+                    "p50": 41.51,
+                    "p95": 45.73
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 49.55,
+                    "p95": 55.99
+                },
+                "heap-js": {
+                    "p50": 60.55,
+                    "p95": 61.01
+                },
+                "mnemonist": {
+                    "p50": 51.13,
+                    "p95": 54.03
+                },
+                "tinyqueue": {
+                    "p50": 51.71,
+                    "p95": 56.06
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 12.54,
+                    "p95": 16.33
+                },
+                "heap-js": {
+                    "p50": 17.68,
+                    "p95": 30.62
+                },
+                "mnemonist": {
+                    "p50": 6.46,
+                    "p95": 7.73
+                },
+                "tinyqueue": {
+                    "p50": 5.29,
+                    "p95": 6.01
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 37.44,
+                    "p95": 37.96
+                },
+                "heap-js": {
+                    "p50": 42.41,
+                    "p95": 47.84
+                },
+                "mnemonist": {
+                    "p50": 37.45,
+                    "p95": 38.28
+                },
+                "tinyqueue": {
+                    "p50": 38.72,
+                    "p95": 39.45
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 60.19,
+                    "p95": 63.68
+                },
+                "heap-js": {
+                    "p50": 70.9,
+                    "p95": 83.39
+                },
+                "mnemonist": {
+                    "p50": 64.46,
+                    "p95": 69.16
+                },
+                "tinyqueue": {
+                    "p50": 63.13,
+                    "p95": 65.27
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 23.78,
+                    "p95": 28.31
+                },
+                "heap-js": {
+                    "p50": 35.63,
+                    "p95": 80.46
+                },
+                "mnemonist": {
+                    "p50": 20.25,
+                    "p95": 22.39
+                },
+                "tinyqueue": {
+                    "p50": 18.89,
+                    "p95": 21.62
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 197.8,
+                    "p95": 263.78
+                },
+                "heap-js": {
+                    "p50": 202.83,
+                    "p95": 212.65
+                },
+                "mnemonist": {
+                    "p50": 172.23,
+                    "p95": 179.86
+                },
+                "tinyqueue": {
+                    "p50": 198.39,
+                    "p95": 202.6
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 383.81,
+                    "p95": 499.21
+                },
+                "heap-js": {
+                    "p50": 384.22,
+                    "p95": 409.1
+                },
+                "mnemonist": {
+                    "p50": 344.2,
+                    "p95": 351.8
+                },
+                "tinyqueue": {
+                    "p50": 394.96,
+                    "p95": 407.83
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 16.18,
+                    "p95": 46.41
+                },
+                "heap-js": {
+                    "p50": 17.2,
+                    "p95": 24.38
+                },
+                "mnemonist": {
+                    "p50": 8.84,
+                    "p95": 27.24
+                },
+                "tinyqueue": {
+                    "p50": 7.42,
+                    "p95": 23.88
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "push-pop",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 63.2,
+                    "p95": 64.37
+                },
+                "heap-js": {
+                    "p50": 69.06,
+                    "p95": 71.7
+                },
+                "mnemonist": {
+                    "p50": 62.65,
+                    "p95": 64.3
+                },
+                "tinyqueue": {
+                    "p50": 64.89,
+                    "p95": 65.76
+                }
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "replace-top",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 106.56,
+                    "p95": 113.35
+                },
+                "heap-js": {
+                    "p50": 123.11,
+                    "p95": 135.97
+                },
+                "mnemonist": {
+                    "p50": 112.79,
+                    "p95": 188.9
+                },
+                "tinyqueue": {
+                    "p50": 111.97,
+                    "p95": 179.22
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "steady",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 3.75,
+                    "p95": 3.97
+                },
+                "denque": {
+                    "p50": 2.84,
+                    "p95": 3.02
+                },
+                "mnemonist": {
+                    "p50": 2.94,
+                    "p95": 3.27
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "fill-drain",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.22,
+                    "p95": 5.36
+                },
+                "denque": {
+                    "p50": 3.55,
+                    "p95": 3.7
+                },
+                "mnemonist": {
+                    "p50": 2.16,
+                    "p95": 2.77
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "steady",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 2.04,
+                    "p95": 2.1
+                },
+                "denque": {
+                    "p50": 2.93,
+                    "p95": 3.84
+                },
+                "mnemonist": {
+                    "p50": 3.43,
+                    "p95": 3.58
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "fill-drain",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 3.91,
+                    "p95": 5.23
+                },
+                "denque": {
+                    "p50": 2.89,
+                    "p95": 3.11
+                },
+                "mnemonist": {
+                    "p50": 2.27,
+                    "p95": 3.05
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "steady",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 3.65,
+                    "p95": 3.87
+                },
+                "denque": {
+                    "p50": 2.31,
+                    "p95": 2.32
+                },
+                "mnemonist": {
+                    "p50": 2.76,
+                    "p95": 3.21
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "fill-drain",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.7,
+                    "p95": 4.88
+                },
+                "denque": {
+                    "p50": 3.64,
+                    "p95": 4.3
+                },
+                "mnemonist": {
+                    "p50": 2.43,
+                    "p95": 2.57
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "steady",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 2.55,
+                    "p95": 2.72
+                },
+                "denque": {
+                    "p50": 2.83,
+                    "p95": 3.35
+                },
+                "mnemonist": {
+                    "p50": 3.11,
+                    "p95": 3.52
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "fill-drain",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 5.79,
+                    "p95": 6.1
+                },
+                "denque": {
+                    "p50": 3.03,
+                    "p95": 4.86
+                },
+                "mnemonist": {
+                    "p50": 3.81,
+                    "p95": 4.11
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "steady",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 3.47,
+                    "p95": 3.83
+                },
+                "denque": {
+                    "p50": 2.31,
+                    "p95": 2.32
+                },
+                "mnemonist": {
+                    "p50": 4.02,
+                    "p95": 10.35
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "fill-drain",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.97,
+                    "p95": 6.94
+                },
+                "denque": {
+                    "p50": 3.78,
+                    "p95": 4.85
+                },
+                "mnemonist": {
+                    "p50": 3.61,
+                    "p95": 4.72
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "steady",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 2.54,
+                    "p95": 2.58
+                },
+                "denque": {
+                    "p50": 1.62,
+                    "p95": 2.47
+                },
+                "mnemonist": {
+                    "p50": 3.69,
+                    "p95": 5.82
+                }
+            }
+        },
+        {
+            "category": "queue",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "fill-drain",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.81,
+                    "p95": 6.41
+                },
+                "denque": {
+                    "p50": 2.76,
+                    "p95": 3.33
+                },
+                "mnemonist": {
+                    "p50": 4.81,
+                    "p95": 5.35
+                }
+            }
+        },
+        {
+            "category": "deque",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "both-ends",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.29,
+                    "p95": 4.57
+                },
+                "denque": {
+                    "p50": 4.26,
+                    "p95": 4.37
+                },
+                "mnemonist FixedDeque": {
+                    "p50": 3.45,
+                    "p95": 3.53
+                }
+            }
+        },
+        {
+            "category": "deque",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "both-ends",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.05,
+                    "p95": 4.52
+                },
+                "denque": {
+                    "p50": 3.94,
+                    "p95": 3.99
+                },
+                "mnemonist FixedDeque": {
+                    "p50": 3.56,
+                    "p95": 3.62
+                }
+            }
+        },
+        {
+            "category": "deque",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "both-ends",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.3,
+                    "p95": 4.74
+                },
+                "denque": {
+                    "p50": 4.23,
+                    "p95": 4.4
+                },
+                "mnemonist FixedDeque": {
+                    "p50": 3.45,
+                    "p95": 3.52
+                }
+            }
+        },
+        {
+            "category": "deque",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "both-ends",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.01,
+                    "p95": 4.13
+                },
+                "denque": {
+                    "p50": 3.85,
+                    "p95": 3.88
+                },
+                "mnemonist FixedDeque": {
+                    "p50": 3.51,
+                    "p95": 3.55
+                }
+            }
+        },
+        {
+            "category": "deque",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "both-ends",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.29,
+                    "p95": 5.02
+                },
+                "denque": {
+                    "p50": 4.23,
+                    "p95": 4.49
+                },
+                "mnemonist FixedDeque": {
+                    "p50": 3.46,
+                    "p95": 3.5
+                }
+            }
+        },
+        {
+            "category": "deque",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "workload": "both-ends",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 4.03,
+                    "p95": 4.11
+                },
+                "denque": {
+                    "p50": 3.9,
+                    "p95": 3.94
+                },
+                "mnemonist FixedDeque": {
+                    "p50": 3.56,
+                    "p95": 3.96
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 10.55,
+                    "p95": 13.04
+                },
+                "sorted-btree": {
+                    "p50": 43.06,
+                    "p95": 44.13
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 20.61,
+                    "p95": 20.76
+                },
+                "sorted-btree": {
+                    "p50": 27.49,
+                    "p95": 27.76
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "floor",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 26.41,
+                    "p95": 28.79
+                },
+                "sorted-btree": {
+                    "p50": 37.12,
+                    "p95": 42.16
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "range",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 13.6,
+                    "p95": 14.1
+                },
+                "sorted-btree": {
+                    "p50": 4.87,
+                    "p95": 5.05
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "iterate",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 11.86,
+                    "p95": 15.83
+                },
+                "sorted-btree": {
+                    "p50": 16.78,
+                    "p95": 17.29
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 10.91,
+                    "p95": 13.88
+                },
+                "sorted-btree": {
+                    "p50": 54.95,
+                    "p95": 74.79
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 36.05,
+                    "p95": 36.76
+                },
+                "sorted-btree": {
+                    "p50": 81.75,
+                    "p95": 83.73
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 48.51,
+                    "p95": 50.68
+                },
+                "sorted-btree": {
+                    "p50": 60.22,
+                    "p95": 61.68
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "floor",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 55.67,
+                    "p95": 57.43
+                },
+                "sorted-btree": {
+                    "p50": 72.14,
+                    "p95": 75.37
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "range",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 16.5,
+                    "p95": 16.75
+                },
+                "sorted-btree": {
+                    "p50": 8.53,
+                    "p95": 9.24
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "iterate",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 10.71,
+                    "p95": 11.21
+                },
+                "sorted-btree": {
+                    "p50": 5.89,
+                    "p95": 6.06
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 28.05,
+                    "p95": 31.3
+                },
+                "sorted-btree": {
+                    "p50": 85.94,
+                    "p95": 87.86
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 69.23,
+                    "p95": 75.85
+                },
+                "sorted-btree": {
+                    "p50": 113.3,
+                    "p95": 119.91
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 57.68,
+                    "p95": 60.07
+                },
+                "sorted-btree": {
+                    "p50": 65.7,
+                    "p95": 67.54
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "floor",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 65.61,
+                    "p95": 70.36
+                },
+                "sorted-btree": {
+                    "p50": 78.48,
+                    "p95": 86.45
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "range",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 18.59,
+                    "p95": 27.94
+                },
+                "sorted-btree": {
+                    "p50": 6.14,
+                    "p95": 6.96
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "iterate",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 15.53,
+                    "p95": 24.4
+                },
+                "sorted-btree": {
+                    "p50": 17.51,
+                    "p95": 25.79
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 73.8,
+                    "p95": 74.66
+                },
+                "sorted-btree": {
+                    "p50": 126.88,
+                    "p95": 147.76
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 153.04,
+                    "p95": 156.27
+                },
+                "sorted-btree": {
+                    "p50": 221,
+                    "p95": 223.13
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 148.09,
+                    "p95": 151.51
+                },
+                "sorted-btree": {
+                    "p50": 162.21,
+                    "p95": 167.51
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "floor",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 167,
+                    "p95": 172.71
+                },
+                "sorted-btree": {
+                    "p50": 185.04,
+                    "p95": 200.1
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "range",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 32.05,
+                    "p95": 34.57
+                },
+                "sorted-btree": {
+                    "p50": 15.19,
+                    "p95": 20.34
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "iterate",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 15.32,
+                    "p95": 16.01
+                },
+                "sorted-btree": {
+                    "p50": 6,
+                    "p95": 6.38
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 139.92,
+                    "p95": 141.54
+                },
+                "sorted-btree": {
+                    "p50": 218.8,
+                    "p95": 221.99
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 131.84,
+                    "p95": 142.84
+                },
+                "sorted-btree": {
+                    "p50": 156.22,
+                    "p95": 172.41
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 116.67,
+                    "p95": 119.17
+                },
+                "sorted-btree": {
+                    "p50": 105.05,
+                    "p95": 112.48
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "floor",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 124.13,
+                    "p95": 130.55
+                },
+                "sorted-btree": {
+                    "p50": 127.28,
+                    "p95": 136.4
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "range",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 30.52,
+                    "p95": 41.42
+                },
+                "sorted-btree": {
+                    "p50": 8.22,
+                    "p95": 9.29
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "iterate",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 24.35,
+                    "p95": 35.5
+                },
+                "sorted-btree": {
+                    "p50": 18.4,
+                    "p95": 21.21
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 119.22,
+                    "p95": 123.64
+                },
+                "sorted-btree": {
+                    "p50": 203.7,
+                    "p95": 224.7
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 282.36,
+                    "p95": 343.55
+                },
+                "sorted-btree": {
+                    "p50": 346.61,
+                    "p95": 350.94
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 276,
+                    "p95": 331.61
+                },
+                "sorted-btree": {
+                    "p50": 293.89,
+                    "p95": 297.9
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "floor",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 299.6,
+                    "p95": 356.45
+                },
+                "sorted-btree": {
+                    "p50": 325.33,
+                    "p95": 331.52
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "range",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 46.22,
+                    "p95": 108.75
+                },
+                "sorted-btree": {
+                    "p50": 21.34,
+                    "p95": 21.81
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "iterate",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 23.48,
+                    "p95": 85.98
+                },
+                "sorted-btree": {
+                    "p50": 8.44,
+                    "p95": 11.13
+                }
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 240.19,
+                    "p95": 251.97
+                },
+                "sorted-btree": {
+                    "p50": 342.03,
+                    "p95": 354.97
+                }
+            }
+        }
+    ],
+    "memory": [
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 19403,
+                "lru-cache": 10777,
+                "mnemonist LRUMap": 9664,
+                "mnemonist LRUCache": 8656,
+                "quick-lru": 12899,
+                "tiny-lru": 12827
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "string",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 14702,
+                "lru-cache": 13099,
+                "lru-cache (exact clock)": 12827,
+                "quick-lru": 15028,
+                "tiny-lru": 14428
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 19403,
+                "lru-cache": 10776,
+                "mnemonist LRUMap": 9664,
+                "mnemonist LRUCache": 4767,
+                "quick-lru": 12900,
+                "tiny-lru": 9065
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "number",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 14702,
+                "lru-cache": 13100,
+                "lru-cache (exact clock)": 12821,
+                "quick-lru": 15028,
+                "tiny-lru": 10667
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 19403,
+                "lru-cache": 10777,
+                "mnemonist LRUMap": 9664,
+                "quick-lru": 12899
+            }
+        },
+        {
+            "category": "lru",
+            "size": "small",
+            "keyType": "object",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 14702,
+                "lru-cache": 13099,
+                "lru-cache (exact clock)": 12823,
+                "quick-lru": 15028
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 2120647,
+                "lru-cache": 1141271,
+                "mnemonist LRUMap": 1118341,
+                "mnemonist LRUCache": 594106,
+                "quick-lru": 1029701,
+                "tiny-lru": 1035078
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 1401174,
+                "lru-cache": 1303887,
+                "lru-cache (exact clock)": 1305293,
+                "quick-lru": 1210905,
+                "tiny-lru": 1194858
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 2120430,
+                "lru-cache": 1141495,
+                "mnemonist LRUMap": 1118338,
+                "mnemonist LRUCache": 429986,
+                "quick-lru": 1029550,
+                "tiny-lru": 869442
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 1401232,
+                "lru-cache": 1304269,
+                "lru-cache (exact clock)": 1304616,
+                "quick-lru": 1211301,
+                "tiny-lru": 1029699
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 2120380,
+                "lru-cache": 1141105,
+                "mnemonist LRUMap": 1118052,
+                "quick-lru": 1029009
+            }
+        },
+        {
+            "category": "lru",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 1401008,
+                "lru-cache": 1304295,
+                "lru-cache (exact clock)": 1304469,
+                "quick-lru": 1210708
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 19346040,
+                "lru-cache": 10148456,
+                "mnemonist LRUMap": 9741928,
+                "mnemonist LRUCache": 8693384,
+                "quick-lru": 12196664,
+                "tiny-lru": 12695192
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "string",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 12836752,
+                "lru-cache": 11754440,
+                "lru-cache (exact clock)": 11759656,
+                "quick-lru": 14137176,
+                "tiny-lru": 14295464
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 19342600,
+                "lru-cache": 10147432,
+                "mnemonist LRUMap": 9741792,
+                "mnemonist LRUCache": 4676184,
+                "quick-lru": 12197768,
+                "tiny-lru": 8681728
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "number",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 12836728,
+                "lru-cache": 11752576,
+                "lru-cache (exact clock)": 11755400,
+                "quick-lru": 14135864,
+                "tiny-lru": 10282872
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 19341744,
+                "lru-cache": 10147120,
+                "mnemonist LRUMap": 9742184,
+                "quick-lru": 12196544
+            }
+        },
+        {
+            "category": "lru",
+            "size": "large",
+            "keyType": "object",
+            "mode": "ttl",
+            "libraries": {
+                "stellar-ds": 12836416,
+                "lru-cache": 11749776,
+                "lru-cache (exact clock)": 11753504,
+                "quick-lru": 14137192
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1261,
+                "heap-js": 1096,
+                "mnemonist": 939,
+                "tinyqueue": 927
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1266,
+                "heap-js": 1098,
+                "mnemonist": 953,
+                "tinyqueue": 932
+            }
+        },
+        {
+            "category": "heap",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1265,
+                "heap-js": 1097,
+                "mnemonist": 942,
+                "tinyqueue": 923
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 80351,
+                "heap-js": 81187,
+                "mnemonist": 80977,
+                "tinyqueue": 80603
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 79870,
+                "heap-js": 80272,
+                "mnemonist": 80125,
+                "tinyqueue": 80071
+            }
+        },
+        {
+            "category": "heap",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 80974,
+                "heap-js": 81389,
+                "mnemonist": 81061,
+                "tinyqueue": 80754
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 906144,
+                "heap-js": 791008,
+                "mnemonist": 787776,
+                "tinyqueue": 790640
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 916392,
+                "heap-js": 800744,
+                "mnemonist": 800104,
+                "tinyqueue": 800168
+            }
+        },
+        {
+            "category": "heap",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 904104,
+                "heap-js": 788504,
+                "mnemonist": 799984,
+                "tinyqueue": 788240
+            }
+        },
+        {
+            "category": "queue",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1238,
+                "denque": 1329,
+                "mnemonist": 1241
+            }
+        },
+        {
+            "category": "queue",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1229,
+                "denque": 1330,
+                "mnemonist": 1239
+            }
+        },
+        {
+            "category": "queue",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 131590,
+                "denque": 131560,
+                "mnemonist": 79806
+            }
+        },
+        {
+            "category": "queue",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 131650,
+                "denque": 131398,
+                "mnemonist": 79420
+            }
+        },
+        {
+            "category": "queue",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1049432,
+                "denque": 1052224,
+                "mnemonist": 915992
+            }
+        },
+        {
+            "category": "queue",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1037632,
+                "denque": 1055608,
+                "mnemonist": 910472
+            }
+        },
+        {
+            "category": "deque",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1174,
+                "denque": 1329,
+                "mnemonist FixedDeque": 949
+            }
+        },
+        {
+            "category": "deque",
+            "size": "small",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1176,
+                "denque": 1330,
+                "mnemonist FixedDeque": 947
+            }
+        },
+        {
+            "category": "deque",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 131742,
+                "denque": 131320,
+                "mnemonist FixedDeque": 80499
+            }
+        },
+        {
+            "category": "deque",
+            "size": "medium",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 131528,
+                "denque": 131398,
+                "mnemonist FixedDeque": 80579
+            }
+        },
+        {
+            "category": "deque",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1040344,
+                "denque": 1052224,
+                "mnemonist FixedDeque": 795272
+            }
+        },
+        {
+            "category": "deque",
+            "size": "large",
+            "keyType": "object",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1036944,
+                "denque": 1055608,
+                "mnemonist FixedDeque": 793784
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 7331,
+                "sorted-btree": 3846
+            }
+        },
+        {
+            "category": "map",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 7322,
+                "sorted-btree": 3844
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 723434,
+                "sorted-btree": 357555
+            }
+        },
+        {
+            "category": "map",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 720651,
+                "sorted-btree": 361126
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "number",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 7200632,
+                "sorted-btree": 3513368
+            }
+        },
+        {
+            "category": "map",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 7194208,
+                "sorted-btree": 3509576
+            }
+        }
+    ]
+}

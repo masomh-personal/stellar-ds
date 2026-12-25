@@ -1,0 +1,38 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "stellar-ds-compare",
+      "dependencies": {
+        "denque": "2.1.0",
+        "heap-js": "4.0.2",
+        "lru-cache": "11.6.6",
+        "mnemonist": "0.40.8",
+        "quick-lru": "8.0.0",
+        "sorted-btree": "2.2.0",
+        "tiny-lru": "13.1.1",
+        "tinyqueue": "3.0.0",
+      },
+    },
+  },
+  "packages": {
+    "denque": ["denque@2.1.0", "", {}, "sha512-HVQE3AAb/pxF8fQAoiqpvg9i3evqug3hoiwakOyZAwJm+6vZehbkYXZ0l4JxS+I3QxM97v5aaRNhj8v5oBhekw=="],
+
+    "heap-js": ["heap-js@4.0.2", "", {}, "sha512-GW007t1x7+FdQWAooawGIo2yje1qrPp+kFn8wOEzZ45rhhpU3EDnw9OX0Piz+F/Xg2snbFSU+Xr7bV9vYxkV1A=="],
+
+    "lru-cache": ["lru-cache@11.6.6", "", {}, "sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw=="],
+
+    "mnemonist": ["mnemonist@0.40.8", "", { "dependencies": { "obliterator": "^2.0.4" } }, "sha512-tebbu8e/W45Nz7USfGcmnHUiOcNsXa9Mow8eb0UPwOk3gu6grw0/2+SefXBJCgDQpE9mdn7dNUMJBra9mcRUVw=="],
+
+    "obliterator": ["obliterator@2.0.5", "", {}, "sha512-42CPE9AhahZRsMNslczq0ctAEtqk8Eka26QofnqC346BZdHDySk3LWka23LI7ULIw11NmltpiLagIq8gBozxTw=="],
+
+    "quick-lru": ["quick-lru@8.0.0", "", {}, "sha512-wuV1TowawrTfnwGvYbjYE1vwKAO0yO0rcEgHz0y9/Lz+v79WqQtRLLpLYYCZJY/tacCb9zVDMDJCJ04DKVZgfg=="],
+
+    "sorted-btree": ["sorted-btree@2.2.0", "", {}, "sha512-qb7+A46VjLVkvdvd4k3vUhn2cEyNHGnREd6RApj6TMs+YkjwwwGuZJ3vjfg7I+DwLt+1doKpj3DgCggpuz0YJw=="],
+
+    "tiny-lru": ["tiny-lru@13.1.1", "", {}, "sha512-5yPLGQspKXPoVMbUj+o/JWV3FJA1WdQAtU7CWvHb+B+RSInhzGs+W2H6FOt3Z0uNnf2DC8BJExJa7AWPW1bzFw=="],
+
+    "tinyqueue": ["tinyqueue@3.0.0", "", {}, "sha512-gRa9gwYU3ECmQYv3lslts5hxuIa90veaEcxDYuu3QGOIAEM2mOZkVHp48ANJuu1CURtRdHKUBY5Lm1tHV+sD4g=="],
+  }
+}
