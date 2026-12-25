@@ -11,16 +11,16 @@ export const fifoRows = [
         label: "Queue<T> (d=10, alternating)",
         detail: "smi · p50 / p95 per op",
         href: "/api/classes/queue/",
-        node: { time: "4.5 / 5.0 ns", rate: "222M/s", highlight: true },
-        bun: { time: "7.5 / 8.2 ns", rate: "133M/s" },
+        node: { time: "4.4 / 4.5 ns", rate: "227M/s", highlight: true },
+        bun: { time: "7.3 / 7.4 ns", rate: "137M/s" },
         speedup: "1.2x vs shift",
         speedupTier: "log",
     },
     {
         label: "Array.shift (d=10, alternating)",
         detail: "smi · native wins on Bun at tiny depth",
-        node: { time: "5.6 / 6.1 ns", rate: "179M/s" },
-        bun: { time: "2.7 / 5.1 ns", rate: "370M/s", highlight: true },
+        node: { time: "5.4 / 5.9 ns", rate: "185M/s" },
+        bun: { time: "2.5 / 4.3 ns", rate: "400M/s", highlight: true },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -28,24 +28,24 @@ export const fifoRows = [
         label: "Queue<T> (d=10k, alternating)",
         detail: "object-ref · steady-state p50 / p95",
         href: "/api/classes/queue/",
-        node: { time: "4.9 / 5.3 ns", rate: "204M/s", highlight: true },
-        bun: { time: "2.6 / 2.8 ns", rate: "385M/s" },
-        speedup: "3.2x vs shift",
+        node: { time: "4.8 / 4.8 ns", rate: "208M/s", highlight: true },
+        bun: { time: "2.5 / 2.6 ns", rate: "400M/s" },
+        speedup: "3.3x vs shift",
         speedupTier: "fast",
     },
     {
         label: "ArrayHeadPointer (d=10k, alternating)",
         detail: "object-ref · cleared slots + compaction",
-        node: { time: "6.9 / 9.8 ns", rate: "145M/s" },
-        bun: { time: "2.1 / 4.3 ns", rate: "476M/s", highlight: true },
-        speedup: "2.3x vs shift",
+        node: { time: "6.5 / 8.3 ns", rate: "154M/s" },
+        bun: { time: "2.0 / 3.2 ns", rate: "500M/s", highlight: true },
+        speedup: "2.5x vs shift",
         speedupTier: "log",
     },
     {
         label: "Array.shift (d=10k, alternating)",
         detail: "object-ref · native naive baseline",
-        node: { time: "15.9 / 16.0 ns", rate: "63M/s" },
-        bun: { time: "15.7 / 17.5 ns", rate: "64M/s" },
+        node: { time: "16.0 / 16.2 ns", rate: "63M/s" },
+        bun: { time: "15.5 / 17.3 ns", rate: "65M/s" },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -53,16 +53,16 @@ export const fifoRows = [
         label: "Queue<T> (d=1M, alternating)",
         detail: "object-ref · zero compaction copies",
         href: "/api/classes/queue/",
-        node: { time: "4.9 / 6.2 ns", rate: "204M/s", highlight: true },
-        bun: { time: "2.6 / 3.0 ns", rate: "385M/s" },
-        speedup: "2.4x vs head",
-        speedupTier: "fast",
+        node: { time: "4.8 / 4.8 ns", rate: "208M/s" },
+        bun: { time: "2.5 / 2.6 ns", rate: "400M/s" },
+        speedup: "1.0x vs head",
+        speedupTier: "log",
     },
     {
         label: "ArrayHeadPointer (d=1M, alternating)",
         detail: "object-ref · periodic slice() copy",
-        node: { time: "11.8 / 12.6 ns", rate: "85M/s" },
-        bun: { time: "1.6 / 3.1 ns", rate: "625M/s", highlight: true },
+        node: { time: "4.6 / 4.8 ns", rate: "217M/s", highlight: true },
+        bun: { time: "1.5 / 3.0 ns", rate: "667M/s", highlight: true },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -87,14 +87,14 @@ export const queueMemoryRows = [
     {
         label: "ArrayHeadPointer (100k object-ref)",
         detail: "cleared slots + compaction",
-        node: { time: "8.4 MiB -> 6.8 KiB", rate: "0.1% retained" },
+        node: { time: "8.4 MiB -> 7.5 KiB", rate: "0.1% retained" },
         bun: { time: "10.6 MiB -> 0.0 KiB", rate: "0.0% retained" },
     },
     {
         label: "Queue<T> (100k smi)",
         detail: "peak -> retained after drain",
         href: "/api/classes/queue/",
-        node: { time: "1.0 MiB -> 16.8 KiB", rate: "1.6% retained" },
+        node: { time: "1.0 MiB -> 18.8 KiB", rate: "1.8% retained" },
         bun: {
             time: "1.0 MiB -> 0.3 KiB",
             rate: "<0.1% retained",
@@ -108,16 +108,16 @@ export const boundedWindowRows = [
         label: "RingBuffer<T>",
         detail: "fixed capacity, zero resizing",
         href: "/api/classes/ringbuffer/",
-        node: { time: "0.13 ms", rate: "774M/s", highlight: true },
-        bun: { time: "0.23 ms", rate: "437M/s", highlight: true },
-        speedup: "17.9x",
+        node: { time: "0.13 ms", rate: "789M/s", highlight: true },
+        bun: { time: "0.21 ms", rate: "469M/s", highlight: true },
+        speedup: "17.8x",
         speedupTier: "fast",
     },
     {
         label: "Array.push + shift cap",
         detail: "native array baseline",
-        node: { time: "2.33 ms", rate: "42.9M/s" },
-        bun: { time: "3.14 ms", rate: "31.9M/s" },
+        node: { time: "2.31 ms", rate: "43.3M/s" },
+        bun: { time: "3.41 ms", rate: "29.3M/s" },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -128,16 +128,16 @@ export const bitSetRows = [
         label: "BitSet",
         detail: "Uint32Array word math",
         href: "/api/classes/bitset/",
-        node: { time: "0.10 ms", rate: "98.6M/s", highlight: true },
-        bun: { time: "0.17 ms", rate: "58.4M/s", highlight: true },
-        speedup: "8.7x",
+        node: { time: "0.11 ms", rate: "90.9M/s", highlight: true },
+        bun: { time: "0.16 ms", rate: "63.6M/s", highlight: true },
+        speedup: "9.3x",
         speedupTier: "fast",
     },
     {
         label: "Native Set<number>",
         detail: "JS built-in baseline",
-        node: { time: "0.87 ms", rate: "11.5M/s" },
-        bun: { time: "0.41 ms", rate: "24.2M/s" },
+        node: { time: "1.02 ms", rate: "9.8M/s" },
+        bun: { time: "0.42 ms", rate: "24.0M/s" },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -148,25 +148,25 @@ export const rangeSumRows = [
         label: "FenwickTree",
         detail: "O(log n) Binary Indexed Tree",
         href: "/api/classes/fenwicktree/",
-        node: { time: "2.14 ms", rate: "18.7M/s" },
-        bun: { time: "0.81 ms", rate: "49.4M/s" },
-        speedup: "10.9x",
+        node: { time: "1.60 ms", rate: "25.0M/s" },
+        bun: { time: "0.62 ms", rate: "64.1M/s" },
+        speedup: "13.8x",
         speedupTier: "fast",
     },
     {
         label: "SegmentTree.sum",
         detail: "O(log n) iterative segment tree",
         href: "/api/classes/segmenttree/",
-        node: { time: "1.28 ms", rate: "31.2M/s" },
-        bun: { time: "1.53 ms", rate: "26.1M/s" },
-        speedup: "18.2x",
+        node: { time: "1.11 ms", rate: "36.1M/s" },
+        bun: { time: "0.62 ms", rate: "64.8M/s" },
+        speedup: "19.9x",
         speedupTier: "log",
     },
     {
         label: "Naive Array loop",
         detail: "O(n) linear scan baseline",
-        node: { time: "23.29 ms", rate: "1.7M/s" },
-        bun: { time: "19.45 ms", rate: "2.1M/s" },
+        node: { time: "22.13 ms", rate: "1.8M/s" },
+        bun: { time: "19.57 ms", rate: "2.0M/s" },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -177,16 +177,16 @@ export const prefixSearchRows = [
         label: "TrieMap.prefixKeys",
         detail: "O(m + k) for m prefix characters and k matching characters",
         href: "/api/classes/triemap/",
-        node: { time: "111.11 ms", rate: "45k/s", highlight: true },
-        bun: { time: "35.19 ms", rate: "142k/s", highlight: true },
+        node: { time: "108.02 ms", rate: "46.3k/s", highlight: true },
+        bun: { time: "30.26 ms", rate: "165k/s", highlight: true },
         speedup: "3.8x",
         speedupTier: "fast",
     },
     {
         label: "Array.filter(startsWith)",
         detail: "full-scan baseline",
-        node: { time: "425.26 ms", rate: "11.8k/s" },
-        bun: { time: "121.45 ms", rate: "41.2k/s" },
+        node: { time: "412.49 ms", rate: "12.1k/s" },
+        bun: { time: "113.29 ms", rate: "44.1k/s" },
         speedup: "baseline",
         speedupTier: "baseline",
     },
@@ -197,57 +197,57 @@ export const standaloneRows = [
         label: "LRUCache<K, V>",
         href: "/api/classes/lrucache/",
         workload: "100k mixed set / get",
-        node: { time: "2.03 ms", rate: "49.2M/s" },
-        bun: { time: "1.41 ms", rate: "71.1M/s" },
+        node: { time: "1.87 ms", rate: "53.4M/s" },
+        bun: { time: "1.48 ms", rate: "67.8M/s", highlight: true },
     },
     {
         label: "LFUCache<K, V>",
         href: "/api/classes/lfucache/",
         workload: "100k mixed set / get",
-        node: { time: "3.59 ms", rate: "27.8M/s" },
-        bun: { time: "3.69 ms", rate: "27.1M/s" },
+        node: { time: "3.10 ms", rate: "32.2M/s" },
+        bun: { time: "2.57 ms", rate: "38.9M/s", highlight: true },
     },
     {
         label: "TreeMap<K, V>",
         href: "/api/classes/treemap/",
         workload: "20k inserts + 20k floor",
-        node: { time: "2.05 ms", rate: "19.5M/s" },
-        bun: { time: "1.70 ms", rate: "23.5M/s", highlight: true },
+        node: { time: "1.71 ms", rate: "23.4M/s", highlight: true },
+        bun: { time: "2.00 ms", rate: "20.0M/s" },
     },
     {
         label: "IndexedBinaryHeap<K, V>",
         href: "/api/classes/indexedbinaryheap/",
         workload: "20k set + 20k update + 20k pop",
-        node: { time: "10.58 ms", rate: "5.7M/s" },
-        bun: { time: "9.08 ms", rate: "6.6M/s", highlight: true },
+        node: { time: "9.10 ms", rate: "6.6M/s" },
+        bun: { time: "6.60 ms", rate: "9.1M/s", highlight: true },
     },
     {
         label: "DisjointSet<T>",
         href: "/api/classes/disjointset/",
         workload: "50k union + 50k connected",
-        node: { time: "2.96 ms", rate: "33.8M/s" },
-        bun: { time: "2.26 ms", rate: "44.2M/s", highlight: true },
+        node: { time: "3.10 ms", rate: "32.2M/s" },
+        bun: { time: "1.83 ms", rate: "54.5M/s", highlight: true },
     },
     {
         label: "BloomFilter",
         href: "/api/classes/bloomfilter/",
         workload: "50k add + 50k has",
-        node: { time: "11.55 ms", rate: "8.7M/s" },
-        bun: { time: "10.03 ms", rate: "10.0M/s" },
+        node: { time: "11.42 ms", rate: "8.8M/s" },
+        bun: { time: "9.50 ms", rate: "10.5M/s", highlight: true },
     },
     {
         label: "topologicalSort",
         href: "/api/functions/topologicalsort/",
         workload: "Graph (2,000 V, 6,000 E)",
-        node: { time: "0.78 ms", rate: "2.6M/s" },
-        bun: { time: "0.45 ms", rate: "4.5M/s", highlight: true },
+        node: { time: "0.41 ms", rate: "4.8M/s" },
+        bun: { time: "0.28 ms", rate: "7.2M/s", highlight: true },
     },
     {
         label: "dijkstra",
         href: "/api/functions/dijkstra/",
         workload: "Graph (2,000 V, 6,000 E)",
-        node: { time: "0.63 ms", rate: "3.2M/s" },
-        bun: { time: "0.51 ms", rate: "3.9M/s", highlight: true },
+        node: { time: "0.54 ms", rate: "3.7M/s" },
+        bun: { time: "0.44 ms", rate: "4.6M/s", highlight: true },
     },
 ];
 
@@ -255,18 +255,18 @@ export const privateFieldRows = [
     {
         label: "#private fields (ES2022)",
         detail: "runtime-enforced encapsulation",
-        node: { time: "1.57 ms", highlight: true },
-        bun: { time: "1.28 ms" },
+        node: { time: "1.53 ms", highlight: true },
+        bun: { time: "1.26 ms" },
     },
     {
         label: "Plain fields (TS private)",
         detail: "compile-time only",
-        node: { time: "2.40 ms" },
-        bun: { time: "1.02 ms", highlight: true },
+        node: { time: "2.34 ms" },
+        bun: { time: "1.14 ms", highlight: true },
     },
 ];
 
-Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.15.0 (V8)** and **Bun v1.4.5 (JSC)**. These figures were measured before stellar-ds 2.1.0, which changed several of the measured code paths.
+Benchmarks are committed in `benchmarks/` and run directly against the compiled pure-ESM `dist/` output on both **Node.js v26.15.1 (V8)** and **Bun v1.4.5 (JSC)**. These figures were measured with stellar-ds 2.2.0 on a Ryzen 7 9800X3D. For time, memory and bundle size against other packages, see [library comparisons](/guides/comparisons/).
 
 The Queue suite runs a deterministic pre-timing correctness gate (verifying FIFO checksum, empty-read counts, and final size), warmups, and **30 rotated trials** (`seed=20261212`) across live depths `10` to `1,000,000`, four operation mixes (`fill-drain`, `alternating`, `sustained-depth`, `burst-idle`), and both `smi` and `object-ref` payloads. Memory retention is measured separately with explicit GC (`node --expose-gc` and `Bun.gc(true)`).
 
@@ -291,10 +291,10 @@ bun run benchmarks/queue-memory.mjs --full --seed 20261212 --json /tmp/memory-bu
 
 ### Where Native Arrays Win, Tie, or Lose
 
-- **Tiny depths (`d <= 10–100`):** Native `Array.shift()` ties or wins on JavaScriptCore (`2.7 ns/op` vs. `7.5 ns/op` at `d = 10` alternating `smi`) and stays within ~1–2 ns on V8. If your queue is always tiny, a plain array is simpler.
-- **Fair native baseline (`ArrayHeadPointer`):** On linear `fill-drain` and `burst-idle` batches, a hand-rolled array with a moving `head` pointer and periodic `slice()` compaction often edges out `Queue` by ~1–2 ns/op (`4.3` vs. `6.3 ns/op` on Node at `d = 10k` `smi`) because `Array.push` grows without bitmask wrapping.
-- **Alternating object references at depth 10,000:** On V8, `Queue` took 4.9 ns/op at the median versus 15.9 for `Array.shift()` (3.2x faster). On JavaScriptCore, the same comparison was 2.6 versus 15.7 ns/op (6.0x faster).
-- **At depth 1,000,000:** The suite skips `Array.shift()` at depths of 100,000 and above. For alternating object references, `Queue` beat `ArrayHeadPointer` on V8 (4.9 vs. 11.8 ns/op median), but `ArrayHeadPointer` won on JavaScriptCore (1.6 vs. 2.6 ns/op).
+- **Tiny depths (`d <= 10–100`):** Native `Array.shift()` ties or wins on JavaScriptCore (`2.5 ns/op` vs. `7.3 ns/op` at `d = 10` alternating `smi`) and stays within ~1–2 ns on V8. If your queue is always tiny, a plain array is simpler.
+- **Fair native baseline (`ArrayHeadPointer`):** On linear `fill-drain` and `burst-idle` batches, a hand-rolled array with a moving `head` pointer and periodic `slice()` compaction often edges out `Queue` by ~1–2 ns/op (`4.2` vs. `6.2 ns/op` on Node at `d = 10k` `smi`) because `Array.push` grows without bitmask wrapping.
+- **Alternating object references at depth 10,000:** On V8, `Queue` took 4.8 ns/op at the median versus 16.0 for `Array.shift()` (3.3x faster). On JavaScriptCore, the same comparison was 2.5 versus 15.5 ns/op (6.2x faster).
+- **At depth 1,000,000:** The suite skips `Array.shift()` at depths of 100,000 and above. For alternating object references, `Queue` and `ArrayHeadPointer` were close on V8 (4.8 vs. 4.6 ns/op median), and `ArrayHeadPointer` won on JavaScriptCore (1.5 vs. 2.5 ns/op).
 
 ### Memory Retention After Drain
 
@@ -319,7 +319,7 @@ These are the first sampled sizes where a structure beat its baseline, not unive
 
 - **Replace the minimum:** `BinaryHeap` beat a linear array scan at 32 items on Node and already at 8 on Bun. For a priority update by numeric ID followed by reading the minimum, `IndexedBinaryHeap` beat an array indexed by ID at 128 on both engines.
 - **Longest matching prefix:** Both `TrieMap` and `RadixTree` beat scanning all routes from 8 entries onward. `RadixTree` was faster for these shared `/team/` prefixes. For exact matches, start with a `Map`.
-- **Find intervals covering a point:** With at most four matches, `IntervalTree` overtook a scan at 2,048 entries on Node. On Bun the two tied at 128 (about 307 ns per query), with a clear tree advantage at 512. More matches mean more work for the tree.
+- **Find intervals covering a point:** With at most four matches, `IntervalTree` overtook a scan at 2,048 entries on Node. On Bun the two tied at 128 (about 305 ns per query), with a clear tree advantage at 512. More matches mean more work for the tree.
 - **Read a cached value:** Native `Map` won at every size. All requests hit, so this measures the cost of maintaining recency or frequency, not the benefit of eviction. Choose `LRUCache` or `LFUCache` when you need a bound on entries.
 - **Advance a fixed window and read its oldest value:** `RingBuffer` beat array shift and push from 8 entries on Node. Bun was close at 8 and favored the ring from 32.
 
@@ -387,8 +387,8 @@ Throughput across the remaining `stellar-ds` structures:
     script="benchmarks/private-fields.mjs"
 />
 
-<Aside type="note" title="Zero encapsulation penalty">
-    Both V8 and JavaScriptCore optimize ES2022 `#private` fields aggressively,
-    giving `stellar-ds` true runtime encapsulation with zero meaningful
-    overhead.
+<Aside type="note" title="Cost of encapsulation">
+    In this loop, ES2022 `#private` fields were faster than plain fields on V8
+    and about 10% slower on JavaScriptCore. `stellar-ds` uses them for true
+    runtime encapsulation.
 </Aside>

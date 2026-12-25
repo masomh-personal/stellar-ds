@@ -38,7 +38,7 @@ We treat classic software engineering principles as practical guardrails against
 
 ### Composition Over Inheritance
 
-None of the 30 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
+None of the 32 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
 
 - `Queue<T>` wraps `Deque<T>` and exposes only FIFO methods (`enqueue`, `dequeue`, `peek`) so callers cannot accidentally treat a queue like a random-access buffer.
 - `TreeSet<T>` wraps `TreeMap<T, undefined>` so Red-Black balancing code lives in one place.
@@ -318,7 +318,7 @@ bun run bench
 <Aside type="note" title="Scope & Honest Tradeoffs">
     `stellar-ds` favors clarity, type safety, and predictable bounds over unsafe
     memory arenas or a CommonJS build. If your workload needs specialized CJS
-    structures, TTL HTTP caching, or full graph visualization, established
-    packages such as `mnemonist`, `lru-cache`, or `graphology` may be a better
-    fit.
+    structures, stale-while-revalidate caching, or full graph visualization,
+    established packages such as `mnemonist`, `lru-cache`, or `graphology` may
+    be a better fit.
 </Aside>

@@ -21,7 +21,7 @@ Built for TypeScript developers who want small, strongly typed, tree-shakeable d
 
 - **`mnemonist`:** Broad catalog of specialized structures (Bloom filters, BK-trees, fixed-capacity typed-array queues) optimized for maximum raw throughput across JS/CJS/ESM. Prefer `mnemonist` if you need specialized structures not in `stellar-ds` or require CommonJS.
 - **`heap-js`:** Mature standalone heap package with custom comparator and extra heap utilities. Prefer `heap-js` if you only want a battle-tested standalone heap with CJS support.
-- **`lru-cache`:** Production-hardened LRU cache with TTL, size-based eviction, stale-while-revalidate, and fetch deduplication. Prefer `lru-cache` for HTTP/application caching in production.
+- **`lru-cache`:** Production-hardened LRU cache. `ExpiringLRUCache` covers lifetimes, weight limits and eviction callbacks, but `lru-cache` adds stale-while-revalidate, abortable fetch deduplication, stale reads, timer-based purging, a cached clock that makes reads with a lifetime cheaper, and CommonJS. Prefer it when you need those. Measured differences are in `benchmarks/compare`.
 - **`graphology`:** Full graph ecosystem with layouts, metrics, serialization, and algorithms. Prefer `graphology` for graph analytics or visualization.
 
 ### Non-Goals
@@ -100,23 +100,23 @@ Every structurally mutable structure tracks an internal monotonic `#version` int
 
 ## 3. Public API Signatures
 
-`LRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet` and `BiMap` (keys and values) store `-0` as `+0`, like native `Map`. When `FenwickTree.add()` overflows, the `RangeError` names `FenwickTree.add() value`.
+`LRUCache`, `ExpiringLRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet` and `BiMap` (keys and values) store `-0` as `+0`, like native `Map`. When `FenwickTree.add()` overflows, the `RangeError` names `FenwickTree.add() value`.
 
 ### Catalog extensions
 
 All iterable extensions have the shared surface in §2.3 and fail fast on membership or order changes. `from(items)` consumes iteration order. Native map and set costs are expected, growth is amortized, and ordering and combining costs count calls to user functions. See the selection guide for retained and temporary storage.
 
-| Export                 | Construction and operations                                                                                                                      | Order, cost and errors                                                                                                                                                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BiMap<K,V>`           | `new BiMap()`, `from(entries)`, `set(k,v)`, `get(k)`, `getKey(v)`, `has(k)`, `hasValue(v)`, `delete(k)`, `deleteValue(v)`                        | Insertion order pairs, expected O(1). Reject a different owner of the same value with `RangeError` before changing either index.                                                                                                                                                                |
-| `MultiMap<K,V>`        | `new MultiMap()`, `from(entries)`, `add(k,v)`, `get(k)`, `has(k,v)`, `delete(k,v)`, `deleteKey(k)`, `keyCount`                                   | Distinct pairs grouped in key then value insertion order. Expected O(1) except copying a bucket of b values costs O(b).                                                                                                                                                                         |
-| `OrderedMultiMap<K,V>` | `new OrderedMultiMap(compare)`, `from(entries,compare)`, same operations as MultiMap plus inclusive `range(low,high)`                            | Comparator key order, insertion order within keys. O(log d) for d distinct keys plus output.                                                                                                                                                                                                    |
-| `MultiSet<T>`          | `new MultiSet()`, `from(items)`, `add(x)`, `count(x)`, `has(x)`, `delete(x)`, `deleteAll(x)`, `distinctSize`, `counts()`, `mostCommon(k)`        | Repeats occurrences grouped by first insertion. Expected O(1) operations. `counts()` yields distinct values with counts in first-insertion order and fails fast. `mostCommon(k)` returns the highest counts first, ties in first-insertion order, in O(d log d); `k` is a non-negative integer. |
-| `SortedArray<T>`       | `new SortedArray(compare)`, `from(items,compare)`, `add(x)`, `delete(x)`, `has(x)`, `at(i)`, `lowerBound(x)`, `upperBound(x)`, `range(low,high)` | Stable sorted duplicates. O(log n) bounds, O(n) updates, O(1) indexed reads, O(log n + k) inclusive range.                                                                                                                                                                                      |
-| `SkipList<T>`          | `new SkipList(compare, random?)`, `from(items,compare)`, `add(x)`, `has(x)`, `delete(x)`, `range(low,high)`                                      | Unique sorted items. Expected O(log n) search/update plus output, O(n) worst case.                                                                                                                                                                                                              |
-| `IntervalTree<T>`      | `new IntervalTree()`, `from(entries)`, `set(start,end,value)`, `get(start,end)`, `delete(start,end)`, `overlaps(start,end)`, `atPoint(point)`    | Closed finite intervals keyed by endpoint pair, sorted by start then end. Augmented AVL, O(log n) updates, O(visited nodes) overlap traversal up to O(n). `RangeError` for reversed or nonfinite bounds.                                                                                        |
-| `RadixTree<V>`         | `new RadixTree()`, `from(entries)`, `set(key,value)`, `get(key)`, `has(key)`, `delete(key)`, `prefixEntries(prefix)`, `longestPrefixOf(text)`    | Compressed UTF-16 paths, depth-first child insertion order. O(m) character comparisons for lookup plus subtree traversal for enumeration.                                                                                                                                                       |
-| `CountMinSketch`       | `new CountMinSketch(width,depth)`, `add(key)`, `estimate(key)`, `width`, `depth`                                                                 | Non-iterable like BloomFilter. Counts string events, estimates can overcount. O(depth × (1 + key length)) time, O(width × depth) storage. Positive integer dimensions, depth <= 64 and product <= 2^30, invalid values throw `RangeError`.                                                      |
+| Export                 | Construction and operations                                                                                                                                                             | Order, cost and errors                                                                                                                                                                                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BiMap<K,V>`           | `new BiMap()`, `from(entries)`, `set(k,v)`, `get(k)`, `getKey(v)`, `has(k)`, `hasValue(v)`, `delete(k)`, `deleteValue(v)`                                                               | Insertion order pairs, expected O(1). Reject a different owner of the same value with `RangeError` before changing either index.                                                                                                                                                                |
+| `MultiMap<K,V>`        | `new MultiMap()`, `from(entries)`, `add(k,v)`, `get(k)`, `has(k,v)`, `delete(k,v)`, `deleteKey(k)`, `keyCount`                                                                          | Distinct pairs grouped in key then value insertion order. Expected O(1) except copying a bucket of b values costs O(b).                                                                                                                                                                         |
+| `OrderedMultiMap<K,V>` | `new OrderedMultiMap(compare)`, `from(entries,compare)`, same operations as MultiMap plus inclusive `range(low,high)`                                                                   | Comparator key order, insertion order within keys. O(log d) for d distinct keys plus output.                                                                                                                                                                                                    |
+| `MultiSet<T>`          | `new MultiSet()`, `from(items)`, `add(x)`, `count(x)`, `has(x)`, `delete(x)`, `deleteAll(x)`, `distinctSize`, `counts()`, `mostCommon(k)`                                               | Repeats occurrences grouped by first insertion. Expected O(1) operations. `counts()` yields distinct values with counts in first-insertion order and fails fast. `mostCommon(k)` returns the highest counts first, ties in first-insertion order, in O(d log d); `k` is a non-negative integer. |
+| `SortedArray<T>`       | `new SortedArray(compare)`, `from(items,compare)`, `add(x)`, `delete(x)`, `has(x)`, `at(i)`, `lowerBound(x)`, `upperBound(x)`, `range(low,high)`                                        | Stable sorted duplicates. O(log n) bounds, O(n) updates, O(1) indexed reads, O(log n + k) inclusive range.                                                                                                                                                                                      |
+| `SkipList<T>`          | `new SkipList(compare, random?)`, `from(items,compare)`, `add(x)`, `has(x)`, `delete(x)`, `range(low,high)`                                                                             | Unique sorted items. Expected O(log n) search/update plus output, O(n) worst case.                                                                                                                                                                                                              |
+| `IntervalTree<T>`      | `new IntervalTree(options?)`, `from(entries,options?)`, `set(start,end,value)`, `get(start,end)`, `delete(start,end)`, `overlaps(start,end)`, `hasOverlap(start,end)`, `atPoint(point)` | Finite intervals keyed by endpoint pair, sorted by start then end. A second value at the same bounds replaces the first. Augmented AVL, O(log n) updates and `hasOverlap`, up to O(n) overlap traversal. See §3.23.                                                                             |
+| `RadixTree<V>`         | `new RadixTree()`, `from(entries)`, `set(key,value)`, `get(key)`, `has(key)`, `delete(key)`, `prefixEntries(prefix)`, `longestPrefixOf(text)`                                           | Compressed UTF-16 paths, depth-first child insertion order. O(m) character comparisons for lookup plus subtree traversal for enumeration.                                                                                                                                                       |
+| `CountMinSketch`       | `new CountMinSketch(width,depth)`, `add(key)`, `estimate(key)`, `width`, `depth`                                                                                                        | Non-iterable like BloomFilter. Counts string events, estimates can overcount. O(depth × (1 + key length)) time, O(width × depth) storage. Positive integer dimensions, depth <= 64 and product <= 2^30, invalid values throw `RangeError`.                                                      |
 
 Wrong string, numeric or comparator types throw `TypeError`. Deletions return a boolean except `deleteAll`, which returns the removed count. Multi-map reads return detached arrays. Counts and sizes include duplicates when supported.
 
@@ -661,14 +661,144 @@ export class SinglyLinkedList<T> {
 
 ---
 
+### 3.23 `stellar-ds/interval-tree` options & `stellar-ds/interval-multi-map`
+
+```ts
+export interface IntervalOptions {
+    bounds?: "[]" | "[)"; // default "[]"
+}
+
+export class IntervalMultiMap<T> {
+    constructor(options?: IntervalOptions);
+    static from<T>(
+        entries: Iterable<readonly [number, number, T]>,
+        options?: IntervalOptions
+    ): IntervalMultiMap<T>;
+    get size(): number; // values
+    get intervalCount(): number; // distinct intervals
+    get isEmpty(): boolean;
+    add(start: number, end: number, value: T): this;
+    get(start: number, end: number): T[];
+    has(start: number, end: number, value: T): boolean;
+    delete(start: number, end: number, value: T): boolean;
+    deleteInterval(start: number, end: number): boolean;
+    overlaps(start: number, end: number): IterableIterator<[number, number, T]>;
+    atPoint(point: number): IterableIterator<[number, number, T]>;
+    hasOverlap(start: number, end: number): boolean;
+    clear(): this;
+    toArray(): [number, number, T][];
+    [Symbol.iterator](): IterableIterator<[number, number, T]>;
+}
+```
+
+- **Bounds:** `"[]"` includes both ends, so `[9, 10]` and `[10, 11]` overlap. `"[)"` excludes the end, so they do not, and `atPoint(p)` means `start <= p < end`. In `"[)"` mode, `start === end` throws `RangeError` for stored intervals and range queries.
+- **Errors:** non-object options or non-string `bounds` throw `TypeError`, other `bounds` values throw `RangeError`.
+- **Values:** `IntervalMultiMap` keeps every value, including identical ones (unlike `MultiMap`, which stores distinct pairs). `get` returns a fresh array. `has` and `delete` use `SameValueZero`, and `delete` removes the earliest match.
+- **Order:** start, then end, then insertion.
+- **Complexity:** `add` and `deleteInterval` O(log n) for n distinct intervals, `has` and `delete` O(log n + b) for b values at those bounds, `get` O(log n + b), `hasOverlap` O(log n), overlap traversal up to O(n + k).
+
+### 3.24 Graph helpers and ordered neighbors
+
+```ts
+findCycle<V, E>(graph: Graph<V, E>): V[] | undefined;
+topologicalLayers<V, E>(graph: Graph<V, E>): V[][] | undefined;
+shortestPath<V, E>(
+    graph: Graph<V, E>,
+    start: V,
+    goal: V,
+    getWeight?: (edgeWeight: E) => number // required unless E is number
+): { distance: number; path: V[] } | undefined;
+```
+
+- **`findCycle`:** both orientations. Returns each vertex of the first cycle found once, in edge order (a self-loop is `[v]`), or `undefined`. It is not necessarily the shortest cycle. O(V + E).
+- **`topologicalLayers`:** directed graphs only (`RangeError` otherwise). Each layer depends only on earlier layers. Flattened, it equals `topologicalSort`. `undefined` for a cycle. O(V + E).
+- **`shortestPath`:** Dijkstra that stops at the goal, with the same weight rules as `dijkstra`. Only traversed edges are validated. `undefined` for missing or unreachable endpoints. O((V + E) log V).
+- **`TreeMap` / `TreeSet`:** `lower(key)` and `higher(key)` are the strict forms of `floor` and `ceil`. `popMin()` and `popMax()` remove and return the smallest or largest entry, or `undefined` when empty. All O(log n). `TreeMap` returns `[K, V]`, `TreeSet` returns `T`.
+
+---
+
+### 3.25 `stellar-ds/expiring-lru-cache`
+
+An LRU cache with expiry, a weight limit and an eviction hook. It is a separate class so that `LRUCache` reads pay nothing for these checks. Order, recency and complexity match `LRUCache`.
+
+```ts
+export class ExpiringLRUCache<K, V> {
+    constructor(capacity: number, options?: ExpiringLRUCacheOptions<K, V>);
+
+    static from<K, V>(
+        entries: Iterable<readonly [K, V]>,
+        capacity: number,
+        options?: ExpiringLRUCacheOptions<K, V>
+    ): ExpiringLRUCache<K, V>;
+
+    get size(): number;
+    get capacity(): number;
+    get isEmpty(): boolean;
+    get isFull(): boolean;
+
+    has(key: K): boolean;
+    peek(key: K): V | undefined;
+    get(key: K): V | undefined;
+    set(key: K, value: V, options?: { ttl?: number }): this;
+    getOrInsertComputed(key: K, callback: (key: K) => V): V;
+    purgeExpired(): number;
+    delete(key: K): boolean;
+    evict(): [K, V] | undefined;
+    clear(): this;
+
+    keys(): IterableIterator<K>;
+    values(): IterableIterator<V>;
+    entries(): IterableIterator<[K, V]>;
+    toArray(): [K, V][];
+    [Symbol.iterator](): IterableIterator<[K, V]>;
+}
+```
+
+- **Capacity:** Must be a finite positive integer `<= 1073741824`; otherwise throws `RangeError`.
+- **Order:** Entries are ordered from least-recently-used to most-recently-used (`keys()`, `values()`, `entries()`, `[Symbol.iterator]()`, `toArray()`).
+- **Recency:** `get(key)` and `set(key, value)` promote `key` to most-recently-used; `peek(key)` and `has(key)` do not mutate recency.
+- **Complexity:** `get`, `peek`, `has`, `set`, `delete`, `evict`, `size`, `capacity`, `isEmpty`, `isFull` expected O(1); `clear` O(n) or better; `toArray`, iterators O(n). Weight eviction is O(1) per evicted entry, so one `set` can cost O(n). `evict` also costs O(1) per expired entry it discards.
+
+#### Options
+
+```ts
+export type LRUEvictionReason =
+    | "capacity"
+    | "weight"
+    | "expiry"
+    | "replace"
+    | "delete";
+
+export interface ExpiringLRUCacheOptions<K, V> {
+    ttl?: number; // ms, > 0, Infinity = never
+    now?: () => number; // default Date.now
+    maxWeight?: number; // positive safe integer, requires weigh
+    weigh?: (value: V, key: K) => number; // non-negative safe integer
+    onEvict?: (key: K, value: V, reason: LRUEvictionReason) => void;
+}
+```
+
+- **Errors:** non-object options, non-function `now`, `weigh`, `onEvict` or callback, non-number `ttl`, and `maxWeight` without `weigh` (or the reverse) throw `TypeError`. A `ttl` that is not greater than `0`, a `maxWeight` that is not a positive safe integer and a `weigh` result that is not a non-negative safe integer throw `RangeError`.
+- **Expiry:** an entry expires once `now() >= stored time + ttl`. There are no timers. `get`, `peek` and `has` treat expired entries as missing. `get`, `delete` and `evict` remove the expired entries they meet. `peek` and `has` leave them in place. `purgeExpired()` removes all of them in O(n) and returns the count.
+- **Size:** `size`, `isEmpty` and `isFull` count expired entries until they are removed.
+- **Iteration:** iterators and `toArray()` skip expired entries. Time passing does not make an iterator throw, but removing an expired entry does invalidate iterators.
+- **Per-entry lifetime:** `set(key, value, { ttl })` overrides the default for that entry, and works on a cache built without options. Every `set` restarts the lifetime.
+- **Weight:** the total weight of stored entries never exceeds `maxWeight`. Least recently used entries leave first. An item heavier than `maxWeight` is not stored, any entry for its key is removed, and other entries stay.
+- **`getOrInsertComputed`:** follows `Map.prototype.getOrInsertComputed`. A non-function callback throws even on a hit, a stored `undefined` counts as present, the callback receives the key with `-0` stored as `+0`, and its result wins if it changed the cache. A hit marks the entry most recently used.
+- **`onEvict`:** fires once whenever a value leaves the cache. `"capacity"` and `"weight"` are limit evictions, `"replace"` is an overwrite with a different value (`Object.is`), and `"delete"` covers `delete`, `evict` and `clear`. An entry that had expired always reports `"expiry"`. An item too heavy to store reports `"weight"`.
+- **Callback safety:** if `now`, `weigh` or the compute callback throws, the new value is not stored. `onEvict` runs after the cache is consistent, so it may use the cache. If it throws, the remaining calls still run and the first error is rethrown.
+
+---
+
 ## 4. Packaging, Tooling & Verification
 
-- **Package exports:** `.` plus all 31 structure/utility subpaths, each exposing `"types"` before `"default"` pointing to `dist/*.d.ts` and `dist/*.js`.
+- **Package exports:** `.` plus all 33 structure/utility subpaths, each exposing `"types"` before `"default"` pointing to `dist/*.d.ts` and `dist/*.js`.
 - **Published files:** `"files": ["dist", "src", "README.md", "LICENSE"]`. Source maps resolve to the shipped `src/` files. Node.js 22.12+ can also `require()` every subpath; there is no CommonJS build.
 - **Node.js LTS policy:** `"engines": { "node": ">=22" }`; `.node-version` pins `26` (Active LTS) for CI/publish tooling, with a Node 22/24/26 smoke-test matrix in CI.
 - **Dev tooling (`devDependencies` only):** `typescript`, `oxlint`, `oxfmt`, `@types/bun`.
 - **Tests & Coverage:** `bun:test` (`describe` + `test()`, never `it()`), organized into `Basics`, `Edge Cases`, and `Stress Tests` (deterministic seeded LCG inputs), with an enforced `bunfig.toml` coverage gate (`100%` functions, `98%` lines).
 - **CI gates:** Oxlint, Oxfmt `--check`, `tsc` typecheck (`isolatedDeclarations` + `verbatimModuleSyntax`) & build, `bun test` (with coverage thresholds), zero-dep Node LTS smoke test (`scripts/smoke-node.mjs` across Node 22, 24, and 26), `npx --yes publint`, and separate entry and bundled gzip budgets. CI checks consumer types and snippets, tree invariants, example output, generated links and anchors.
+- **Competitor benchmarks:** `benchmarks/compare` is an isolated package with its own lockfile and exact versions. It never reaches the root `package.json` or the published tarball.
 - **Benchmarks:** Run `bun run bench` after building. `benchmarks/queue-vs-array.mjs` compares FIFO workloads. `benchmarks/crossovers.mjs --full` measures heaps, prefix matching, interval queries, cache hits and fixed windows on Node or Bun.
 - **Docs site (`docs-site/`):** Isolated Astro Starlight + `starlight-typedoc` project with its own `package.json`, deployed to Vercel at `stellar-ds.hamadeh.dev`.
 - **Publishing:** GitHub Actions OIDC trusted publishing with `--provenance` on published GitHub Releases.
