@@ -214,7 +214,7 @@ Types are included. Use `"moduleResolution": "NodeNext"` or `"Bundler"` to resol
 - [Benchmarks](https://stellar-ds.hamadeh.dev/guides/benchmarks/): reproducible Node.js and Bun measurements against simple baselines.
 - [Library comparisons](https://stellar-ds.hamadeh.dev/guides/comparisons/): time, memory and bundle size against popular packages.
 - [Specification](https://github.com/masomh-personal/stellar-ds/blob/main/docs/spec.md): behavior, errors and structural rules.
-- [Changelog](https://github.com/masomh-personal/stellar-ds/blob/main/CHANGELOG.md): release history.
+- [Changelog](https://github.com/masomh-personal/stellar-ds/blob/main/CHANGELOG.md): reviewed notes for each [GitHub release](https://github.com/masomh-personal/stellar-ds/releases).
 
 ## License
 

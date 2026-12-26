@@ -43,14 +43,20 @@ jobs:
             # Runs before publishing, so a missing entry stops the release early.
             - name: Read the release notes from the changelog
               if: steps.plan.outputs.publish == 'true' || steps.plan.outputs.release == 'true'
+              env:
+                  VERSION: ${{ steps.plan.outputs.version }}
               run: |
-                  awk -v version="${{ steps.plan.outputs.version }}" '
-                      index($0, "## [" version "]") == 1 { found = 1; next }
-                      found && /^## \[/ { exit }
-                      found { print }
-                  ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
-                  if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
-                      echo "CHANGELOG.md has no entry for ${{ steps.plan.outputs.version }}" >&2
+                  notes="$RUNNER_TEMP/release-notes.md"
+                  awk -v version="$VERSION" '
+                      /^## / {
+                          if (found) exit
+                          found = ($2 == "[" version "]" || $2 == version) && $3 == "-"
+                          next
+                      }
+                      found
+                  ' CHANGELOG.md > "$notes"
+                  if ! grep -Eq '^- [^[:space:]]' "$notes"; then
+                      echo "::error file=CHANGELOG.md::Missing or empty entry for $VERSION. Add a bullet under ## [$VERSION] - YYYY-MM-DD."
                       exit 1
                   fi
 
@@ -85,9 +91,10 @@ jobs:
 
             - name: Create the GitHub release
               if: steps.plan.outputs.release == 'true'
+              env:
+                  VERSION: ${{ steps.plan.outputs.version }}
               run: |
-                  version="${{ steps.plan.outputs.version }}"
-                  gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
+                  gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
 
     verify-published:
         needs: publish

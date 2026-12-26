@@ -932,7 +932,7 @@ export class SpatialIndex<T> {
 - **Competitor benchmarks:** `benchmarks/compare` is an isolated package with its own lockfile and exact versions. It never reaches the root `package.json` or the published tarball.
 - **Benchmarks:** Run `bun run bench` after building. `benchmarks/queue-vs-array.mjs` compares FIFO workloads. `benchmarks/crossovers.mjs --full` measures heaps, prefix matching, interval queries, cache hits and fixed windows on Node or Bun.
 - **Docs site (`docs-site/`):** Isolated Astro Starlight + `starlight-typedoc` project with its own `package.json`, deployed to Vercel at `stellar-ds.hamadeh.dev`.
-- **Publishing:** a push to `main` with a new version publishes to npm through GitHub Actions OIDC trusted publishing with `--provenance`, after CI passes, and then creates the GitHub release with that version's `CHANGELOG.md` section as its notes. A version without a section is not published.
+- **Publishing:** a push to `main` with a new version publishes to npm through GitHub Actions OIDC trusted publishing with `--provenance`, after CI passes, and then creates the GitHub release with that version's reviewed `CHANGELOG.md` section, including its comparison link. Publication stops if the section is missing or contains no bullets.
 
 ---
 

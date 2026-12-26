@@ -306,6 +306,8 @@ Every pull request and release runs one unified verification pipeline (`bun run 
 5. **Node LTS Smoke Matrix (`scripts/smoke-node.mjs`)** imports and `require()`s the compiled `dist/` subpaths on Node 22, Node 24, and Node 26 using only `node:assert/strict`.
 6. **Package & Size Budgets (`publint` + `scripts/check-size.mjs`)** validate `package.json` `exports` and enforce per-subpath gzipped byte ceilings.
 
+Before publishing to npm, the release workflow checks that the version's `CHANGELOG.md` entry lists at least one change. The same entry becomes the [GitHub release notes](https://github.com/masomh-personal/stellar-ds/releases).
+
 ## Reproducing Locally
 
 You can run the full verification suite and benchmarks against your own hardware with two commands:

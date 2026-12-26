@@ -22,6 +22,7 @@ Lightweight solo-dev task tracker for `stellar-ds`.
 
 <!-- Move finished items here with `(done YYYY-MM-DD)`. Prune items older than 30 days. -->
 
+- [x] [P2] Reject empty and link-only GitHub release notes before npm publication (done 2026-12-25)
 - [x] [P1] Prepare `stellar-ds@2.3.0`: TupleMap, RankedMap, SpatialIndex and Bun 1.5.0 everywhere (done 2026-12-25)
 - [x] [P3] Pin CI, publishing and benchmarks to the Bun version in `package.json` (done 2026-12-25)
 - [x] [P1] Prepare `stellar-ds@2.1.0`: audit fixes, hot path speedups, style cleanup, PriorityQueue, TrieSet, SinglyLinkedList and MultiSet ranking methods (done 2026-12-24)

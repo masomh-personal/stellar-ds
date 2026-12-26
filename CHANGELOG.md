@@ -5,6 +5,12 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Maintenance
+
+- Publication stops before npm if the release notes contain no change bullets.
+
 ## [2.3.0] - 2026-12-25
 
 ### Added
