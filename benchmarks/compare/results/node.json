@@ -1,7 +1,7 @@
 {
     "environment": {
-        "commit": "641ff9c",
-        "command": "node benchmarks/compare/run.mjs",
+        "commit": "b81a088",
+        "command": "node benchmarks/compare/run.mjs (earlier session); then node benchmarks/compare/run.mjs --only spatial,ranked,tuple, which overwrites this file, so its results and memory were appended to the earlier ones by hand; then node benchmarks/compare/run.mjs --memory-only",
         "seed": 20261224,
         "runtime": "node",
         "runtimeVersion": "v26.15.1",
@@ -11,8 +11,8 @@
         "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
         "cpuCount": 16,
         "memoryBytes": 67021565952,
-        "measurementMethod": "3 rounds x 10 trials after 5 warmups, one process per library and case, rotated order, setup excluded",
-        "timestamp": "2026-12-25T07:44:10.787Z"
+        "measurementMethod": "3 rounds x 10 trials after 5 warmups, one process per library and case, rotated order, setup excluded. Node figures for SpatialIndex, RankedMap and TupleMap, and all Bun figures, were measured with the machine in light desktop use; the other Node timings come from an earlier session on the same machine, and their code has not changed since",
+        "timestamp": "2026-12-26T02:09:15.842Z"
     },
     "versions": {
         "denque": "2.1.0",
@@ -20,10 +20,11 @@
         "lru-cache": "11.6.6",
         "mnemonist": "0.40.8",
         "quick-lru": "8.0.0",
+        "rbush": "4.0.1",
         "sorted-btree": "2.2.0",
         "tiny-lru": "13.1.1",
         "tinyqueue": "3.0.0",
-        "stellar-ds": "2.2.0"
+        "stellar-ds": "2.3.0"
     },
     "results": [
         {
@@ -2914,6 +2915,1302 @@
                     "p95": 357.47
                 }
             }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 231.46,
+                    "p95": 271.01
+                },
+                "rbush": {
+                    "p50": 193.31,
+                    "p95": 273.5
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "load",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 114.33,
+                    "p95": 137.61
+                },
+                "rbush": {
+                    "p50": 79.08,
+                    "p95": 87.62
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "search",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 111.02,
+                    "p95": 169.78
+                },
+                "rbush": {
+                    "p50": 106.86,
+                    "p95": 139.17
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "collides",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 43.9,
+                    "p95": 93.49
+                },
+                "rbush": {
+                    "p50": 59.95,
+                    "p95": 120.79
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "move-near",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 104.11,
+                    "p95": 118.73
+                },
+                "rbush": {
+                    "p50": 241.42,
+                    "p95": 250.12
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "move-far",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 498.92,
+                    "p95": 525.56
+                },
+                "rbush": {
+                    "p50": 387.34,
+                    "p95": 437.84
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 143.01,
+                    "p95": 204.2
+                },
+                "rbush": {
+                    "p50": 122.2,
+                    "p95": 191.15
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 193.41,
+                    "p95": 204.34
+                },
+                "rbush": {
+                    "p50": 173.75,
+                    "p95": 200.52
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "load",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 103.49,
+                    "p95": 121.28
+                },
+                "rbush": {
+                    "p50": 88.13,
+                    "p95": 109.25
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "search",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 117.33,
+                    "p95": 203.39
+                },
+                "rbush": {
+                    "p50": 118.81,
+                    "p95": 143.8
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "collides",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 79.02,
+                    "p95": 197.24
+                },
+                "rbush": {
+                    "p50": 50.33,
+                    "p95": 92.52
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "move-near",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 127.14,
+                    "p95": 141.18
+                },
+                "rbush": {
+                    "p50": 246.87,
+                    "p95": 294.13
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "move-far",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 459.68,
+                    "p95": 478.29
+                },
+                "rbush": {
+                    "p50": 342.6,
+                    "p95": 356.51
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 126.63,
+                    "p95": 167.18
+                },
+                "rbush": {
+                    "p50": 119.27,
+                    "p95": 180.91
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 635.22,
+                    "p95": 731.63
+                },
+                "rbush": {
+                    "p50": 591.06,
+                    "p95": 705.79
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "load",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 335.49,
+                    "p95": 424.87
+                },
+                "rbush": {
+                    "p50": 273.49,
+                    "p95": 353.05
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "search",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 1056.32,
+                    "p95": 1225.81
+                },
+                "rbush": {
+                    "p50": 1061.52,
+                    "p95": 1208.75
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "collides",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 280.65,
+                    "p95": 396.52
+                },
+                "rbush": {
+                    "p50": 261.85,
+                    "p95": 395.25
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "move-near",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 436.49,
+                    "p95": 532.29
+                },
+                "rbush": {
+                    "p50": 864.48,
+                    "p95": 902.68
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "move-far",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 1016.72,
+                    "p95": 1149.68
+                },
+                "rbush": {
+                    "p50": 1024.14,
+                    "p95": 1074.58
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 499.38,
+                    "p95": 544.14
+                },
+                "rbush": {
+                    "p50": 392.13,
+                    "p95": 408.77
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 696.47,
+                    "p95": 793.77
+                },
+                "rbush": {
+                    "p50": 609.1,
+                    "p95": 700.38
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "load",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 336.76,
+                    "p95": 392.2
+                },
+                "rbush": {
+                    "p50": 266.56,
+                    "p95": 307.39
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "search",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 2352.67,
+                    "p95": 2967.06
+                },
+                "rbush": {
+                    "p50": 2329.47,
+                    "p95": 2435.65
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "collides",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 132.79,
+                    "p95": 339.09
+                },
+                "rbush": {
+                    "p50": 123.1,
+                    "p95": 232.19
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "move-near",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 579.6,
+                    "p95": 640.31
+                },
+                "rbush": {
+                    "p50": 919.74,
+                    "p95": 1052.88
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "move-far",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 1026.09,
+                    "p95": 1189.32
+                },
+                "rbush": {
+                    "p50": 1016.48,
+                    "p95": 1178.99
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 511.43,
+                    "p95": 552.65
+                },
+                "rbush": {
+                    "p50": 400.63,
+                    "p95": 462.81
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 839.56,
+                    "p95": 923.04
+                },
+                "rbush": {
+                    "p50": 767.58,
+                    "p95": 877
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "load",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 380.86,
+                    "p95": 557.65
+                },
+                "rbush": {
+                    "p50": 344.94,
+                    "p95": 394.92
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "search",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 2237.35,
+                    "p95": 2557.4
+                },
+                "rbush": {
+                    "p50": 2355.41,
+                    "p95": 2991.22
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "collides",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 543.81,
+                    "p95": 598.89
+                },
+                "rbush": {
+                    "p50": 536.82,
+                    "p95": 582.75
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "move-near",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 666.04,
+                    "p95": 748.72
+                },
+                "rbush": {
+                    "p50": 1577,
+                    "p95": 1733.98
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "move-far",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 1583.93,
+                    "p95": 1786.6
+                },
+                "rbush": {
+                    "p50": 1882.33,
+                    "p95": 2032.13
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 758.23,
+                    "p95": 817.05
+                },
+                "rbush": {
+                    "p50": 703.3,
+                    "p95": 760.66
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 870.54,
+                    "p95": 964.44
+                },
+                "rbush": {
+                    "p50": 829.8,
+                    "p95": 918.26
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "load",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 411.08,
+                    "p95": 590.82
+                },
+                "rbush": {
+                    "p50": 347.88,
+                    "p95": 414.88
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "search",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 20859.52,
+                    "p95": 29647.72
+                },
+                "rbush": {
+                    "p50": 19927.41,
+                    "p95": 20839.78
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "collides",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 247.94,
+                    "p95": 274.43
+                },
+                "rbush": {
+                    "p50": 234.68,
+                    "p95": 263.09
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "move-near",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 1239.67,
+                    "p95": 1383.31
+                },
+                "rbush": {
+                    "p50": 1957.33,
+                    "p95": 2169.66
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "move-far",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 1685.5,
+                    "p95": 1789.38
+                },
+                "rbush": {
+                    "p50": 2081.06,
+                    "p95": 2229.16
+                }
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 763.45,
+                    "p95": 785.21
+                },
+                "rbush": {
+                    "p50": 708.92,
+                    "p95": 760.58
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 48.05,
+                    "p95": 64.26
+                },
+                "sorted array": {
+                    "p50": 57.22,
+                    "p95": 68.42
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "update",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 199.15,
+                    "p95": 203.74
+                },
+                "sorted array": {
+                    "p50": 99.72,
+                    "p95": 110.24
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "rankOf",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 28.31,
+                    "p95": 28.97
+                },
+                "sorted array": {
+                    "p50": 31.02,
+                    "p95": 32.69
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "top-10",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 79.63,
+                    "p95": 91.1
+                },
+                "sorted array": {
+                    "p50": 53.11,
+                    "p95": 162.17
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 211.93,
+                    "p95": 369.46
+                },
+                "sorted array": {
+                    "p50": 148.67,
+                    "p95": 174.62
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "update",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 414.27,
+                    "p95": 447.03
+                },
+                "sorted array": {
+                    "p50": 588.42,
+                    "p95": 602.13
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "rankOf",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 111.2,
+                    "p95": 124.43
+                },
+                "sorted array": {
+                    "p50": 105.94,
+                    "p95": 110.85
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "top-10",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 198.62,
+                    "p95": 223.47
+                },
+                "sorted array": {
+                    "p50": 46.88,
+                    "p95": 140
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 297.3,
+                    "p95": 305.61
+                },
+                "sorted array": {
+                    "p50": 196.3,
+                    "p95": 205.64
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "update",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 597.21,
+                    "p95": 618.98
+                },
+                "sorted array": {
+                    "p50": 4613.4,
+                    "p95": 4900.03
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "rankOf",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 209.61,
+                    "p95": 222.19
+                },
+                "sorted array": {
+                    "p50": 193.81,
+                    "p95": 223.73
+                }
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "workload": "top-10",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 338.78,
+                    "p95": 396.34
+                },
+                "sorted array": {
+                    "p50": 89.72,
+                    "p95": 169.22
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 22.33,
+                    "p95": 24.35
+                },
+                "joined string key": {
+                    "p50": 83,
+                    "p95": 84.76
+                },
+                "nested Maps": {
+                    "p50": 16.45,
+                    "p95": 17.53
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 22.21,
+                    "p95": 32.26
+                },
+                "joined string key": {
+                    "p50": 71.92,
+                    "p95": 77.33
+                },
+                "nested Maps": {
+                    "p50": 17.92,
+                    "p95": 21.96
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 31.24,
+                    "p95": 52.83
+                },
+                "joined string key": {
+                    "p50": 77.18,
+                    "p95": 84.59
+                },
+                "nested Maps": {
+                    "p50": 18.77,
+                    "p95": 25.16
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 34.88,
+                    "p95": 41.06
+                },
+                "joined string key": {
+                    "p50": 83.14,
+                    "p95": 89.26
+                },
+                "nested Maps": {
+                    "p50": 30.13,
+                    "p95": 31.77
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 19.03,
+                    "p95": 19.48
+                },
+                "joined string key": {
+                    "p50": 71.97,
+                    "p95": 72.81
+                },
+                "nested Maps": {
+                    "p50": 13.11,
+                    "p95": 18.34
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 74.96,
+                    "p95": 129.77
+                },
+                "joined string key": {
+                    "p50": 78.61,
+                    "p95": 87.45
+                },
+                "nested Maps": {
+                    "p50": 49.53,
+                    "p95": 60.85
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 24.7,
+                    "p95": 32.92
+                },
+                "joined string key": {
+                    "p50": 101.18,
+                    "p95": 125.28
+                },
+                "nested Maps": {
+                    "p50": 18.51,
+                    "p95": 24.62
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 39.29,
+                    "p95": 45.1
+                },
+                "joined string key": {
+                    "p50": 126.89,
+                    "p95": 135.28
+                },
+                "nested Maps": {
+                    "p50": 33.06,
+                    "p95": 35.64
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 40.65,
+                    "p95": 44.95
+                },
+                "joined string key": {
+                    "p50": 98.63,
+                    "p95": 127.7
+                },
+                "nested Maps": {
+                    "p50": 20.14,
+                    "p95": 25.33
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 43.34,
+                    "p95": 60.77
+                },
+                "joined string key": {
+                    "p50": 101.42,
+                    "p95": 118.1
+                },
+                "nested Maps": {
+                    "p50": 38.17,
+                    "p95": 41.76
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 47.1,
+                    "p95": 69.04
+                },
+                "joined string key": {
+                    "p50": 125.65,
+                    "p95": 142.64
+                },
+                "nested Maps": {
+                    "p50": 33.65,
+                    "p95": 39.16
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 106.36,
+                    "p95": 149.37
+                },
+                "joined string key": {
+                    "p50": 99.83,
+                    "p95": 131.1
+                },
+                "nested Maps": {
+                    "p50": 77.51,
+                    "p95": 110.41
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 33.61,
+                    "p95": 47.86
+                },
+                "joined string key": {
+                    "p50": 111,
+                    "p95": 130.06
+                },
+                "nested Maps": {
+                    "p50": 27.81,
+                    "p95": 37.41
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 68.9,
+                    "p95": 74.14
+                },
+                "joined string key": {
+                    "p50": 156.97,
+                    "p95": 197.5
+                },
+                "nested Maps": {
+                    "p50": 60.49,
+                    "p95": 65.69
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "shared",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 39.43,
+                    "p95": 61.41
+                },
+                "joined string key": {
+                    "p50": 103.17,
+                    "p95": 117.23
+                },
+                "nested Maps": {
+                    "p50": 26.82,
+                    "p95": 33.19
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "build",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 101.5,
+                    "p95": 158.68
+                },
+                "joined string key": {
+                    "p50": 115.49,
+                    "p95": 134.67
+                },
+                "nested Maps": {
+                    "p50": 97.04,
+                    "p95": 189.81
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "get",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 106.63,
+                    "p95": 296.03
+                },
+                "joined string key": {
+                    "p50": 158.81,
+                    "p95": 175.14
+                },
+                "nested Maps": {
+                    "p50": 76.94,
+                    "p95": 129.17
+                }
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "unique",
+            "mode": "none",
+            "workload": "delete",
+            "libraries": {
+                "stellar-ds": {
+                    "p50": 117.91,
+                    "p95": 198.73
+                },
+                "joined string key": {
+                    "p50": 104.11,
+                    "p95": 113.69
+                },
+                "nested Maps": {
+                    "p50": 82.52,
+                    "p95": 175.74
+                }
+            }
         }
     ],
     "memory": [
@@ -2923,12 +4220,12 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 19392,
-                "lru-cache": 10778,
-                "mnemonist LRUMap": 9664,
-                "mnemonist LRUCache": 8656,
-                "quick-lru": 12899,
-                "tiny-lru": 12827
+                "stellar-ds": 19430,
+                "lru-cache": 10788,
+                "mnemonist LRUMap": 9655,
+                "mnemonist LRUCache": 8647,
+                "quick-lru": 12892,
+                "tiny-lru": 12840
             }
         },
         {
@@ -2937,11 +4234,11 @@
             "keyType": "string",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 14713,
-                "lru-cache": 13098,
-                "lru-cache (exact clock)": 12821,
-                "quick-lru": 15028,
-                "tiny-lru": 14428
+                "stellar-ds": 14726,
+                "lru-cache": 12830,
+                "lru-cache (exact clock)": 12840,
+                "quick-lru": 15020,
+                "tiny-lru": 14435
             }
         },
         {
@@ -2950,12 +4247,12 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 19403,
-                "lru-cache": 10776,
-                "mnemonist LRUMap": 9664,
-                "mnemonist LRUCache": 4767,
-                "quick-lru": 12900,
-                "tiny-lru": 9065
+                "stellar-ds": 19432,
+                "lru-cache": 10789,
+                "mnemonist LRUMap": 9655,
+                "mnemonist LRUCache": 4759,
+                "quick-lru": 12892,
+                "tiny-lru": 9075
             }
         },
         {
@@ -2964,11 +4261,11 @@
             "keyType": "number",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 14714,
-                "lru-cache": 13099,
-                "lru-cache (exact clock)": 12827,
-                "quick-lru": 15028,
-                "tiny-lru": 10667
+                "stellar-ds": 14728,
+                "lru-cache": 12832,
+                "lru-cache (exact clock)": 12843,
+                "quick-lru": 15020,
+                "tiny-lru": 10675
             }
         },
         {
@@ -2977,10 +4274,10 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 19403,
-                "lru-cache": 10791,
-                "mnemonist LRUMap": 9664,
-                "quick-lru": 12899
+                "stellar-ds": 19430,
+                "lru-cache": 10788,
+                "mnemonist LRUMap": 9655,
+                "quick-lru": 12892
             }
         },
         {
@@ -2989,10 +4286,10 @@
             "keyType": "object",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 14713,
-                "lru-cache": 13099,
-                "lru-cache (exact clock)": 12821,
-                "quick-lru": 15028
+                "stellar-ds": 14726,
+                "lru-cache": 12830,
+                "lru-cache (exact clock)": 12840,
+                "quick-lru": 15020
             }
         },
         {
@@ -3001,12 +4298,12 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 2120543,
-                "lru-cache": 1141393,
-                "mnemonist LRUMap": 1118341,
-                "mnemonist LRUCache": 594106,
-                "quick-lru": 1029208,
-                "tiny-lru": 1034894
+                "stellar-ds": 2123424,
+                "lru-cache": 1145003,
+                "mnemonist LRUMap": 1119994,
+                "mnemonist LRUCache": 595768,
+                "quick-lru": 1030024,
+                "tiny-lru": 1035805
             }
         },
         {
@@ -3015,11 +4312,11 @@
             "keyType": "string",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 1401225,
-                "lru-cache": 1305746,
-                "lru-cache (exact clock)": 1304654,
-                "quick-lru": 1210898,
-                "tiny-lru": 1195377
+                "stellar-ds": 1404175,
+                "lru-cache": 1306918,
+                "lru-cache (exact clock)": 1308248,
+                "quick-lru": 1211611,
+                "tiny-lru": 1195960
             }
         },
         {
@@ -3028,12 +4325,12 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 2120430,
-                "lru-cache": 1141252,
-                "mnemonist LRUMap": 1118142,
-                "mnemonist LRUCache": 429965,
-                "quick-lru": 1029550,
-                "tiny-lru": 869628
+                "stellar-ds": 2123232,
+                "lru-cache": 1145378,
+                "mnemonist LRUMap": 1120016,
+                "mnemonist LRUCache": 430531,
+                "quick-lru": 1030086,
+                "tiny-lru": 870871
             }
         },
         {
@@ -3042,11 +4339,11 @@
             "keyType": "number",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 1401346,
-                "lru-cache": 1304269,
-                "lru-cache (exact clock)": 1304616,
-                "quick-lru": 1211301,
-                "tiny-lru": 1029686
+                "stellar-ds": 1404544,
+                "lru-cache": 1307260,
+                "lru-cache (exact clock)": 1308568,
+                "quick-lru": 1211653,
+                "tiny-lru": 1030780
             }
         },
         {
@@ -3055,10 +4352,10 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 2120380,
-                "lru-cache": 1141348,
-                "mnemonist LRUMap": 1118229,
-                "quick-lru": 1029009
+                "stellar-ds": 2123523,
+                "lru-cache": 1145285,
+                "mnemonist LRUMap": 1119994,
+                "quick-lru": 1030024
             }
         },
         {
@@ -3067,10 +4364,10 @@
             "keyType": "object",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 1401058,
-                "lru-cache": 1304295,
-                "lru-cache (exact clock)": 1304469,
-                "quick-lru": 1210708
+                "stellar-ds": 1404175,
+                "lru-cache": 1308165,
+                "lru-cache (exact clock)": 1308346,
+                "quick-lru": 1211623
             }
         },
         {
@@ -3079,12 +4376,12 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 19346040,
-                "lru-cache": 10148456,
-                "mnemonist LRUMap": 9741928,
-                "mnemonist LRUCache": 8693384,
-                "quick-lru": 12196664,
-                "tiny-lru": 12695048
+                "stellar-ds": 19368472,
+                "lru-cache": 10183448,
+                "mnemonist LRUMap": 9747824,
+                "mnemonist LRUCache": 8698816,
+                "quick-lru": 12202984,
+                "tiny-lru": 12702104
             }
         },
         {
@@ -3093,11 +4390,11 @@
             "keyType": "string",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 12836696,
-                "lru-cache": 11755848,
-                "lru-cache (exact clock)": 11759656,
-                "quick-lru": 14137888,
-                "tiny-lru": 14293216
+                "stellar-ds": 12872792,
+                "lru-cache": 11798648,
+                "lru-cache (exact clock)": 11791576,
+                "quick-lru": 14143136,
+                "tiny-lru": 14303888
             }
         },
         {
@@ -3106,12 +4403,12 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 19347744,
-                "lru-cache": 10147376,
-                "mnemonist LRUMap": 9741792,
-                "mnemonist LRUCache": 4679640,
-                "quick-lru": 12196840,
-                "tiny-lru": 8681728
+                "stellar-ds": 19374824,
+                "lru-cache": 10177008,
+                "mnemonist LRUMap": 9747352,
+                "mnemonist LRUCache": 4686216,
+                "quick-lru": 12200808,
+                "tiny-lru": 8691936
             }
         },
         {
@@ -3120,11 +4417,11 @@
             "keyType": "number",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 12836384,
-                "lru-cache": 11753248,
-                "lru-cache (exact clock)": 11751488,
-                "quick-lru": 14136008,
-                "tiny-lru": 10282872
+                "stellar-ds": 12877056,
+                "lru-cache": 11790192,
+                "lru-cache (exact clock)": 11795600,
+                "quick-lru": 14143056,
+                "tiny-lru": 10291184
             }
         },
         {
@@ -3133,10 +4430,10 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 19342008,
-                "lru-cache": 10149504,
-                "mnemonist LRUMap": 9742184,
-                "quick-lru": 12196544
+                "stellar-ds": 19371128,
+                "lru-cache": 10182648,
+                "mnemonist LRUMap": 9745824,
+                "quick-lru": 12200808
             }
         },
         {
@@ -3145,10 +4442,10 @@
             "keyType": "object",
             "mode": "ttl",
             "libraries": {
-                "stellar-ds": 12836696,
-                "lru-cache": 11751360,
-                "lru-cache (exact clock)": 11751624,
-                "quick-lru": 14137176
+                "stellar-ds": 12876200,
+                "lru-cache": 11794064,
+                "lru-cache (exact clock)": 11794856,
+                "quick-lru": 14145296
             }
         },
         {
@@ -3157,10 +4454,10 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1256,
-                "heap-js": 1095,
-                "mnemonist": 939,
-                "tinyqueue": 927
+                "stellar-ds": 1245,
+                "heap-js": 1065,
+                "mnemonist": 904,
+                "tinyqueue": 913
             }
         },
         {
@@ -3169,10 +4466,10 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1267,
-                "heap-js": 1097,
-                "mnemonist": 953,
-                "tinyqueue": 932
+                "stellar-ds": 1251,
+                "heap-js": 1067,
+                "mnemonist": 904,
+                "tinyqueue": 914
             }
         },
         {
@@ -3181,10 +4478,10 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1266,
-                "heap-js": 1097,
-                "mnemonist": 942,
-                "tinyqueue": 923
+                "stellar-ds": 1251,
+                "heap-js": 1067,
+                "mnemonist": 904,
+                "tinyqueue": 914
             }
         },
         {
@@ -3193,10 +4490,10 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 80366,
-                "heap-js": 81345,
-                "mnemonist": 81362,
-                "tinyqueue": 80598
+                "stellar-ds": 81846,
+                "heap-js": 81211,
+                "mnemonist": 80139,
+                "tinyqueue": 80975
             }
         },
         {
@@ -3205,10 +4502,10 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 80833,
-                "heap-js": 79911,
-                "mnemonist": 80125,
-                "tinyqueue": 80071
+                "stellar-ds": 81766,
+                "heap-js": 81352,
+                "mnemonist": 80139,
+                "tinyqueue": 81138
             }
         },
         {
@@ -3217,10 +4514,10 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 80989,
-                "heap-js": 81382,
-                "mnemonist": 81061,
-                "tinyqueue": 80754
+                "stellar-ds": 81883,
+                "heap-js": 81341,
+                "mnemonist": 80139,
+                "tinyqueue": 81124
             }
         },
         {
@@ -3229,10 +4526,10 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 906144,
-                "heap-js": 791008,
-                "mnemonist": 787776,
-                "tinyqueue": 790640
+                "stellar-ds": 921616,
+                "heap-js": 806104,
+                "mnemonist": 800504,
+                "tinyqueue": 805648
             }
         },
         {
@@ -3241,10 +4538,10 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 916392,
-                "heap-js": 800744,
-                "mnemonist": 800104,
-                "tinyqueue": 800168
+                "stellar-ds": 923096,
+                "heap-js": 807512,
+                "mnemonist": 800504,
+                "tinyqueue": 807360
             }
         },
         {
@@ -3253,10 +4550,10 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 904072,
-                "heap-js": 788504,
-                "mnemonist": 785296,
-                "tinyqueue": 788240
+                "stellar-ds": 923056,
+                "heap-js": 807400,
+                "mnemonist": 800504,
+                "tinyqueue": 807136
             }
         },
         {
@@ -3265,9 +4562,9 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1238,
-                "denque": 1329,
-                "mnemonist": 1241
+                "stellar-ds": 1212,
+                "denque": 1318,
+                "mnemonist": 1230
             }
         },
         {
@@ -3276,9 +4573,9 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1229,
-                "denque": 1330,
-                "mnemonist": 1240
+                "stellar-ds": 1212,
+                "denque": 1320,
+                "mnemonist": 1230
             }
         },
         {
@@ -3287,9 +4584,9 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 131458,
-                "denque": 131320,
-                "mnemonist": 79806
+                "stellar-ds": 132198,
+                "denque": 131742,
+                "mnemonist": 80699
             }
         },
         {
@@ -3298,9 +4595,9 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 132002,
-                "denque": 131638,
-                "mnemonist": 79335
+                "stellar-ds": 132246,
+                "denque": 131766,
+                "mnemonist": 80838
             }
         },
         {
@@ -3309,9 +4606,9 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1049432,
-                "denque": 1052224,
-                "mnemonist": 915992
+                "stellar-ds": 1055304,
+                "denque": 1051624,
+                "mnemonist": 917920
             }
         },
         {
@@ -3320,9 +4617,9 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1036248,
-                "denque": 1055608,
-                "mnemonist": 910472
+                "stellar-ds": 1055880,
+                "denque": 1051720,
+                "mnemonist": 918072
             }
         },
         {
@@ -3331,9 +4628,9 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1175,
-                "denque": 1329,
-                "mnemonist FixedDeque": 948
+                "stellar-ds": 1161,
+                "denque": 1318,
+                "mnemonist FixedDeque": 935
             }
         },
         {
@@ -3342,9 +4639,9 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1176,
-                "denque": 1330,
-                "mnemonist FixedDeque": 947
+                "stellar-ds": 1162,
+                "denque": 1320,
+                "mnemonist FixedDeque": 935
             }
         },
         {
@@ -3353,9 +4650,9 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 131958,
-                "denque": 131330,
-                "mnemonist FixedDeque": 79936
+                "stellar-ds": 132040,
+                "denque": 131742,
+                "mnemonist FixedDeque": 80643
             }
         },
         {
@@ -3364,9 +4661,9 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 131528,
-                "denque": 131398,
-                "mnemonist FixedDeque": 80448
+                "stellar-ds": 132088,
+                "denque": 131766,
+                "mnemonist FixedDeque": 80780
             }
         },
         {
@@ -3375,9 +4672,9 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1047256,
-                "denque": 1052224,
-                "mnemonist FixedDeque": 795272
+                "stellar-ds": 1054896,
+                "denque": 1051624,
+                "mnemonist FixedDeque": 802480
             }
         },
         {
@@ -3386,9 +4683,9 @@
             "keyType": "object",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 1036944,
-                "denque": 1055608,
-                "mnemonist FixedDeque": 793784
+                "stellar-ds": 1055328,
+                "denque": 1051720,
+                "mnemonist FixedDeque": 802568
             }
         },
         {
@@ -3397,8 +4694,8 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 7331,
-                "sorted-btree": 3846
+                "stellar-ds": 7295,
+                "sorted-btree": 3793
             }
         },
         {
@@ -3407,8 +4704,8 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 7321,
-                "sorted-btree": 3845
+                "stellar-ds": 7298,
+                "sorted-btree": 3808
             }
         },
         {
@@ -3417,8 +4714,8 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 723434,
-                "sorted-btree": 357555
+                "stellar-ds": 723954,
+                "sorted-btree": 361825
             }
         },
         {
@@ -3427,8 +4724,8 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 720370,
-                "sorted-btree": 361111
+                "stellar-ds": 723685,
+                "sorted-btree": 362095
             }
         },
         {
@@ -3437,8 +4734,8 @@
             "keyType": "number",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 7200632,
-                "sorted-btree": 3513368
+                "stellar-ds": 7218576,
+                "sorted-btree": 3540216
             }
         },
         {
@@ -3447,8 +4744,164 @@
             "keyType": "string",
             "mode": "none",
             "libraries": {
-                "stellar-ds": 7194208,
-                "sorted-btree": 3509504
+                "stellar-ds": 7219416,
+                "sorted-btree": 3538176
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "uniform",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 25185,
+                "rbush": 19940
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "small",
+            "keyType": "clustered",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 24368,
+                "rbush": 19132
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "uniform",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 2577291,
+                "rbush": 1962692
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "medium",
+            "keyType": "clustered",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 2573723,
+                "rbush": 1959638
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "uniform",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 24842952,
+                "rbush": 19588056
+            }
+        },
+        {
+            "category": "spatial",
+            "size": "large",
+            "keyType": "clustered",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 24840680,
+                "rbush": 19575816
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "small",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 11045,
+                "sorted array": 9680
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "medium",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 1183579,
+                "sorted array": 1019075
+            }
+        },
+        {
+            "category": "ranked",
+            "size": "large",
+            "keyType": "string",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 10912648,
+                "sorted array": 9385960
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "shared",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 4176,
+                "joined string key": 3668,
+                "nested Maps": 3920
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "small",
+            "keyType": "unique",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 22320,
+                "joined string key": 3668,
+                "nested Maps": 22064
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "shared",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 381758,
+                "joined string key": 498835,
+                "nested Maps": 380051
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "medium",
+            "keyType": "unique",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 2300542,
+                "joined string key": 498835,
+                "nested Maps": 2298835
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "shared",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 3793784,
+                "joined string key": 7670128,
+                "nested Maps": 3785456
+            }
+        },
+        {
+            "category": "tuple",
+            "size": "large",
+            "keyType": "unique",
+            "mode": "none",
+            "libraries": {
+                "stellar-ds": 22078536,
+                "joined string key": 7670128,
+                "nested Maps": 22070128
             }
         }
     ]

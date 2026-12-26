@@ -153,6 +153,150 @@ const LIBRARIES = {
             };
         },
     },
+    spatial: {
+        // Items are ids: the index keeps its own copy of each box.
+        "stellar-ds": async () => {
+            const { SpatialIndex } = await stellar("spatial-index");
+            return {
+                record: (id) => id,
+                create: () => new SpatialIndex(),
+                load: (records, boxes) =>
+                    new SpatialIndex(records.map((id) => [id, boxes[id]])),
+                add: (index, id, box) => index.set(id, box),
+                move: (index, id, box) => index.set(id, box),
+                remove: (index, id) => index.delete(id),
+                count: (index) => index.size,
+                ids: (index, query) => index.search(query),
+                sum(index, query) {
+                    let sum = 0;
+                    for (const id of index.search(query)) sum += id + 1;
+                    return sum;
+                },
+                hits: (index, query) => index.hasOverlap(query),
+            };
+        },
+        // rbush keeps your objects, so each one carries its box and id.
+        rbush: async () => {
+            const { default: RBush } = await import("rbush");
+            const record = (id, box) => ({
+                minX: box.minX,
+                minY: box.minY,
+                maxX: box.maxX,
+                maxY: box.maxY,
+                id,
+            });
+            return {
+                record,
+                create: () => new RBush(),
+                load: (records) => new RBush().load(records),
+                add: (tree, item) => tree.insert(item),
+                // It finds an item by its old box, so remove before editing.
+                move(tree, item, box) {
+                    tree.remove(item);
+                    item.minX = box.minX;
+                    item.minY = box.minY;
+                    item.maxX = box.maxX;
+                    item.maxY = box.maxY;
+                    tree.insert(item);
+                },
+                remove: (tree, item) => tree.remove(item),
+                count: (tree) => tree.all().length,
+                ids: (tree, query) => tree.search(query).map((item) => item.id),
+                sum(tree, query) {
+                    let sum = 0;
+                    for (const item of tree.search(query)) sum += item.id + 1;
+                    return sum;
+                },
+                hits: (tree, query) => tree.collides(query),
+            };
+        },
+    },
+    ranked: {
+        "stellar-ds": async () => {
+            const { RankedMap } = await stellar("ranked-map");
+            return {
+                from: (entries) => new RankedMap((a, b) => b - a, entries),
+                set: (m, k, v) => m.set(k, v),
+                rankOf: (m, k) => m.rankOf(k),
+                top: (m, at) => m.slice(at, at + 10),
+            };
+        },
+        // What you would write by hand: a score map and a sorted array.
+        "sorted array": async () => {
+            const before = (row, score, order) =>
+                row.score > score || (row.score === score && row.order < order);
+            const find = (rows, score, order) => {
+                let low = 0;
+                let high = rows.length;
+                while (low < high) {
+                    const mid = (low + high) >> 1;
+                    if (before(rows[mid], score, order)) low = mid + 1;
+                    else high = mid;
+                }
+                return low;
+            };
+            return {
+                from(entries) {
+                    const byKey = new Map();
+                    const rows = [];
+                    let order = 0;
+                    for (const [key, score] of entries) {
+                        const row = { key, score, order: order++ };
+                        byKey.set(key, row);
+                        rows.push(row);
+                    }
+                    rows.sort((a, b) => b.score - a.score || a.order - b.order);
+                    return { byKey, rows, order };
+                },
+                set(m, key, score) {
+                    const row = m.byKey.get(key);
+                    if (row.score === score) return;
+                    m.rows.splice(find(m.rows, row.score, row.order), 1);
+                    row.score = score;
+                    row.order = m.order++;
+                    m.rows.splice(find(m.rows, score, row.order), 0, row);
+                },
+                rankOf(m, key) {
+                    const row = m.byKey.get(key);
+                    return find(m.rows, row.score, row.order);
+                },
+                top: (m, at) =>
+                    m.rows.slice(at, at + 10).map((r) => [r.key, r.score]),
+            };
+        },
+    },
+    tuple: {
+        "stellar-ds": async () => {
+            const { TupleMap } = await stellar("tuple-map");
+            return {
+                create: () => new TupleMap(),
+                set: (m, a, b, v) => m.set([a, b], v),
+                get: (m, a, b) => m.get([a, b]),
+                remove: (m, a, b) => m.delete([a, b]),
+            };
+        },
+        "joined string key": async () => ({
+            create: () => new Map(),
+            set: (m, a, b, v) => m.set(`${a}|${b}`, v),
+            get: (m, a, b) => m.get(`${a}|${b}`),
+            remove: (m, a, b) => m.delete(`${a}|${b}`),
+        }),
+        "nested Maps": async () => ({
+            create: () => new Map(),
+            set(m, a, b, v) {
+                let inner = m.get(a);
+                if (inner === undefined) m.set(a, (inner = new Map()));
+                inner.set(b, v);
+            },
+            get: (m, a, b) => m.get(a)?.get(b),
+            remove(m, a, b) {
+                const inner = m.get(a);
+                if (inner === undefined || !inner.delete(b)) return false;
+                if (inner.size === 0) m.delete(a);
+                return true;
+            },
+        }),
+    },
     map: {
         "stellar-ds": async () => {
             const { TreeMap } = await stellar("tree-map");
@@ -224,6 +368,31 @@ export const CATEGORIES = {
     map: {
         keys: ["number", "string"],
         workloads: ["build", "get", "floor", "range", "iterate", "delete"],
+        modes: ["none"],
+    },
+    spatial: {
+        keys: ["uniform", "clustered"],
+        keyLabel: "data",
+        workloads: [
+            "build",
+            "load",
+            "search",
+            "collides",
+            "move-near",
+            "move-far",
+            "delete",
+        ],
+        modes: ["none"],
+    },
+    ranked: {
+        keys: ["string"],
+        workloads: ["build", "update", "rankOf", "top-10"],
+        modes: ["none"],
+    },
+    tuple: {
+        keys: ["shared", "unique"],
+        keyLabel: "first part",
+        workloads: ["build", "get", "delete"],
         modes: ["none"],
     },
 };
@@ -642,4 +811,388 @@ function map(adapter, { keyType, workload: name }, n, rng) {
     }
 }
 
-const BUILDERS = { lru, heap, queue, deque, map };
+// Points and small boxes, spread evenly or packed into 20 clusters.
+function spatial(adapter, { keyType, workload: name }, n, rng) {
+    const WORLD = 10_000;
+    const centers = Array.from({ length: 20 }, () => [
+        randInt(rng, WORLD),
+        randInt(rng, WORLD),
+    ]);
+    const spot = () => {
+        if (keyType === "uniform") {
+            return [randInt(rng, WORLD), randInt(rng, WORLD)];
+        }
+        const [x, y] = centers[randInt(rng, centers.length)];
+        return [x + randInt(rng, 200) - 100, y + randInt(rng, 200) - 100];
+    };
+    const boxAt = ([x, y]) => ({
+        minX: x,
+        minY: y,
+        maxX: x + randInt(rng, 10),
+        maxY: y + randInt(rng, 10),
+    });
+    const boxes = Array.from({ length: n }, () => boxAt(spot()));
+    // Each window covers about a hundredth of a percent to 1% of the items.
+    const side = n <= 100 ? 1000 : n <= 10_000 ? 400 : 150;
+    const queries = Array.from({ length: n >= 100_000 ? 500 : 2000 }, () => {
+        const [x, y] = spot();
+        return { minX: x, minY: y, maxX: x + side, maxY: y + side };
+    });
+    const probe = queries.slice(0, 20);
+    const records = () => boxes.map((box, id) => adapter.record(id, box));
+    const build = () => {
+        const index = adapter.create();
+        const list = records();
+        for (let i = 0; i < n; i++) adapter.add(index, list[i], boxes[i]);
+        return { index, list };
+    };
+    const overlaps = (a, b) =>
+        a.minX <= b.maxX &&
+        a.maxX >= b.minX &&
+        a.minY <= b.maxY &&
+        a.maxY >= b.minY;
+    // A plain scan, independent of both libraries.
+    const matches = (current, query) => {
+        const ids = [];
+        for (let id = 0; id < current.length; id++) {
+            if (overlaps(current[id], query)) ids.push(id);
+        }
+        return ids;
+    };
+    const scan = (current, query) =>
+        matches(current, query).reduce((sum, id) => sum + id + 1, 0);
+    const everywhere = {
+        minX: -WORLD,
+        minY: -WORLD,
+        maxX: 2 * WORLD,
+        maxY: 2 * WORLD,
+    };
+    // Every query must return exactly the right ids, each once, and nothing
+    // may be missing from the index as a whole.
+    const verify = (index, current) => {
+        for (const query of [everywhere, ...queries]) {
+            assert.deepStrictEqual(
+                adapter.ids(index, query).sort((a, b) => a - b),
+                matches(current, query)
+            );
+            assert.equal(
+                adapter.hits(index, query),
+                current.some((box) => overlaps(box, query))
+            );
+        }
+    };
+    const scanAll = (current, list) =>
+        list.reduce((sum, query) => sum + scan(current, query), 0);
+    const ask = (index, list) =>
+        list.reduce((sum, query) => sum + adapter.sum(index, query), 0);
+    const reps = Math.max(1, Math.ceil(10_000 / n));
+    const common = { retain: () => build().index };
+    // Stands in for a removed box in the scan: it overlaps no query.
+    const removed = {
+        minX: Infinity,
+        minY: Infinity,
+        maxX: -Infinity,
+        maxY: -Infinity,
+    };
+
+    switch (name) {
+        case "build":
+        case "load": {
+            const make =
+                name === "build"
+                    ? () => build().index
+                    : () => adapter.load(records(), boxes);
+            return {
+                ...common,
+                ops: reps * n,
+                setup: () => undefined,
+                run() {
+                    let sum = 0;
+                    for (let r = 0; r < reps; r++)
+                        sum += adapter.sum(make(), probe[0]);
+                    return sum;
+                },
+                expected: () => reps * scan(boxes, probe[0]),
+                check: () => verify(make(), boxes),
+                retain: () => make(),
+            };
+        }
+        case "search":
+            return {
+                ...common,
+                ops: queries.length,
+                setup: () => build().index,
+                run: (index) => ask(index, queries),
+                expected: () => scanAll(boxes, queries),
+                check: () => verify(build().index, boxes),
+            };
+        case "collides":
+            return {
+                ...common,
+                ops: queries.length,
+                setup: () => build().index,
+                run(index) {
+                    let hits = 0;
+                    for (const query of queries)
+                        if (adapter.hits(index, query)) hits++;
+                    return hits;
+                },
+                expected: () =>
+                    queries.filter((q) => boxes.some((b) => overlaps(b, q)))
+                        .length,
+                check: () => verify(build().index, boxes),
+            };
+        case "move-near":
+        case "move-far": {
+            const count = 10_000;
+            const current = boxes.slice();
+            const moves = Array.from({ length: count }, () => {
+                const id = randInt(rng, n);
+                const from = current[id];
+                const to =
+                    name === "move-far"
+                        ? boxAt(spot())
+                        : boxAt([
+                              from.minX + randInt(rng, 11) - 5,
+                              from.minY + randInt(rng, 11) - 5,
+                          ]);
+                current[id] = to;
+                return [id, to];
+            });
+            return {
+                ...common,
+                ops: count,
+                setup: build,
+                // Only the moves are timed. `check` searches afterwards.
+                run({ index, list }) {
+                    for (const [id, box] of moves)
+                        adapter.move(index, list[id], box);
+                    return moves.length;
+                },
+                expected: () => count,
+                check() {
+                    const built = build();
+                    this.run(built);
+                    verify(built.index, current);
+                },
+            };
+        }
+        default:
+            return {
+                ...common,
+                ops: reps * n,
+                setup: () => Array.from({ length: reps }, build),
+                run(built) {
+                    let left = 0;
+                    for (const { index, list } of built) {
+                        for (let i = 0; i < n; i++)
+                            adapter.remove(index, list[i]);
+                        left += adapter.count(index);
+                    }
+                    return reps * n - left;
+                },
+                expected: () => reps * n,
+                check() {
+                    const { index, list } = build();
+                    for (let i = 0; i < n; i += 2)
+                        adapter.remove(index, list[i]);
+                    const half = boxes.map((box, id) =>
+                        id % 2 ? box : removed
+                    );
+                    verify(index, half);
+                    for (let i = 1; i < n; i += 2)
+                        adapter.remove(index, list[i]);
+                    assert.deepStrictEqual(adapter.ids(index, everywhere), []);
+                },
+            };
+    }
+}
+
+function ranked(adapter, { workload: name }, n, rng) {
+    const keys = Array.from({ length: n }, (_, i) => makeValue("string", i));
+    const entries = keys.map((key) => [key, randInt(rng, 1_000_000)]);
+    const count = 10_000;
+    const picks = Array.from({ length: count }, () => randInt(rng, n));
+    const scores = Array.from({ length: count }, () => randInt(rng, 1_000_000));
+    const build = () => adapter.from(entries);
+    // Ranks by a stable sort: ties keep the order they reached the score.
+    const reference = (updates) => {
+        const rows = new Map(entries.map(([k, v], i) => [k, [v, i]]));
+        let order = n;
+        for (let i = 0; i < updates; i++) {
+            const key = keys[picks[i]];
+            if (rows.get(key)[0] !== scores[i])
+                rows.set(key, [scores[i], order++]);
+        }
+        return [...rows]
+            .sort(([, a], [, b]) => b[0] - a[0] || a[1] - b[1])
+            .map(([key, [score]]) => [key, score]);
+    };
+    const digest = (rows) => rows.reduce((s, [, score]) => s + score, 0);
+    const reps = Math.max(1, Math.ceil(10_000 / n));
+    // Every entry in order, plus every rank and slice the workloads ask for.
+    const verify = (m, expected) => {
+        const rows = [];
+        for (let at = 0; at < n; at += 10) rows.push(...adapter.top(m, at));
+        assert.deepStrictEqual(rows, expected);
+        const rank = new Map(expected.map(([key], i) => [key, i]));
+        for (const i of picks) {
+            assert.equal(adapter.rankOf(m, keys[i]), rank.get(keys[i]));
+            const at = Math.min(i, n - 10);
+            assert.deepStrictEqual(
+                adapter.top(m, at),
+                expected.slice(at, at + 10)
+            );
+        }
+    };
+    const common = {
+        retain: build,
+        check: () => verify(build(), reference(0)),
+    };
+
+    switch (name) {
+        case "build":
+            return {
+                ...common,
+                ops: reps * n,
+                setup: () => undefined,
+                run() {
+                    let sum = 0;
+                    for (let r = 0; r < reps; r++)
+                        sum += digest(adapter.top(build(), 0));
+                    return sum;
+                },
+                expected: () => reps * digest(reference(0).slice(0, 10)),
+            };
+        case "update":
+            return {
+                ...common,
+                ops: count,
+                setup: build,
+                run(m) {
+                    for (let i = 0; i < count; i++)
+                        adapter.set(m, keys[picks[i]], scores[i]);
+                    return digest(adapter.top(m, 0));
+                },
+                expected: () => digest(reference(count).slice(0, 10)),
+                check() {
+                    const m = build();
+                    this.run(m);
+                    verify(m, reference(count));
+                },
+            };
+        case "rankOf":
+            return {
+                ...common,
+                ops: count,
+                setup: build,
+                run(m) {
+                    let sum = 0;
+                    for (let i = 0; i < count; i++)
+                        sum += adapter.rankOf(m, keys[picks[i]]);
+                    return sum;
+                },
+                expected() {
+                    const rank = new Map(
+                        reference(0).map(([key], i) => [key, i])
+                    );
+                    return picks.reduce((s, i) => s + rank.get(keys[i]), 0);
+                },
+            };
+        default: {
+            const starts = picks.map((i) => Math.min(i, n - 10));
+            return {
+                ...common,
+                ops: count,
+                setup: build,
+                run(m) {
+                    let sum = 0;
+                    for (const at of starts) sum += digest(adapter.top(m, at));
+                    return sum;
+                },
+                expected() {
+                    const rows = reference(0);
+                    return starts.reduce(
+                        (s, at) => s + digest(rows.slice(at, at + 10)),
+                        0
+                    );
+                },
+            };
+        }
+    }
+}
+
+// Two-part keys. "shared" first parts have 50 entries each, "unique" have one.
+function tuple(adapter, { keyType, workload: name }, n, rng) {
+    const shared = keyType === "shared";
+    const firsts = shared ? Math.ceil(n / 50) : n;
+    const pairs = Array.from({ length: n }, (_, i) => [
+        makeValue("string", shared ? i % firsts : i),
+        `region-${shared ? Math.floor(i / firsts) : i % 50}`,
+    ]);
+    const picks = Array.from({ length: OPS }, () => randInt(rng, n));
+    const build = () => {
+        const m = adapter.create();
+        for (let i = 0; i < n; i++) adapter.set(m, pairs[i][0], pairs[i][1], i);
+        return m;
+    };
+    const reps = Math.max(1, Math.ceil(OPS / n));
+    // Every pair reads back its own value, and is gone once removed.
+    const check = () => {
+        const m = build();
+        pairs.forEach(([a, b], i) => assert.equal(adapter.get(m, a, b), i));
+        for (const [a, b] of pairs) {
+            assert.equal(adapter.remove(m, a, b), true);
+            assert.equal(adapter.get(m, a, b), undefined);
+        }
+    };
+    const common = { retain: build, check };
+
+    switch (name) {
+        case "build":
+            return {
+                ...common,
+                ops: reps * n,
+                setup: () => undefined,
+                run() {
+                    let sum = 0;
+                    for (let r = 0; r < reps; r++)
+                        sum += adapter.get(build(), ...pairs[n - 1]);
+                    return sum;
+                },
+                expected: () => reps * (n - 1),
+            };
+        case "get":
+            return {
+                ...common,
+                ops: OPS,
+                setup: build,
+                run(m) {
+                    let sum = 0;
+                    for (let i = 0; i < OPS; i++) {
+                        const pair = pairs[picks[i]];
+                        sum += adapter.get(m, pair[0], pair[1]);
+                    }
+                    return sum;
+                },
+                expected: () => picks.reduce((s, i) => s + i, 0),
+            };
+        default:
+            return {
+                ...common,
+                ops: reps * n,
+                setup: () => Array.from({ length: reps }, build),
+                run(maps) {
+                    let removed = 0;
+                    for (const m of maps)
+                        for (let i = 0; i < n; i++)
+                            if (adapter.remove(m, pairs[i][0], pairs[i][1]))
+                                removed++;
+                    return removed;
+                },
+                expected: () => reps * n,
+            };
+    }
+}
+
+const BUILDERS = { lru, heap, queue, deque, map, spatial, ranked, tuple };
