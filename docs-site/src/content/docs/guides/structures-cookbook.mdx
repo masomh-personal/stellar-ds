@@ -668,6 +668,51 @@ dijkstra(net, "edge").get("db")?.distance; // 20
 
 </CookbookRecipe>
 
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/ranked-map"]} apiLinks={[{ label: "API Reference", href: "/api/classes/rankedmap/" }]} useCases={["Game leaderboards"]}>
+    <Fragment slot="heading">
+
+### RankedMap&lt;K, V&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Keep scores in order as they change, then ask for a rank or the top entries. Ties go to whoever reached the score first.
+
+    </Fragment>
+
+```ts title="ranked-map.ts"
+import { RankedMap } from "stellar-ds/ranked-map";
+
+const scores = new RankedMap<string, number>((a, b) => b - a);
+scores.set("ada", 910).set("grace", 950);
+scores.rankOf("ada"); // 1
+scores.slice(0, 1); // [["grace", 950]]
+```
+
+</CookbookRecipe>
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/spatial-index"]} apiLinks={[{ label: "API Reference", href: "/api/classes/spatialindex/" }]} useCases={["Items on a map"]}>
+    <Fragment slot="heading">
+
+### SpatialIndex&lt;T&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Find what overlaps an area. Move an item with `set`, without needing its old position. Edges that touch count.
+
+    </Fragment>
+
+```ts title="spatial-index.ts"
+import { SpatialIndex } from "stellar-ds/spatial-index";
+
+const drivers = new SpatialIndex<string>();
+drivers.set("ada", { minX: 2, minY: 3, maxX: 2, maxY: 3 });
+drivers.search({ minX: 0, minY: 0, maxX: 5, maxY: 5 }); // ["ada"]
+```
+
+</CookbookRecipe>
+
 ## Sets, Connectivity & Range Queries
 
 <CookbookRecipe
@@ -863,6 +908,29 @@ minimumSpanningTree(links)?.map((edge) => edge.weight); // [1, 3]
 ```
 
 ## Indexes and Counting
+
+<CookbookRecipe accent="violet" subpaths={["stellar-ds/tuple-map"]} apiLinks={[{ label: "API Reference", href: "/api/classes/tuplemap/" }]} useCases={["Stock by product and region"]}>
+    <Fragment slot="heading">
+
+### TupleMap&lt;K, V&gt;
+
+    </Fragment>
+    <Fragment slot="summary">
+
+Key a map by several values without joining them into a string. `prefixEntries` lists every key under the leading parts.
+
+    </Fragment>
+
+```ts title="tuple-map.ts"
+import { TupleMap } from "stellar-ds/tuple-map";
+
+const stock = new TupleMap<[product: string, region: string], number>();
+stock.set(["kb-1", "eu"], 4).set(["kb-1", "us"], 9);
+stock.get(["kb-1", "us"]); // 9
+[...stock.prefixEntries(["kb-1"])].length; // 2
+```
+
+</CookbookRecipe>
 
 <CookbookRecipe accent="violet" subpaths={["stellar-ds/bi-map"]} apiLinks={[{ label: "API Reference", href: "/api/classes/bimap/" }]} useCases={["Status codes"]}>
     <Fragment slot="heading">

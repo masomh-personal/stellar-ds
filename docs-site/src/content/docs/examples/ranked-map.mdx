@@ -1,0 +1,45 @@
+---
+title: "RankedMap: Game Leaderboard"
+description: Answer rank and top-N questions while scores change, using RankedMap<K, V>.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/ranked-map.ts?raw";
+
+## The Problem
+
+A leaderboard needs a player's rank, the top few and the players around them, while scores keep changing. Sorting after every update costs O(n log n). `RankedMap<K, V>` keeps the order as values change.
+
+## Use It When
+
+- **You show positions:** "you are 4,312th of 80,000" in a game, or a seller's place in monthly sales.
+- **Scores change often:** likes on trending posts, or points during a live match, with the top entries read in between.
+- **You page through an ordering:** `slice` returns any stretch of ranks, such as the players around one player.
+- **A queue position matters:** tickets ordered by priority, where each customer asks how many are ahead.
+
+## Skip It When
+
+- **You have about 100 entries:** sorting an array is simpler, and a sorted array you maintain updates faster. See the [measurements](/guides/comparisons/).
+- **You only need the single best entry:** use [IndexedBinaryHeap](/examples/indexed-heap/).
+- **You look up keys near a value:** use [TreeMap](/examples/tree-map/).
+- **A database holds the scores:** let it sort and count them, especially when several servers write.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/ranked-map.ts" />
+
+## Expected Output
+
+```text title="Output"
+1
+linus 990, grace 950, ada 910
+4
+```
+
+## Walkthrough & Tradeoffs
+
+- **Ordered by value:** You look players up by name, and the order follows their scores. Changing a score needs only the name.
+- **Ties:** Whoever reached a score first ranks higher. `countBefore(score) + 1` gives the shared position (1, 2, 2, 4).
+- **Cost:** `set`, `delete`, `rankOf` and `at` take O(log n), and `slice` takes O(log n + k).
+
+See the [RankedMap API](/api/classes/rankedmap/) for comparator rules and operation costs.

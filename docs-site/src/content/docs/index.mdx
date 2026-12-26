@@ -3,7 +3,7 @@ title: TypeScript Data Structures and Algorithms
 description: Explore zero-dependency TypeScript collections and graph algorithms with runnable examples, typed APIs, and time and space complexity guides.
 template: splash
 hero:
-    tagline: Zero-dependency, pure-ESM TypeScript data structures. 32 collections with typed APIs, runnable examples, and documented time and space costs.
+    tagline: Zero-dependency, pure-ESM TypeScript data structures. 35 collections with typed APIs, runnable examples, and documented time and space costs.
     actions:
         - text: Getting Started
           link: /guides/getting-started/
@@ -25,7 +25,7 @@ import FeatureCard from "../../components/FeatureCard.astro";
 
 <div class="stellar-metrics">
     <a href="#complete-catalog" class="stellar-metric stellar-metric--sky">
-        <span class="stellar-metric-value">32</span>
+        <span class="stellar-metric-value">35</span>
         <span class="stellar-metric-title">Production Structures</span>
         <span class="stellar-metric-label">
             Caches, heaps, Red-Black trees, tries, graphs, and range trees.
@@ -291,6 +291,22 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         accent="violet"
     />
     <CatalogCard
+        title="RankedMap<K, V>"
+        subpath="stellar-ds/ranked-map"
+        badge="O(log n) rank"
+        description="Leaderboard order by value, with rank lookup and top-N slices as scores change."
+        href="/api/classes/rankedmap/"
+        accent="violet"
+    />
+    <CatalogCard
+        title="SpatialIndex<T>"
+        subpath="stellar-ds/spatial-index"
+        badge="R-tree"
+        description="Find what overlaps an area while items move, using a dynamic R-tree."
+        href="/api/classes/spatialindex/"
+        accent="violet"
+    />
+    <CatalogCard
         title="TreeMap<K, V>"
         subpath="stellar-ds/tree-map"
         badge="Red-Black"
@@ -393,6 +409,13 @@ dijkstra(net, "edge").get("db")?.distance; // 12
 ## Indexes and Counting
 
 <CardGrid>
+    <CatalogCard
+        title="TupleMap"
+        subpath="stellar-ds/tuple-map"
+        description="Key values by product and region together, without joining strings."
+        href="/api/classes/tuplemap/"
+        accent="violet"
+    />
     <CatalogCard
         title="BiMap"
         subpath="stellar-ds/bi-map"

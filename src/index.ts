@@ -57,3 +57,6 @@ export { CountMinSketch } from "./count-min-sketch.js";
 export { PriorityQueue } from "./priority-queue.js";
 export { TrieSet } from "./trie-set.js";
 export { SinglyLinkedList } from "./singly-linked-list.js";
+export { TupleMap, type TuplePrefix } from "./tuple-map.js";
+export { RankedMap } from "./ranked-map.js";
+export { SpatialIndex, type BoundingBox } from "./spatial-index.js";

@@ -135,6 +135,8 @@ export function defaultCompare<T extends Comparable>(a: T, b: T): number {
 }
 ```
 
+[`RankedMap`](/api/classes/rankedmap/) goes further than the other ordered structures, because its comparator ranks values that change often. It finishes comparing before it changes anything, so a comparator that throws leaves the map as it was. It rejects a `NaN` or non-number result, and refuses any change to the map while the comparator runs.
+
 <Aside type="tip" title="Why relational comparisons">
     Mixed keys sort by type: numbers first, then bigints, then strings.
     Using `<` and `>` works safely on `number`, `string`, and `bigint` without
@@ -143,7 +145,7 @@ export function defaultCompare<T extends Comparable>(a: T, b: T): number {
     compare equal).
 </Aside>
 
-`LRUCache`, `ExpiringLRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet`, and `BiMap` store a
+`LRUCache`, `ExpiringLRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet`, `TupleMap`, `RankedMap`, `SpatialIndex`, and `BiMap` store a
 `-0` key as `+0`, like native `Map`.
 
 ## Error Policy
@@ -204,7 +206,8 @@ for (const value of deque) {
 
 <Aside type="note" title="Value updates vs structural mutations">
     In-place value replacements that do not change keys or iteration order
-    (existing keys on `TreeMap`, `TrieMap`, and `LFUCache`, edge-weight
+    (existing keys on `TreeMap`, `TrieMap`, `TupleMap`, and `LFUCache`, an equal
+    value on `RankedMap`, moving an item on `SpatialIndex`, edge-weight
     overwrites on `Graph`, `DisjointSet.union` on existing elements, and
     fixed-length `FenwickTree` / `SegmentTree` updates) are safe during
     iteration. If you need to add or remove items while walking a collection,

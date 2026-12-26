@@ -206,6 +206,14 @@ export default defineConfig({
                                     slug: "examples/indexed-heap",
                                 },
                                 {
+                                    label: "RankedMap",
+                                    slug: "examples/ranked-map",
+                                },
+                                {
+                                    label: "SpatialIndex",
+                                    slug: "examples/spatial-index",
+                                },
+                                {
                                     label: "TreeMap",
                                     slug: "examples/tree-map",
                                 },
@@ -247,6 +255,10 @@ export default defineConfig({
                                 {
                                     label: "IntervalMultiMap",
                                     slug: "examples/interval-multi-map",
+                                },
+                                {
+                                    label: "TupleMap",
+                                    slug: "examples/tuple-map",
                                 },
                                 {
                                     label: "SortedArray",

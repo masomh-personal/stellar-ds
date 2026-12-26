@@ -3,8 +3,9 @@ import pkg from "../package.json" with { type: "json" };
 
 // Entries that need more than the 2304-byte default.
 const budgets = {
-    ".": 18 * 1024,
+    ".": 21 * 1024,
     "./graph": 5120,
+    "./spatial-index": 2560,
 };
 
 // Include all runtime imports and all named exports, before consumer tree shaking.

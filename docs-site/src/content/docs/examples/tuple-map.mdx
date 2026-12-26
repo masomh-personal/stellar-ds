@@ -1,0 +1,47 @@
+---
+title: "TupleMap: Stock by Product and Region"
+description: Key a map by several values together with TupleMap<K, V>, without joining strings.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/tuple-map.ts?raw";
+
+## The Problem
+
+Stock is counted per product and region. A joined key such as `` `${product}|${region}` `` breaks when a value contains the separator, and reads `1` and `"1"` as the same thing. `TupleMap<K, V>` compares each part like a `Map` key, so no encoding is needed.
+
+## Use It When
+
+- **The key is several values:** stock by product and region, permissions by user and file, or results stored by user and month.
+- **A part can contain any character:** joined strings need a separator that no value uses. Here no separator exists.
+- **Some parts are objects:** each is matched by reference, which a string key cannot do.
+- **You read or clear a group:** `prefixEntries` lists everything under one product, and deleting the last key under it removes the empty inner map.
+
+## Skip It When
+
+- **One `Map` or a joined string is enough:** a single two-part key with values you control, such as two numeric IDs, needs no extra structure.
+- **Lookups are in a very hot loop:** nested `Map`s you write yourself are usually faster.
+- **Memory is tight and every first part is different:** joined string keys use less. See the [measurements](/guides/comparisons/).
+- **Entries must expire or be evicted:** it grows until you delete. For a bounded cache, use [ExpiringLRUCache](/examples/expiring-lru-cache/).
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/tuple-map.ts" />
+
+## Expected Output
+
+```text title="Output"
+9
+eu: 4
+us: 9
+false
+```
+
+## Walkthrough & Tradeoffs
+
+- **Exact keys:** `["mouse|2", "eu"]` and `["mouse", "2|eu"]` are different keys.
+- **One product at a time:** `prefixEntries` lists every region under a product without scanning the other products.
+- **Cost:** `get`, `set` and `delete` take expected O(m) for m key parts.
+- **Storage:** It is nested `Map`s underneath, so keys that share leading parts share storage.
+
+See the [TupleMap API](/api/classes/tuplemap/) for errors and operation costs.

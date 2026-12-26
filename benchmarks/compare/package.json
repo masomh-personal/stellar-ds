@@ -12,6 +12,7 @@
         "lru-cache": "11.6.6",
         "mnemonist": "0.40.8",
         "quick-lru": "8.0.0",
+        "rbush": "4.0.1",
         "sorted-btree": "2.2.0",
         "tiny-lru": "13.1.1",
         "tinyqueue": "3.0.0"

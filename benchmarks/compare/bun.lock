@@ -10,6 +10,7 @@
         "lru-cache": "11.6.6",
         "mnemonist": "0.40.8",
         "quick-lru": "8.0.0",
+        "rbush": "4.0.1",
         "sorted-btree": "2.2.0",
         "tiny-lru": "13.1.1",
         "tinyqueue": "3.0.0",
@@ -28,6 +29,10 @@
     "obliterator": ["obliterator@2.0.5", "", {}, "sha512-42CPE9AhahZRsMNslczq0ctAEtqk8Eka26QofnqC346BZdHDySk3LWka23LI7ULIw11NmltpiLagIq8gBozxTw=="],
 
     "quick-lru": ["quick-lru@8.0.0", "", {}, "sha512-wuV1TowawrTfnwGvYbjYE1vwKAO0yO0rcEgHz0y9/Lz+v79WqQtRLLpLYYCZJY/tacCb9zVDMDJCJ04DKVZgfg=="],
+
+    "quickselect": ["quickselect@3.0.0", "", {}, "sha512-XdjUArbK4Bm5fLLvlm5KpTFOiOThgfWWI4axAZDWg4E/0mKdZyI9tNEfds27qCi1ze/vwTR16kvmmGhRra3c2g=="],
+
+    "rbush": ["rbush@4.0.1", "", { "dependencies": { "quickselect": "^3.0.0" } }, "sha512-IP0UpfeWQujYC8Jg162rMNc01Rf0gWMMAb2Uxus/Q0qOFw4lCcq6ZnQEZwUoJqWyUGJ9th7JjwI4yIWo+uvoAQ=="],
 
     "sorted-btree": ["sorted-btree@2.2.0", "", {}, "sha512-qb7+A46VjLVkvdvd4k3vUhn2cEyNHGnREd6RApj6TMs+YkjwwwGuZJ3vjfg7I+DwLt+1doKpj3DgCggpuz0YJw=="],
 

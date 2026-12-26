@@ -5,6 +5,20 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-25
+
+### Added
+
+- `TupleMap` (`stellar-ds/tuple-map`), a map keyed by several values together, with `prefixEntries` to list keys by their leading parts.
+- `RankedMap` (`stellar-ds/ranked-map`), a map ordered by value with `rankOf`, `at`, `slice` and `countBefore`, for leaderboards.
+- `SpatialIndex` (`stellar-ds/spatial-index`), a dynamic R-tree with `search` and `hasOverlap`, where items are moved and removed without their old box.
+- Comparisons for `SpatialIndex` against `rbush`, and for `RankedMap` and `TupleMap` against hand-written native code.
+
+### Changed
+
+- The root entry's bundle budget rose. Existing subpaths are unchanged.
+- Comparisons were remeasured on Bun 1.5.0. Memory is now measured as what dropping a structure frees, because the old method gave negative readings on Bun 1.5.0.
+
 ## [2.2.1] - 2026-12-25
 
 No code changes.

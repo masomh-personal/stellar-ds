@@ -128,6 +128,7 @@ Shorter is smaller. Minified and gzipped, compared with a popular alternative. S
 
 - **Cache expiry in a very hot path, or background refresh:** [lru-cache](https://www.npmjs.com/package/lru-cache).
 - **Mostly scanning ranges of a sorted map:** [sorted-btree](https://www.npmjs.com/package/sorted-btree).
+- **Loading a large spatial index once and rarely moving items:** [rbush](https://www.npmjs.com/package/rbush).
 - **CommonJS builds:** [mnemonist](https://www.npmjs.com/package/mnemonist).
 
 Want every number? See the [full benchmark data](/guides/comparison-data/), including each case where another library is ahead.

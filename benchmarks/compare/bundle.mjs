@@ -37,6 +37,19 @@ const ENTRIES = {
         "stellar-ds": 'export { TreeMap } from "../../../dist/tree-map.js";',
         "sorted-btree": 'export { default } from "sorted-btree";',
     },
+    spatial: {
+        "stellar-ds":
+            'export { SpatialIndex } from "../../../dist/spatial-index.js";',
+        rbush: 'export { default } from "rbush";',
+    },
+    // Compared with hand-written code, so there is no other package to size.
+    ranked: {
+        "stellar-ds":
+            'export { RankedMap } from "../../../dist/ranked-map.js";',
+    },
+    tuple: {
+        "stellar-ds": 'export { TupleMap } from "../../../dist/tuple-map.js";',
+    },
 };
 
 // A fresh directory, so cleanup can only remove what this run created.

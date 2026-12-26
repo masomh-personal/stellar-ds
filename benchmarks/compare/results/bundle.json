@@ -1,31 +1,41 @@
 {
     "lru": {
-        "stellar-ds": 1507,
-        "stellar-ds ExpiringLRUCache": 1991,
-        "lru-cache": 6495,
-        "mnemonist LRUMap": 2601,
-        "mnemonist LRUCache": 2379,
-        "quick-lru": 1313,
-        "tiny-lru": 1440
+        "stellar-ds": 1501,
+        "stellar-ds ExpiringLRUCache": 1988,
+        "lru-cache": 6486,
+        "mnemonist LRUMap": 2583,
+        "mnemonist LRUCache": 2364,
+        "quick-lru": 1315,
+        "tiny-lru": 1443
     },
     "heap": {
         "stellar-ds": 874,
-        "heap-js": 6636,
+        "heap-js": 6609,
         "mnemonist": 2483,
         "tinyqueue": 353
     },
     "queue": {
-        "stellar-ds": 983,
+        "stellar-ds": 984,
         "denque": 1777,
-        "mnemonist": 1156
+        "mnemonist": 1155
     },
     "deque": {
-        "stellar-ds": 836,
+        "stellar-ds": 840,
         "denque": 1777,
-        "mnemonist FixedDeque": 2215
+        "mnemonist FixedDeque": 2206
     },
     "map": {
-        "stellar-ds": 1507,
-        "sorted-btree": 6076
+        "stellar-ds": 1498,
+        "sorted-btree": 6009
+    },
+    "spatial": {
+        "stellar-ds": 2385,
+        "rbush": 2183
+    },
+    "ranked": {
+        "stellar-ds": 1574
+    },
+    "tuple": {
+        "stellar-ds": 1092
     }
 }

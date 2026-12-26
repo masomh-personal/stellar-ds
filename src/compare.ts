@@ -33,7 +33,7 @@ export type Comparable = number | string | bigint;
  * consistent strict weak ordering: `compare(a, a) === 0`, flipping the
  * arguments flips the sign, and ordering is transitive. Comparators must not
  * throw; if a comparator throws mid-mutation, the structure is left in an
- * unspecified state.
+ * unspecified state. {@link RankedMap} is stricter and stays unchanged.
  *
  * @typeParam T - The element type being compared.
  *

@@ -18,6 +18,20 @@ const targets = new Map([
         ],
     ],
     [
+        import.meta.resolve("stellar-ds/ranked-map"),
+        [
+            "export class RankedMap {",
+            "export class RankedMap { get testState(){return {root:this.#root,nodes:this.#nodes};} ",
+        ],
+    ],
+    [
+        import.meta.resolve("stellar-ds/spatial-index"),
+        [
+            "export class SpatialIndex {",
+            "export class SpatialIndex { get testState(){return {root:this.#root,entries:this.#entries};} ",
+        ],
+    ],
+    [
         intervalIndex,
         [
             "export class IntervalIndex {",
@@ -63,14 +77,23 @@ const hooks = registerHooks({
     },
 });
 
-const [{ TreeMap }, { IntervalIndex }, { SkipList }, { RadixTree }, { Deque }] =
-    await Promise.all([
-        import("stellar-ds/tree-map"),
-        import(intervalIndex),
-        import("stellar-ds/skip-list"),
-        import("stellar-ds/radix-tree"),
-        import("stellar-ds/deque"),
-    ]);
+const [
+    { TreeMap },
+    { IntervalIndex },
+    { SkipList },
+    { RadixTree },
+    { Deque },
+    { RankedMap },
+    { SpatialIndex },
+] = await Promise.all([
+    import("stellar-ds/tree-map"),
+    import(intervalIndex),
+    import("stellar-ds/skip-list"),
+    import("stellar-ds/radix-tree"),
+    import("stellar-ds/deque"),
+    import("stellar-ds/ranked-map"),
+    import("stellar-ds/spatial-index"),
+]);
 hooks.deregister();
 
 // 1. TreeMap (Red-Black Tree)
@@ -413,6 +436,120 @@ for (const seed of [31, 2026]) {
     }
 }
 
+// Weight-balanced tree behind RankedMap
+function verifyRankedMap(map) {
+    const { root, nodes } = map.testState;
+    const ordered = [];
+    function walk(node, parent) {
+        if (!node) {
+            return 0;
+        }
+        assert.equal(node.parent, parent, "RankedMap: broken parent pointer");
+        assert.equal(nodes.get(node.key), node, "RankedMap: stale key index");
+        const left = walk(node.left, node);
+        ordered.push(node);
+        const right = walk(node.right, node);
+        assert.equal(node.size, left + right + 1, "RankedMap: wrong size");
+        assert(
+            left + 1 <= 3 * (right + 1) && right + 1 <= 3 * (left + 1),
+            "RankedMap: unbalanced"
+        );
+        return node.size;
+    }
+    walk(root, undefined);
+    assert.equal(ordered.length, map.size, "RankedMap: node count !== size");
+    // Tie order is checked against a model in test/ranked-map.test.ts.
+    for (let i = 1; i < ordered.length; i++) {
+        assert(
+            ordered[i - 1].value <= ordered[i].value,
+            "RankedMap: out of order"
+        );
+    }
+}
+
+for (const seed of [31, 2026, 977]) {
+    const rng = createRng(seed);
+    const map = new RankedMap((a, b) => a - b);
+    for (let step = 0; step < 4000; step++) {
+        const key = randInt(rng, 300);
+        if (randInt(rng, 3) === 0) {
+            map.delete(key);
+        } else {
+            // Rising values drive one-sided growth.
+            map.set(key, step % 2 ? step : randInt(rng, 50));
+        }
+        verifyRankedMap(map);
+    }
+}
+
+// R-tree behind SpatialIndex
+function verifySpatialIndex(index) {
+    const { root, entries } = index.testState;
+    let reached = 0;
+    function walk(node, parent) {
+        assert.equal(node.parent, parent, "SpatialIndex: broken parent");
+        const count = node.children.length;
+        assert(count <= 9, "SpatialIndex: overfull node");
+        if (parent) {
+            assert(count >= 4, "SpatialIndex: underfull node");
+        } else if (node.height > 1) {
+            assert(count >= 2, "SpatialIndex: root should have collapsed");
+        }
+        for (const child of node.children) {
+            assert.equal(child.height, node.height - 1, "SpatialIndex: depth");
+            if (node.height === 1) {
+                reached++;
+                assert.equal(child.parent, node, "SpatialIndex: entry parent");
+                assert.equal(entries.get(child.item), child);
+            } else {
+                walk(child, node);
+            }
+        }
+        for (const [edge, pick] of [
+            ["minX", Math.min],
+            ["minY", Math.min],
+            ["maxX", Math.max],
+            ["maxY", Math.max],
+        ]) {
+            if (count) {
+                assert.equal(
+                    node[edge],
+                    pick(...node.children.map((child) => child[edge])),
+                    `SpatialIndex: loose ${edge}`
+                );
+            }
+        }
+    }
+    walk(root, undefined);
+    assert.equal(reached, index.size, "SpatialIndex: entry count !== size");
+}
+
+for (const seed of [41, 2026]) {
+    const rng = createRng(seed);
+    const at = () => {
+        const x = randInt(rng, 500);
+        const y = randInt(rng, 500);
+        return { minX: x, minY: y, maxX: x + randInt(rng, 9), maxY: y };
+    };
+    const index = new SpatialIndex(
+        Array.from({ length: 700 }, (_, i) => [i, at()])
+    );
+    verifySpatialIndex(index);
+    for (let step = 0; step < 5000; step++) {
+        const id = randInt(rng, 900);
+        const shrinking = Math.floor(step / 1500) % 2 === 1;
+        const old = index.get(id);
+        if (randInt(rng, 10) < (shrinking ? 7 : 2)) {
+            index.delete(id);
+        } else if (old && randInt(rng, 2)) {
+            index.set(id, { ...old, maxX: old.maxX + 1 });
+        } else {
+            index.set(id, at());
+        }
+        verifySpatialIndex(index);
+    }
+}
+
 console.log(
-    "Verified private structural invariants for TreeMap, IntervalTree, SkipList, RadixTree, and Deque."
+    "Verified private structural invariants for TreeMap, IntervalTree, SkipList, RadixTree, Deque, RankedMap, and SpatialIndex."
 );

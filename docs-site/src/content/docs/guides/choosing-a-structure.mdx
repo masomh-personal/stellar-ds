@@ -94,6 +94,20 @@ export const treeGraphDecisions = [
         ],
     },
     {
+        need: "Leaderboards: what is this key's rank, and who is at rank N?",
+        detail: "Ordered by value, with O(log n) updates and rank queries.",
+        targets: [
+            { label: "RankedMap<K, V>", href: "/api/classes/rankedmap/" },
+        ],
+    },
+    {
+        need: "What is inside this area, while things move?",
+        detail: "Dynamic R-tree over rectangles and points.",
+        targets: [
+            { label: "SpatialIndex<T>", href: "/api/classes/spatialindex/" },
+        ],
+    },
+    {
         need: "Autocomplete, prefix search, or longest-prefix route matching",
         detail: "O(m) lookup plus matching characters for prefix scans.",
         targets: [{ label: "TrieMap<V>", href: "/api/classes/triemap/" }],
@@ -153,6 +167,11 @@ export const setRangeDecisions = [
 ];
 
 export const indexCountingDecisions = [
+    {
+        need: "Key a map by several values together, such as product and region",
+        detail: "Compares each part like a Map key, and lists keys by leading parts.",
+        targets: [{ label: "TupleMap<K, V>", href: "/api/classes/tuplemap/" }],
+    },
     {
         need: "Bidirectional 1:1 lookup between keys and unique values",
         detail: "Maintains synchronized forward and reverse maps in expected O(1).",
@@ -216,6 +235,14 @@ export const complexityGroups = [
         label: "Indexes & Counting",
         accent: "violet",
         rows: [
+            {
+                name: "TupleMap",
+                href: "/api/classes/tuplemap/",
+                insert: [{ bigO: "O(m)", tier: "param" }],
+                remove: [{ bigO: "O(m)", tier: "param" }],
+                query: [{ bigO: "O(m)", tier: "param" }],
+                build: [{ bigO: "O(nm)", tier: "param" }],
+            },
             {
                 name: "BiMap",
                 href: "/api/classes/bimap/",
@@ -463,6 +490,26 @@ export const complexityGroups = [
                 build: [{ bigO: "O(n log n)", tier: "linear" }],
             },
             {
+                name: "RankedMap<K, V>",
+                href: "/api/classes/rankedmap/",
+                insert: [{ bigO: "O(log n)", methods: "set", tier: "log" }],
+                remove: [{ bigO: "O(log n)", methods: "delete", tier: "log" }],
+                query: [
+                    { bigO: "O(log n)", methods: "rankOf / at", tier: "log" },
+                ],
+                build: [{ bigO: "O(n log n)", tier: "param" }],
+            },
+            {
+                name: "SpatialIndex<T>",
+                href: "/api/classes/spatialindex/",
+                insert: [{ bigO: "O(log n)", methods: "set", tier: "log" }],
+                remove: [{ bigO: "O(log n)", methods: "delete", tier: "log" }],
+                query: [
+                    { bigO: "O(log n + k)", methods: "search", tier: "log" },
+                ],
+                build: [{ bigO: "O(n log n)", methods: "bulk", tier: "param" }],
+            },
+            {
                 name: "TreeSet<T>",
                 href: "/api/classes/treeset/",
                 insert: [{ bigO: "O(log n)", methods: "add", tier: "log" }],
@@ -647,7 +694,7 @@ Match your workload to the right structure below. Each chip opens its full API r
 
 Costs count comparisons, hash operations and combines. Multiply by the cost of your callback or key operation. Native map and set costs are expected. Skip list bounds are expected with independent random heights and can degrade to O(n) per operation.
 
-Here n counts items, d distinct keys, b values copied from one bucket, m input length, W allocated 32-bit words, and k outputs or Bloom probes. For compressed paths, c counts copied label characters per edit, L total input characters and C total copied characters. The sketch has w columns and r rows. Its build column measures allocation, as does the Bloom filter column (m bits). Interval queries show worst-case overlap search. `hasOverlap` alone takes O(log n). For IntervalMultiMap, m counts values across n intervals. Sorted array queries show binary search.
+Here n counts items, d distinct keys, b values copied from one bucket, m input length, W allocated 32-bit words, and k outputs or Bloom probes. For compressed paths, c counts copied label characters per edit, L total input characters and C total copied characters. The sketch has w columns and r rows. Its build column measures allocation, as does the Bloom filter column (m bits). Interval queries show worst-case overlap search. `hasOverlap` alone takes O(log n). For IntervalMultiMap, m counts values across n intervals. Sorted array queries show binary search. For TupleMap, m counts key parts. SpatialIndex costs are typical, not guaranteed: a search can visit every item when boxes overlap heavily.
 
 <ComplexityTable groups={complexityGroups} />
 
@@ -669,6 +716,9 @@ Space excludes payloads. A snapshot adds O(k) slots for k results. Clearing can 
 | SortedArray                       | O(n)                          | O(1) positional reads. Bulk sort uses O(n) temporary space. Ranges take O(log n + k) time and O(1) state.                                                   |
 | SkipList                          | O(n)                          | Expected O(log n + k) range time. Updates record at most 32 predecessors.                                                                                   |
 | IntervalTree, IntervalMultiMap    | O(n), O(n + m)                | Exact reads take O(log n). Overlaps visit up to n nodes with an O(log n) stack. `get` copies one bucket.                                                    |
+| TupleMap                          | O(n \* m) at most             | Keys that share leading parts share storage. Nearly unique first parts cost one `Map` per entry, more memory than a joined string key.                      |
+| RankedMap                         | O(n)                          | `slice` takes O(log n + k). Iteration uses O(1) state.                                                                                                      |
+| SpatialIndex                      | O(n)                          | `search` returns a new array of k items. Boxes are copied.                                                                                                  |
 | TrieMap, TrieSet, RadixTree       | O(L + n)                      | Prefix scans cost O(m + matching characters) for the trie or O(m + k) for the radix tree. Traversal can retain a frontier up to the size of the index.      |
 | DisjointSet                       | O(n)                          | Iterative path compression uses O(1) temporary space. Union and find are amortized.                                                                         |
 | BitSet                            | O(W)                          | O(W + k) iteration with O(1) state. Growth and set algebra can allocate O(W). Use Set for sparse high indices.                                              |

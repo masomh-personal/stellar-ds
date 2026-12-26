@@ -1,6 +1,6 @@
 {
     "name": "stellar-ds",
-    "version": "2.2.1",
+    "version": "2.3.0",
     "description": "Zero-dependency, pure-ESM, TypeScript-native data structures and algorithms",
     "keywords": [
         "algorithms",
@@ -11,6 +11,7 @@
         "bloom-filter",
         "cache",
         "circular-buffer",
+        "composite-key",
         "count-min-sketch",
         "data-structures",
         "deque",
@@ -25,28 +26,34 @@
         "indexed-heap",
         "interval-multi-map",
         "interval-tree",
+        "leaderboard",
         "lfu-cache",
         "linked-list",
         "lru-cache",
         "multi-map",
         "multi-set",
+        "order-statistic-tree",
         "ordered-multi-map",
         "prefix-tree",
         "priority-queue",
         "queue",
+        "r-tree",
         "radix-tree",
+        "ranked-map",
         "red-black-tree",
         "ring-buffer",
         "segment-tree",
         "singly-linked-list",
         "skip-list",
         "sorted-array",
+        "spatial-index",
         "stack",
         "topological-sort",
         "tree-map",
         "tree-set",
         "trie",
         "trie-set",
+        "tuple-map",
         "typescript",
         "union-find",
         "zero-dependency"
@@ -204,6 +211,18 @@
         "./singly-linked-list": {
             "types": "./dist/singly-linked-list.d.ts",
             "default": "./dist/singly-linked-list.js"
+        },
+        "./tuple-map": {
+            "types": "./dist/tuple-map.d.ts",
+            "default": "./dist/tuple-map.js"
+        },
+        "./ranked-map": {
+            "types": "./dist/ranked-map.d.ts",
+            "default": "./dist/ranked-map.js"
+        },
+        "./spatial-index": {
+            "types": "./dist/spatial-index.d.ts",
+            "default": "./dist/spatial-index.js"
         }
     },
     "scripts": {

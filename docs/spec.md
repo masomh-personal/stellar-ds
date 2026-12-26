@@ -49,7 +49,7 @@ Every structure in `stellar-ds` adheres to the following contract:
 - Constructors require their essential dependencies explicitly (for example, `new BinaryHeap(compare)` always requires a `Comparator<T>`). No constructor-overload tricks to make comparators optional.
 - Convenience defaults live on static factories: `BinaryHeap.min()`, `BinaryHeap.max()`, `IndexedBinaryHeap.min()`, `IndexedBinaryHeap.max()`, and `X.from(iterable, ...)`.
 - `defaultCompare` orders numbers before bigints before strings. Within each type it uses relational `<` / `>` comparisons for `number | string | bigint`, never `a - b` (which fails on strings and overflows or produces `NaN` on `Infinity - Infinity`). On the fallback branch it establishes a total order on `NaN` (`NaN` equals `NaN` and sorts after every non-`NaN` number, including `Infinity`; `-0` and `+0` compare equal).
-- Comparators must be pure and non-throwing. If a custom comparator throws mid-mutation, the structure is left in an unspecified state (matching Java `PriorityQueue` and `TreeMap`).
+- Comparators must be pure and non-throwing. If a custom comparator throws mid-mutation, the structure is left in an unspecified state (matching Java `PriorityQueue` and `TreeMap`). `RankedMap` is stricter: see §3.27.
 
 ### 2.3 Shared Surface
 
@@ -75,12 +75,14 @@ Every thrown error must be actionable and follow a consistent **context + expect
 
 - **Invalid argument types (`TypeError`):**
     - Non-number passed to any numeric capacity, length, bit count, hash count, finite value, or index parameter.
-    - Non-function comparator (`reverseCompare`, `BinaryHeap`, `IndexedBinaryHeap`, `TreeMap`, `TreeSet`, `PriorityQueue`, `SegmentTree` combine, `dijkstra` `getWeight`).
+    - Non-function comparator (`reverseCompare`, `BinaryHeap`, `IndexedBinaryHeap`, `TreeMap`, `TreeSet`, `PriorityQueue`, `RankedMap`, `SegmentTree` combine, `dijkstra` `getWeight`).
     - Non-string passed to `TrieMap`, `TrieSet` or `BloomFilter` methods.
+    - Non-array `TupleMap` key or prefix, non-object `SpatialIndex` box, or a non-number `RankedMap` comparator result.
     - Non-`ListNode` passed to `DoublyLinkedList` node methods, direct runtime `ListNode` construction, non-`BitSet` passed to `BitSet` set operations, non-`Graph` passed to graph algorithms, or invalid `GraphOptions`.
 - **Invalid argument values or state (`RangeError`):**
     - Out-of-range, negative, non-integer, or non-finite numeric arguments (`capacity`, `initialCapacity`, `initialBits`, `length`, `bitCount`, `hashCount`, `expectedItems`, `falsePositiveRate`, `FenwickTree` deltas/values, `dijkstra` edge weights, out-of-bounds indices including empty-structure messages).
     - Detached or foreign `ListNode` handles in `DoublyLinkedList`, and undirected graphs passed to `topologicalSort`.
+    - Empty `TupleMap` keys, reversed or nonfinite `SpatialIndex` bounds, and a `NaN` `RankedMap` comparator result.
 - **Empty reads:** Single-item reads such as `pop`, `peek`, `dequeue` and `at` return `undefined` when absent. `MultiMap.get` and `OrderedMultiMap.get` return fresh empty arrays for missing keys. Index validation above applies to checked operations, not `at` or `BitSet.has`.
 - **`undefined` as a stored element:** All structures support `T` including `undefined` cleanly by tracking length/occupancy explicitly rather than testing `value !== undefined`.
 
@@ -89,7 +91,7 @@ Every thrown error must be actionable and follow a consistent **context + expect
 Every structurally mutable structure tracks an internal monotonic `#version` integer using Java `modCount` semantics: `#version` increments only when a mutation can change _which_ elements an iterator yields or _their order_ (insert, remove, clear, and explicit reorders such as `LRUCache.get`/`set`, `IndexedBinaryHeap.set`, and `DoublyLinkedList.moveToFront`/`moveToBack`).
 
 - Reading or replacing the most recently used LRU entry and setting an identical indexed heap priority (`Object.is`) preserve active iterators. A changed priority may affect drain order and invalidates iterators.
-- Pure value replacements for an existing key or slot do **not** increment `#version` and are safe during iteration: `TreeMap.set` (existing key), `TrieMap.set` (existing key), `Graph.addEdge` (existing edge weight overwrite), `LFUCache.get` and `LFUCache.set` (existing key, since iteration follows insertion order), and `DisjointSet.union` on already-present elements.
+- Pure value replacements for an existing key or slot do **not** increment `#version` and are safe during iteration: `TreeMap.set` (existing key), `TupleMap.set` (existing key), `RankedMap.set` (equal value), `SpatialIndex.set` (moving an item), `TrieMap.set` (existing key), `Graph.addEdge` (existing edge weight overwrite), `LFUCache.get` and `LFUCache.set` (existing key, since iteration follows insertion order), and `DisjointSet.union` on already-present elements.
 - Fixed-length structures (`FenwickTree`, `SegmentTree`) have no structural mutations and do not track `#version`; their iterators read live slot values like `Array`.
 - Every public iterator method (`[Symbol.iterator]`, `entries`, `keys`, `values`, `range`, `drain`, `prefixEntries`, `prefixKeys`, `vertices`, `edges`, `neighbors`) eagerly validates arguments and snapshots `const expectedVersion = this.#version` on invocation, before `.next()` is called.
 - Each generator verifies `this.#version === expectedVersion` before entering its loop and immediately after every `yield` (before advancing pointers/indices or exiting), throwing `Error("<ClassName> was modified during iteration")` on pre-`.next()`, mid-iteration, current-node deletion, `clear()`, or final-element mutations. Mutating and immediately breaking out of a `for..of` loop does not throw.
@@ -100,7 +102,7 @@ Every structurally mutable structure tracks an internal monotonic `#version` int
 
 ## 3. Public API Signatures
 
-`LRUCache`, `ExpiringLRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet` and `BiMap` (keys and values) store `-0` as `+0`, like native `Map`. When `FenwickTree.add()` overflows, the `RangeError` names `FenwickTree.add() value`.
+`LRUCache`, `ExpiringLRUCache`, `LFUCache`, `IndexedBinaryHeap`, `DisjointSet`, `TupleMap`, `RankedMap`, `SpatialIndex` and `BiMap` (keys and values) store `-0` as `+0`, like native `Map`. When `FenwickTree.add()` overflows, the `RangeError` names `FenwickTree.add() value`.
 
 ### Catalog extensions
 
@@ -792,9 +794,136 @@ export interface ExpiringLRUCacheOptions<K, V> {
 
 ---
 
+### 3.26 `stellar-ds/tuple-map`
+
+A map keyed by several values together, stored as nested `Map`s, one tree per key length.
+
+```ts
+export type TuplePrefix<K extends readonly unknown[]>; // any leading part of K
+
+export class TupleMap<K extends readonly [unknown, ...unknown[]], V> {
+    constructor(initialEntries?: Iterable<readonly [K, V]>);
+    static from<K, V>(entries: Iterable<readonly [K, V]>): TupleMap<K, V>;
+
+    get size(): number;
+    get isEmpty(): boolean;
+
+    has(key: K): boolean;
+    get(key: K): V | undefined;
+    set(key: K, value: V): this;
+    delete(key: K): boolean;
+    clear(): this;
+
+    prefixEntries(prefix: Readonly<TuplePrefix<K>>): IterableIterator<[K, V]>;
+    keys(): IterableIterator<K>;
+    values(): IterableIterator<V>;
+    entries(): IterableIterator<[K, V]>;
+    toArray(): [K, V][];
+    [Symbol.iterator](): IterableIterator<[K, V]>;
+}
+```
+
+- **Keys:** parts compare like native `Map` keys (`1` and `"1"` differ, objects match by reference, `NaN` equals `NaN`, `-0` reads back as `+0`). Keys of different lengths are different keys. The key array is read, not kept: every operation reads each part once, by index, before touching the map. Iteration returns fresh arrays.
+- **Errors:** a key that is not an array throws `TypeError`, an empty key throws `RangeError`, and a non-array prefix throws `TypeError`.
+- **Order:** one key length at a time, in the order each length was added, then grouped by leading parts in the order each part was added. Not overall insertion order.
+- **Prefix:** `prefixEntries` includes a key equal to the prefix. An empty prefix yields everything.
+- **Iteration:** adding or removing a key invalidates iterators. Replacing a value does not.
+- **Complexity:** `has`, `get`, `set` and `delete` expected O(m) for m key parts. Iteration O(n * m). `prefixEntries` expected O(d * (p + 1) + k * m) for a prefix of p parts, k matches and d distinct key lengths. `clear` O(n) or better.
+
+---
+
+### 3.27 `stellar-ds/ranked-map`
+
+A map ordered by value, backed by a weight-balanced tree and a key index.
+
+```ts
+export class RankedMap<K, V> {
+    constructor(
+        compare: Comparator<V>,
+        initialEntries?: Iterable<readonly [K, V]>
+    );
+    static from(entries, compare?): RankedMap<K, V>; // compare defaults to defaultCompare
+
+    get size(): number;
+    get isEmpty(): boolean;
+
+    has(key: K): boolean;
+    get(key: K): V | undefined;
+    set(key: K, value: V): this;
+    delete(key: K): boolean;
+    clear(): this;
+
+    rankOf(key: K): number | undefined;
+    at(rank: number): [K, V] | undefined;
+    slice(start?: number, end?: number): [K, V][];
+    countBefore(value: V): number;
+
+    keys(): IterableIterator<K>;
+    values(): IterableIterator<V>;
+    entries(): IterableIterator<[K, V]>;
+    toArray(): [K, V][];
+    [Symbol.iterator](): IterableIterator<[K, V]>;
+}
+```
+
+- **Order:** rank `0` sorts first under `compare`. Among equal values, the entry that reached the value first ranks higher. Keys compare like `Map` keys.
+- **Updates:** `set` with a value that compares equal keeps the rank, stores the new value and does not invalidate iterators. Any other value ranks the entry behind those already holding it.
+- **Reads:** `at` counts negative ranks from the end, and returns `undefined` out of range or for a non-integer. `slice` follows `Array.prototype.slice`. `countBefore` counts entries strictly ahead of a value, so `countBefore(score) + 1` is the shared competition rank.
+- **Comparator safety:** every comparison finishes before the map changes. A comparator that throws leaves the map unchanged. A non-number result throws `TypeError` and `NaN` throws `RangeError`. While a comparator runs, `set`, `delete` and `clear` throw `Error`, and reads are allowed. The first insert compares the value with itself. `delete`, `rankOf`, `at` and `slice` never call it.
+- **Stored objects:** ranks update only through `set`. Editing a stored object's score in place leaves it at its old rank.
+- **Complexity:** `has`, `get` expected O(1); `set`, `delete`, `rankOf`, `at`, `countBefore` O(log n); `slice` O(log n + k); iteration O(n).
+
+---
+
+### 3.28 `stellar-ds/spatial-index`
+
+A dynamic R-tree (nine children at most, four at least, R*-style splits) plus an item index.
+
+```ts
+export interface BoundingBox {
+    readonly minX: number;
+    readonly minY: number;
+    readonly maxX: number;
+    readonly maxY: number;
+}
+
+export class SpatialIndex<T> {
+    constructor(initialEntries?: Iterable<readonly [T, BoundingBox]>);
+    static from<T>(
+        entries: Iterable<readonly [T, BoundingBox]>
+    ): SpatialIndex<T>;
+
+    get size(): number;
+    get isEmpty(): boolean;
+
+    has(item: T): boolean;
+    get(item: T): BoundingBox | undefined;
+    set(item: T, box: BoundingBox): this; // add or move
+    delete(item: T): boolean;
+    clear(): this;
+
+    search(box: BoundingBox): T[];
+    hasOverlap(box: BoundingBox): boolean;
+
+    toArray(): [T, BoundingBox][];
+    [Symbol.iterator](): IterableIterator<[T, BoundingBox]>;
+}
+```
+
+- **Items:** compared like `Map` keys, so moving or removing needs only the item.
+- **Boxes:** copied in and out. Edges that touch count as overlapping, and a point has equal minimum and maximum. Each coordinate is read once.
+- **Errors:** a non-object box or non-number coordinate throws `TypeError`. Nonfinite or reversed bounds throw `RangeError`. A rejected call changes nothing.
+- **Order:** `search` returns a fresh array in no particular order. Iteration and `toArray` follow the order items were first added.
+- **Iteration:** adding or removing an item invalidates iterators. Moving one does not.
+- **Bulk load:** initial entries are packed in one pass, and the last box of a repeated item wins.
+- **Overflow:** very large coordinates can overflow area calculations, which weakens grouping but never changes results.
+- **Complexity:** `has`, `get` expected O(1); `set`, `delete` typically O(log n); `search` typically O(log n + k), up to O(n); bulk load expected O(n log n); `clear` O(n) or better.
+
+---
+
 ## 4. Packaging, Tooling & Verification
 
-- **Package exports:** `.` plus all 33 structure/utility subpaths, each exposing `"types"` before `"default"` pointing to `dist/*.d.ts` and `dist/*.js`.
+- **Package exports:** `.` plus all 36 structure/utility subpaths, each exposing `"types"` before `"default"` pointing to `dist/*.d.ts` and `dist/*.js`.
 - **Published files:** `"files": ["dist", "src", "README.md", "LICENSE"]`. Source maps resolve to the shipped `src/` files. Node.js 22.12+ can also `require()` every subpath; there is no CommonJS build.
 - **Node.js LTS policy:** `"engines": { "node": ">=22" }`; `.node-version` pins `26` (Active LTS) for CI/publish tooling, with a Node 22/24/26 smoke-test matrix in CI.
 - **Dev tooling (`devDependencies` only):** `typescript`, `oxlint`, `oxfmt`, `@types/bun`.
