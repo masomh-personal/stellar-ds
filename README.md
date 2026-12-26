@@ -18,7 +18,7 @@
   <a href="https://stellar-ds.hamadeh.dev"><img src="https://img.shields.io/badge/docs-stellar--ds.hamadeh.dev-8ecae6" alt="Docs" /></a>
 </p>
 
-Queues, heaps, caches, sorted maps, interval and prefix indexes, graphs and more: 32 structures that work the same way, instead of a different package and API for each.
+Queues, heaps, caches, sorted maps, interval, spatial and prefix indexes, graphs and more: 35 structures that work the same way, instead of a different package and API for each.
 
 - **One dependency to audit.** No runtime dependencies, so nothing else enters your lockfile.
 - **Small imports.** Minified and gzipped, `BinaryHeap`, `Queue` and `Deque` are each under 1 KB, and `TreeMap` is about 1.5 KB.
@@ -39,6 +39,9 @@ npm install stellar-ds
 | Build order and dependency cycles | `topologicalLayers` and `findCycle`              | Parallel batches, or the loop that blocks them   |
 | Shortest path with the route      | `shortestPath`                                   | Distance and path, stops at the goal             |
 | Next or previous key              | `higher` and `lower` on `TreeMap` and `TreeSet`  | O(log n) strict neighbors                        |
+| Leaderboard rank and top players  | `RankedMap`                                      | O(log n) rank and position as scores change      |
+| What is inside this area          | `SpatialIndex`                                   | R-tree search while items move                   |
+| Map keyed by two or more values   | `TupleMap`                                       | No joined strings, lists keys by leading parts   |
 | Take the smallest or largest key  | `popMin` and `popMax` on `TreeMap` and `TreeSet` | O(log n) remove and return                       |
 
 ```ts
@@ -106,13 +109,14 @@ The [comparison page](https://stellar-ds.hamadeh.dev/guides/comparisons/) publis
 | If you need                                          | Consider                                                   |
 | ---------------------------------------------------- | ---------------------------------------------------------- |
 | Cache lifetimes on a hot path, or background refresh | [lru-cache](https://www.npmjs.com/package/lru-cache)       |
+| A large spatial index loaded once, rarely changed    | [rbush](https://www.npmjs.com/package/rbush)               |
 | Mostly range scans over a sorted map                 | [sorted-btree](https://www.npmjs.com/package/sorted-btree) |
 | Structures not listed here, or CommonJS builds       | [mnemonist](https://www.npmjs.com/package/mnemonist)       |
 | Graph analytics, layouts or serialization            | [graphology](https://www.npmjs.com/package/graphology)     |
 
 ## Find a structure
 
-Import from a subpath, or import any of the 32 structures from `stellar-ds`. There are 33 subpaths including `stellar-ds/compare`, which provides `defaultCompare` and `reverseCompare`. For help choosing, see [Choosing a structure](https://stellar-ds.hamadeh.dev/guides/choosing-a-structure/).
+Import from a subpath, or import any of the 35 structures from `stellar-ds`. There are 36 subpaths including `stellar-ds/compare`, which provides `defaultCompare` and `reverseCompare`. For help choosing, see [Choosing a structure](https://stellar-ds.hamadeh.dev/guides/choosing-a-structure/).
 
 ### Queues, stacks and lists
 
@@ -141,7 +145,7 @@ Import from a subpath, or import any of the 32 structures from `stellar-ds`. The
 | [ExpiringLRUCache](https://stellar-ds.hamadeh.dev/api/classes/expiringlrucache/) | `stellar-ds/expiring-lru-cache` | LRU with expiry and weight limits        | Expected O(1) `get` and `set` |
 | [LFUCache](https://stellar-ds.hamadeh.dev/api/classes/lfucache/)                 | `stellar-ds/lfu-cache`          | Evicting the least frequently used entry | Expected O(1) `get` and `set` |
 
-### Sorted data and intervals
+### Sorted data, ranks and areas
 
 | Structure                                                                        | Import                          | Use it for                             | Key costs                                         |
 | -------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------- | ------------------------------------------------- |
@@ -151,6 +155,8 @@ Import from a subpath, or import any of the 32 structures from `stellar-ds`. The
 | [SkipList](https://stellar-ds.hamadeh.dev/api/classes/skiplist/)                 | `stellar-ds/skip-list`          | Sorted unique values with range scans  | Expected O(log n) updates                         |
 | [IntervalTree](https://stellar-ds.hamadeh.dev/api/classes/intervaltree/)         | `stellar-ds/interval-tree`      | Which time windows overlap this one    | O(log n) updates and `hasOverlap`                 |
 | [IntervalMultiMap](https://stellar-ds.hamadeh.dev/api/classes/intervalmultimap/) | `stellar-ds/interval-multi-map` | Bookings that can share a time slot    | O(log n) `add` and `hasOverlap`                   |
+| [RankedMap](https://stellar-ds.hamadeh.dev/api/classes/rankedmap/)               | `stellar-ds/ranked-map`         | Leaderboard ranks and top entries      | O(log n) `set`, `rankOf` and `at`                 |
+| [SpatialIndex](https://stellar-ds.hamadeh.dev/api/classes/spatialindex/)         | `stellar-ds/spatial-index`      | Items inside an area, on a map         | Typically O(log n + k) `search`                   |
 
 ### Prefix search
 
@@ -168,6 +174,7 @@ Import from a subpath, or import any of the 32 structures from `stellar-ds`. The
 | [MultiMap](https://stellar-ds.hamadeh.dev/api/classes/multimap/)               | `stellar-ds/multi-map`         | Several distinct values per key            | Expected O(1) `add`             |
 | [OrderedMultiMap](https://stellar-ds.hamadeh.dev/api/classes/orderedmultimap/) | `stellar-ds/ordered-multi-map` | Several values per sorted key              | O(log d) for d distinct keys    |
 | [MultiSet](https://stellar-ds.hamadeh.dev/api/classes/multiset/)               | `stellar-ds/multi-set`         | Counting items and ranking the most common | Expected O(1) `add` and `count` |
+| [TupleMap](https://stellar-ds.hamadeh.dev/api/classes/tuplemap/)               | `stellar-ds/tuple-map`         | Keys made of several values                | Expected O(m) for m key parts   |
 
 ### Sets, connectivity and range sums
 

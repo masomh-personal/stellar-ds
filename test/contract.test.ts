@@ -9,6 +9,9 @@ import { BinaryHeap } from "../src/heap.js";
 import { IndexedBinaryHeap } from "../src/indexed-heap.js";
 import { IntervalTree } from "../src/interval-tree.js";
 import { IntervalMultiMap } from "../src/interval-multi-map.js";
+import { RankedMap } from "../src/ranked-map.js";
+import { SpatialIndex } from "../src/spatial-index.js";
+import { TupleMap } from "../src/tuple-map.js";
 import { LFUCache } from "../src/lfu-cache.js";
 import { DoublyLinkedList } from "../src/linked-list.js";
 import { LRUCache } from "../src/lru-cache.js";
@@ -743,6 +746,99 @@ const STRUCTURES: readonly StructureDescriptor<IterableStructure>[] = [
                 expectedError: /RadixTree was modified during iteration/,
             },
         ],
+    }),
+    makeDescriptor({
+        name: "TupleMap",
+        createEmpty: () => new TupleMap<[string, string], number>(),
+        createSample: () =>
+            TupleMap.from<[string, string], number>([
+                [["a", "x"], 1],
+                [["a", "y"], 2],
+                [["b", "x"], 3],
+            ]),
+        insert: (s) => {
+            s.set(["z", "z"], 99);
+        },
+        removeCurrent: (s, first) => {
+            const [key] = first as [[string, string], number];
+            s.delete(key);
+        },
+        valueUpdate: (s) => {
+            s.set(["a", "x"], 100);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "keys()",
+                create: (s) => s.keys(),
+                expectedError: /TupleMap was modified during iteration/,
+            },
+            {
+                label: "values()",
+                create: (s) => s.values(),
+                expectedError: /TupleMap was modified during iteration/,
+            },
+            {
+                label: "prefixEntries()",
+                create: (s) => s.prefixEntries(["a"]),
+                expectedError: /TupleMap was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "RankedMap",
+        createEmpty: () => new RankedMap<string, number>(defaultCompare),
+        createSample: () =>
+            RankedMap.from([
+                ["a", 1],
+                ["b", 2],
+                ["c", 3],
+            ]),
+        insert: (s) => {
+            s.set("z", 99);
+        },
+        removeCurrent: (s, first) => {
+            const [key] = first as [string, number];
+            s.delete(key);
+        },
+        valueUpdate: (s) => {
+            s.set("a", 1);
+        },
+        failFast: true,
+        extraIterators: [
+            {
+                label: "keys()",
+                create: (s) => s.keys(),
+                expectedError: /RankedMap was modified during iteration/,
+            },
+            {
+                label: "values()",
+                create: (s) => s.values(),
+                expectedError: /RankedMap was modified during iteration/,
+            },
+        ],
+    }),
+    makeDescriptor({
+        name: "SpatialIndex",
+        createEmpty: () => new SpatialIndex<string>(),
+        createSample: () =>
+            SpatialIndex.from([
+                ["a", { minX: 0, minY: 0, maxX: 1, maxY: 1 }],
+                ["b", { minX: 2, minY: 2, maxX: 3, maxY: 3 }],
+                ["c", { minX: 4, minY: 4, maxX: 5, maxY: 5 }],
+            ]),
+        insert: (s) => {
+            s.set("z", { minX: 9, minY: 9, maxX: 9, maxY: 9 });
+        },
+        removeCurrent: (s, first) => {
+            const [item] = first as [string, unknown];
+            s.delete(item);
+        },
+        valueUpdate: (s) => {
+            s.set("a", { minX: 7, minY: 7, maxX: 8, maxY: 8 });
+        },
+        failFast: true,
+        extraIterators: [],
     }),
 ];
 

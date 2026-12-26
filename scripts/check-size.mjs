@@ -39,6 +39,9 @@ const BUDGETS = [
     { file: "dist/priority-queue.js", maxGzipBytes: 2048 },
     { file: "dist/trie-set.js", maxGzipBytes: 2048 },
     { file: "dist/singly-linked-list.js", maxGzipBytes: 2048 },
+    { file: "dist/tuple-map.js", maxGzipBytes: 3072 },
+    { file: "dist/ranked-map.js", maxGzipBytes: 4608 },
+    { file: "dist/spatial-index.js", maxGzipBytes: 5632 },
     { file: "dist/index.js", maxGzipBytes: 1024 },
 ];
 

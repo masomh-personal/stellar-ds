@@ -38,7 +38,7 @@ We treat classic software engineering principles as practical guardrails against
 
 ### Composition Over Inheritance
 
-None of the 32 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
+None of the 35 structures inherit from one another. Shared behavior comes from composing small, focused pieces:
 
 - `Queue<T>` wraps `Deque<T>` and exposes only FIFO methods (`enqueue`, `dequeue`, `peek`) so callers cannot accidentally treat a queue like a random-access buffer.
 - `TreeSet<T>` wraps `TreeMap<T, undefined>` so Red-Black balancing code lives in one place.
@@ -155,7 +155,7 @@ The verification suite covers six layers. Differential tests use fixed seeds so 
                     </td>
                     <td class="stellar-cx-desc">
                         One table-driven test suite runs the exact same checks
-                        against all 28 iterable structures and every secondary
+                        against all 31 iterable structures and every secondary
                         iterator (`keys`, `values`, `range`, `drain`, `edges`,
                         `overlaps`, `atPoint`, `prefixEntries`).
                     </td>

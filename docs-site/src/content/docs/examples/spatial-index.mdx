@@ -1,0 +1,46 @@
+---
+title: "SpatialIndex: Drivers in View"
+description: Find what is inside an area while items move, using SpatialIndex<T>.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import source from "../../../../../examples/spatial-index.ts?raw";
+
+## The Problem
+
+A map view shows the drivers inside it, and drivers keep moving. Checking every driver for every view is O(n). `SpatialIndex<T>` groups nearby boxes so a search skips the rest.
+
+## Use It When
+
+- **Things move on a map:** delivery drivers, vehicles or players, where you ask who is inside the current view.
+- **You check for collisions:** games and simulations that test which shapes overlap.
+- **Users select on a canvas:** find the shapes under a click or a drag rectangle in an editor or diagram.
+- **You know items by ID:** move or delete one without keeping its old position.
+
+## Skip It When
+
+- **You have a handful of items:** loop over an array and check each box.
+- **Data is loaded once and rarely moves:** [rbush](https://www.npmjs.com/package/rbush) bulk-loads faster and uses less memory.
+- **You need the nearest items:** there is no nearest-neighbor search.
+- **Ranges have one axis, such as time:** use [IntervalTree](/examples/interval-tree/).
+- **A database holds the locations:** use its spatial index.
+
+## Complete Example
+
+<Code code={source} lang="ts" title="examples/spatial-index.ts" />
+
+## Expected Output
+
+```text title="Output"
+ada, grace
+grace
+false
+```
+
+## Walkthrough & Tradeoffs
+
+- **Move by item:** `set` moves a driver without needing the old position.
+- **Boxes:** Edges that touch count as overlapping, and a point has equal corners. Boxes are copied.
+- **Order:** `search` returns a fresh array in no particular order, so you can delete while looping over it.
+
+See the [SpatialIndex API](/api/classes/spatialindex/) for errors and operation costs.

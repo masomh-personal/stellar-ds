@@ -2,6 +2,10 @@
 
 Prioritized backlog of candidate data structures and graph algorithms for future releases. Every addition follows the core library contract (zero runtime dependencies, pure ESM subpath export, TypeScript 7 strict + `isolatedDeclarations`, full fail-fast semantics where applicable, deterministic differential tests, and per-subpath gzip size budgets).
 
+## Implemented in 2.3.0
+
+- `TupleMap` (compound keys), `RankedMap` (leaderboard ranks, covering the earlier `OrderStatisticTree` candidate) and `SpatialIndex` (dynamic R-tree).
+
 ## Implemented in 2.2.0
 
 - `ExpiringLRUCache`: expiry, weight limits, `onEvict`, `getOrInsertComputed` and `purgeExpired`.
@@ -9,10 +13,6 @@ Prioritized backlog of candidate data structures and graph algorithms for future
 - `findCycle`, `topologicalLayers` and `shortestPath`.
 - `TreeMap` and `TreeSet` `lower`, `higher`, `popMin` and `popMax`.
 - Competitor benchmarks in `benchmarks/compare`.
-
-## Planned for 2.3.0
-
-- `SpatialIndex` (dynamic R-tree), `RankedMap` (leaderboard ranks) and `TupleMap`. `RankedMap` is expected to cover the `OrderStatisticTree` candidate below.
 
 ## Implemented in 2.1.0
 
@@ -31,7 +31,6 @@ Prioritized backlog of candidate data structures and graph algorithms for future
 Specialized structures to evaluate and build only when concrete user demand or recurring use cases appear:
 
 - [ ] **`MinMaxHeap<T>` (`stellar-ds/min-max-heap`)**: Double-ended priority queue supporting O(1) `peekMin` / `peekMax` and O(log n) `popMin` / `popMax` in a single backing array.
-- [ ] **`OrderStatisticTree<K, V>`**: Subtree-size-augmented Red-Black tree supporting O(log n) `select(rank)` and `rankOf(key)` queries.
 - [ ] **`ConsistentHashRing<T>` (`stellar-ds/hash-ring`)**: Virtual-node consistent hashing ring built over `TreeMap` for distributed shard/cache routing.
 
 ## Explicit Non-Goals (YAGNI)

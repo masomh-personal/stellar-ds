@@ -49,6 +49,9 @@ import { TrieSet } from "stellar-ds/trie-set";
 import { SinglyLinkedList } from "stellar-ds/singly-linked-list";
 import { ExpiringLRUCache } from "stellar-ds/expiring-lru-cache";
 import { IntervalMultiMap } from "stellar-ds/interval-multi-map";
+import { TupleMap } from "stellar-ds/tuple-map";
+import { RankedMap } from "stellar-ds/ranked-map";
+import { SpatialIndex } from "stellar-ds/spatial-index";
 import { findCycle, shortestPath, topologicalLayers } from "stellar-ds/graph";
 
 // Resolve every public package entry through its exports map.
@@ -254,5 +257,22 @@ assert.deepEqual(shortestPath(chain, "a", "b"), {
     path: ["a", "b"],
 });
 assert.equal(TreeSet.from([1, 2]).popMin(), 1);
+
+// 2.3.0: compound keys, ranks and area search
+const stock = new TupleMap().set(["kb", "eu"], 4).set(["kb", "us"], 9);
+assert.equal(stock.get(["kb", "us"]), 9);
+assert.equal([...stock.prefixEntries(["kb"])].length, 2);
+const scores = new RankedMap((x, y) => y - x).set("ada", 1).set("grace", 2);
+assert.deepEqual(scores.at(0), ["grace", 2]);
+assert.equal(scores.rankOf("ada"), 1);
+const drivers = new SpatialIndex().set("ada", {
+    minX: 1,
+    minY: 1,
+    maxX: 1,
+    maxY: 1,
+});
+assert.deepEqual(drivers.search({ minX: 0, minY: 0, maxX: 2, maxY: 2 }), [
+    "ada",
+]);
 
 console.log("Node LTS ESM smoke test passed for all subpaths.");
