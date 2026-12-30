@@ -746,6 +746,14 @@ describe("Differential Model Tests", () => {
                 }
             }
 
+            const byKey = (
+                [a]: readonly [string, unknown],
+                [b]: readonly [string, unknown]
+            ): number => {
+                if (a < b) return -1;
+                return a > b ? 1 : 0;
+            };
+
             for (let step = 0; step < 20_000; step++) {
                 const op = randInt(rng, 5);
                 const key = pool[randInt(rng, pool.length)] as string;
@@ -765,9 +773,9 @@ describe("Differential Model Tests", () => {
                     ] as string;
                     const expectedPrefix = [...ref.entries()]
                         .filter(([k]) => k.startsWith(prefix))
-                        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+                        .sort(byKey);
                     const actualPrefix = [...tree.prefixEntries(prefix)].sort(
-                        ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)
+                        byKey
                     );
                     expect(actualPrefix).toEqual(expectedPrefix);
 
@@ -790,12 +798,8 @@ describe("Differential Model Tests", () => {
                 }
             }
 
-            const expected = [...ref.entries()].sort(([a], [b]) =>
-                a < b ? -1 : a > b ? 1 : 0
-            );
-            const result = tree
-                .toArray()
-                .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+            const expected = [...ref.entries()].sort(byKey);
+            const result = tree.toArray().sort(byKey);
             expect(result).toEqual(expected);
             expect(tree.size).toBe(ref.size);
         });

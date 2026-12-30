@@ -228,9 +228,11 @@ describe("RankedMap", () => {
         });
 
         test("accepts infinite comparator results", () => {
-            const map = new RankedMap<string, number>((a, b) =>
-                a === b ? 0 : a < b ? -Infinity : Infinity
-            )
+            const byInfinity = (a: number, b: number): number => {
+                if (a === b) return 0;
+                return a < b ? -Infinity : Infinity;
+            };
+            const map = new RankedMap<string, number>(byInfinity)
                 .set("a", 2)
                 .set("b", 1);
             const expected = ["b", "a"];

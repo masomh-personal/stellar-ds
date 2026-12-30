@@ -78,9 +78,11 @@ describe("BinaryHeap", () => {
         });
 
         test("from builds a valid heap via Floyd bottom-up heapify", () => {
-            const heap = BinaryHeap.from([9, 2, 7, 1, 5, 3], (a, b) =>
-                a < b ? -1 : a > b ? 1 : 0
-            );
+            const ascending = (a: number, b: number): number => {
+                if (a < b) return -1;
+                return a > b ? 1 : 0;
+            };
+            const heap = BinaryHeap.from([9, 2, 7, 1, 5, 3], ascending);
 
             const expected = [1, 2, 3, 5, 7, 9];
             const result = heap.toSortedArray();

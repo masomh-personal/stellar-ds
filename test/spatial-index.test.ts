@@ -212,15 +212,15 @@ describe("SpatialIndex", () => {
             const model = new Map<number, BoundingBox>();
             const index = new SpatialIndex<number>();
             const corners = [-huge, -1e308, 0, 1e308, huge];
+            const boxFor = (id: number, x: number, y: number): BoundingBox => {
+                if (id % 3 === 0) return box(x, -huge, x, huge);
+                if (id % 3 === 1) return box(-huge, y, huge, y);
+                return box(x, y);
+            };
             for (let id = 0; id < 300; id++) {
                 const x = corners[id % 5] as number;
                 const y = corners[Math.floor(id / 5) % 5] as number;
-                const b =
-                    id % 3 === 0
-                        ? box(x, -huge, x, huge)
-                        : id % 3 === 1
-                          ? box(-huge, y, huge, y)
-                          : box(x, y);
+                const b = boxFor(id, x, y);
                 model.set(id, b);
                 index.set(id, b);
             }

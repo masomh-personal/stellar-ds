@@ -420,7 +420,10 @@ function makeValue(keyType, n) {
 
 const COMPARATORS = {
     number: (a, b) => a - b,
-    string: (a, b) => (a < b ? -1 : a > b ? 1 : 0),
+    string: (a, b) => {
+        if (a < b) return -1;
+        return a > b ? 1 : 0;
+    },
     object: (a, b) => a.rank - b.rank,
 };
 
@@ -811,6 +814,11 @@ function map(adapter, { keyType, workload: name }, n, rng) {
     }
 }
 
+function windowSide(n) {
+    if (n <= 100) return 1000;
+    return n <= 10_000 ? 400 : 150;
+}
+
 // Points and small boxes, spread evenly or packed into 20 clusters.
 function spatial(adapter, { keyType, workload: name }, n, rng) {
     const WORLD = 10_000;
@@ -833,7 +841,7 @@ function spatial(adapter, { keyType, workload: name }, n, rng) {
     });
     const boxes = Array.from({ length: n }, () => boxAt(spot()));
     // Each window covers about a hundredth of a percent to 1% of the items.
-    const side = n <= 100 ? 1000 : n <= 10_000 ? 400 : 150;
+    const side = windowSide(n);
     const queries = Array.from({ length: n >= 100_000 ? 500 : 2000 }, () => {
         const [x, y] = spot();
         return { minX: x, minY: y, maxX: x + side, maxY: y + side };

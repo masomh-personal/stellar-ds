@@ -6,6 +6,11 @@ interface CatalogResponse {
     readonly etag: string;
 }
 
+const PRICE_CENTS = new Map([
+    ["sku-kb", 14900],
+    ["sku-ms", 7900],
+]);
+
 class CatalogGateway {
     readonly #cache: LRUCache<string, CatalogResponse>;
     #hits = 0;
@@ -29,8 +34,7 @@ class CatalogGateway {
         // Simulated upstream origin lookup.
         const fresh: CatalogResponse = {
             sku,
-            priceCents:
-                sku === "sku-kb" ? 14900 : sku === "sku-ms" ? 7900 : 29900,
+            priceCents: PRICE_CENTS.get(sku) ?? 29900,
             etag: `v1-${sku}`,
         };
         this.#cache.set(sku, fresh);

@@ -84,6 +84,12 @@ function buildSustainedTrace(depth, steps, seed) {
     return trace;
 }
 
+function burstRoundsFor(depth, targetOps) {
+    if (depth >= 1_000_000) return 2;
+    if (depth >= 100_000) return 4;
+    return Math.max(2, Math.floor(targetOps / (2 * depth)));
+}
+
 function buildCases({ depths, payloads, seed, full }) {
     const targetOps = full ? 100_000 : 40_000;
     const steadySteps = full ? 50_000 : 20_000;
@@ -136,12 +142,7 @@ function buildCases({ depths, payloads, seed, full }) {
 
             // 4. burst-idle: repeated bursts of D enqueues + full drain + 4 empty reads
             const emptyReadsPerBurst = 4;
-            const burstRounds =
-                depth >= 1_000_000
-                    ? 2
-                    : depth >= 100_000
-                      ? 4
-                      : Math.max(2, Math.floor(targetOps / (2 * depth)));
+            const burstRounds = burstRoundsFor(depth, targetOps);
             cases.push({
                 id: `burst-idle/d=${depth}/${payload}`,
                 mix: "burst-idle",

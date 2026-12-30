@@ -56,11 +56,15 @@ const label = (row) =>
 
 const kib = (bytes) => `${(bytes / 1024).toFixed(1)}`;
 
+function verdictIndex(ratio) {
+    if (ratio < 1 - TIE) return 0;
+    return ratio > 1 + TIE ? 2 : 1;
+}
+
 /** Counts cases where stellar-ds is lower, within TIE, or higher. */
 function score(tally, library, ours, theirs) {
     const entry = (tally[library] ??= [0, 0, 0]);
-    const ratio = ours / theirs;
-    entry[ratio < 1 - TIE ? 0 : ratio > 1 + TIE ? 2 : 1]++;
+    entry[verdictIndex(ours / theirs)]++;
 }
 
 // Cache cases with a lifetime measure a different class, with its own size.
