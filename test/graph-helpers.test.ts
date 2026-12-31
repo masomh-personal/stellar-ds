@@ -134,6 +134,15 @@ describe("Graph helpers", () => {
             expect(shortestPath(graph, 1, 3)).toBeUndefined();
         });
 
+        test("shortestPath stops at the goal", () => {
+            const graph = Graph.directed<string>()
+                .addEdge("a", "b", 1)
+                .addEdge("b", "c", -1);
+            const expected = { distance: 1, path: ["a", "b"] };
+            const result = shortestPath(graph, "a", "b");
+            expect(result).toEqual(expected);
+        });
+
         test("validates arguments and traversed weights", () => {
             expect(() => findCycle({} as never)).toThrow(TypeError);
             expect(() => topologicalLayers(Graph.undirected())).toThrow(

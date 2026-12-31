@@ -74,6 +74,16 @@ export interface ShortestPathEntry<V> {
     readonly previous: V | undefined;
 }
 
+/**
+ * One A* arrival. Immutable, so a distance always matches its chain of parents
+ * even after an earlier vertex is reached more cheaply.
+ */
+interface PathStep<V> {
+    readonly vertex: V;
+    readonly distance: number;
+    readonly parent: PathStep<V> | undefined;
+}
+
 let getGraphVersion!: <V, E>(graph: Graph<V, E>) => number;
 let getAdjacency!: <V, E>(
     graph: Graph<V, E>
@@ -454,7 +464,7 @@ export class Graph<V, E = number> {
     /**
      * Removes all vertices and edges from the graph.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(n) or better, depending on Map.clear().
      *
      * @returns `this` for method chaining.
      */
@@ -1047,21 +1057,32 @@ export function minimumSpanningTree<V>(
 }
 
 /**
- * Searches for a shortest path using A*. Validates consistency before early
- * exit: every vertex and edge is checked up front, so a short search on a large
- * graph still costs O(V + E).
+ * Searches for a shortest path using A*, stopping as soon as the goal is
+ * reached. Each estimate is computed once. The goal's is checked before the
+ * search, so an invalid one throws even if the goal is unreachable. The others
+ * are computed when their vertex is first reached, and only traversed weights
+ * are validated.
+ *
+ * The result is a shortest path when the heuristic is admissible: no estimate
+ * exceeds the real remaining cost. An overestimate can return a longer path
+ * instead of throwing. A vertex reached again by a cheaper path is reopened.
+ *
  * Floating-point rounding can change which path wins when costs are close.
  * For exact comparisons, keep weights, estimates and sums within safe integers.
- * Time complexity: O((V + E) log V) for constant-cost estimates. Auxiliary space: O(V).
+ *
+ * Time complexity: O((V + E) log V) time and O(V) auxiliary space for
+ * consistent, constant-cost estimates (h(u) never exceeds weight + h(v)). An
+ * inconsistent heuristic can take exponential time in the worst case, and
+ * auxiliary space can reach O(V^2) because each arrival keeps its path records.
  *
  * @param graph - Graph with finite nonnegative numeric weights.
  * @param start - Source vertex.
  * @param goal - Destination vertex.
  * @param heuristic - Pure, finite nonnegative estimate, zero at the goal.
- * For every edge u to v, h(u) must not exceed weight + h(v).
  * @returns Distance and inclusive path, or undefined for absent or unreachable endpoints.
  * @throws {TypeError} For invalid graph, callback or numeric types.
- * @throws {RangeError} For invalid weights, estimates or overflowing priorities.
+ * @throws {RangeError} For an invalid traversed weight or computed estimate, or an overflowing priority.
+ * @throws {Error} If the heuristic structurally modifies the graph.
  * @example
  * ```ts
  * import { Graph, aStar } from "stellar-ds/graph";
@@ -1084,9 +1105,18 @@ export function aStar<V>(
     if (!graph.hasVertex(start) || !graph.hasVertex(goal)) {
         return undefined;
     }
+    const adjacency = getAdjacency(graph);
     const estimates = new Map<V, number>();
-    for (const vertex of graph) {
+    const estimateOf = (vertex: V): number => {
+        const cached = estimates.get(vertex);
+        if (cached !== undefined) {
+            return cached;
+        }
+        const version = getGraphVersion(graph);
         const estimate = heuristic(vertex, goal);
+        if (getGraphVersion(graph) !== version) {
+            throw new Error("Graph was modified during iteration");
+        }
         assertFiniteNumber(estimate, "aStar() estimate");
         if (estimate < 0) {
             throw new RangeError(
@@ -1094,73 +1124,69 @@ export function aStar<V>(
             );
         }
         estimates.set(vertex, estimate);
-    }
-    if (estimates.get(goal) !== 0) {
+        return estimate;
+    };
+    const goalEstimate = estimateOf(goal);
+    if (goalEstimate !== 0) {
         throw new RangeError(
-            `aStar() requires zero estimate at goal, received ${estimates.get(goal)}`
+            `aStar() requires zero estimate at goal, received ${goalEstimate}`
         );
     }
-    const adjacency = getAdjacency(graph);
-    for (const from of adjacency?.keys() ?? graph) {
-        for (const [to, weight] of neighborEntries(graph, adjacency, from)) {
+    const startEstimate = estimateOf(start);
+    const startStep: PathStep<V> = {
+        vertex: start,
+        distance: 0,
+        parent: undefined,
+    };
+    const steps = new Map<V, PathStep<V>>([[start, startStep]]);
+    const queue = IndexedBinaryHeap.min<V, number>([[start, startEstimate]]);
+    while (!queue.isEmpty) {
+        const [popped] = queue.pop() as [V, number];
+        // The step keeps the caller's start value: the queue stores -0 as +0.
+        const step = steps.get(popped) as PathStep<V>;
+        const current = step.vertex;
+        if (current === goal || Object.is(current, goal)) {
+            return { distance: step.distance, path: tracePath(step) };
+        }
+        for (const [neighbor, weight] of neighborEntries(
+            graph,
+            adjacency,
+            current
+        )) {
             assertFiniteNumber(weight, "aStar() weight");
             if (weight < 0) {
                 throw new RangeError(
                     `aStar() requires nonnegative weights, received ${weight}`
                 );
             }
-            const limit = weight + (estimates.get(to) as number);
-            if ((estimates.get(from) as number) > limit) {
-                throw new RangeError(
-                    `aStar() requires consistent estimates <= ${limit}, received ${estimates.get(from)}`
-                );
-            }
-        }
-    }
-    const distances = new Map<V, number>([[start, 0]]);
-    const previous = new Map<V, V>();
-    const queue = IndexedBinaryHeap.min<V, number>([
-        [start, estimates.get(start) as number],
-    ]);
-    const settled = new Set<V>();
-    while (!queue.isEmpty) {
-        const [popped] = queue.pop() as [V, number];
-        // The queue stores -0 as +0, so restore the caller's start value.
-        const current = popped === start ? start : popped;
-        const distance = distances.get(current) as number;
-        if (current === goal || Object.is(current, goal)) {
-            const path = [current];
-            let cursor = current;
-            while (previous.has(cursor)) {
-                cursor = previous.get(cursor) as V;
-                path.push(cursor);
-            }
-            return { distance, path: path.reverse() };
-        }
-        settled.add(current);
-        for (const [neighbor, weight] of neighborEntries(
-            graph,
-            adjacency,
-            current
-        )) {
-            if (settled.has(neighbor)) {
+            const distance = step.distance + weight;
+            const best = steps.get(neighbor);
+            if (best !== undefined && best.distance <= distance) {
                 continue;
             }
-            const next = distance + weight;
-            if (
-                distances.has(neighbor) &&
-                (distances.get(neighbor) as number) <= next
-            ) {
-                continue;
-            }
-            const priority = next + (estimates.get(neighbor) as number);
+            const priority = distance + estimateOf(neighbor);
             assertFiniteNumber(priority, "aStar() priority");
-            distances.set(neighbor, next);
-            previous.set(neighbor, current);
+            steps.set(neighbor, {
+                vertex: neighbor,
+                distance,
+                parent: step,
+            });
+            // Queues the vertex again if it was already expanded.
             queue.set(neighbor, priority);
         }
     }
     return undefined;
+}
+
+/** The vertices from the first step to `last`. */
+function tracePath<V>(last: PathStep<V>): V[] {
+    const path: V[] = [];
+    let step: PathStep<V> | undefined = last;
+    while (step !== undefined) {
+        path.push(step.vertex);
+        step = step.parent;
+    }
+    return path.reverse();
 }
 
 /**
