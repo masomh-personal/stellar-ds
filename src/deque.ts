@@ -1,5 +1,4 @@
 import {
-    MIN_RING_BUFFER_CAPACITY,
     nextPowerOfTwo,
     resolveInitialCapacity,
 } from "./internal/validation.js";
@@ -31,19 +30,22 @@ export class Deque<T> {
     #head = 0;
     #size = 0;
     #version = 0;
+    // The buffer never shrinks below the capacity it started with.
+    readonly #minCapacity: number;
 
     /**
      * Creates a new empty `Deque`.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(1) without a capacity, O(capacity) with one.
      *
-     * @param initialCapacity - Optional initial capacity hint (rounded up to a power of 2, minimum 16).
+     * @param initialCapacity - Optional capacity hint (rounded up to a power of 2, minimum 16). The deque never shrinks below it.
      * @throws {TypeError} If `initialCapacity` is defined and not a number.
      * @throws {RangeError} If `initialCapacity` is not a finite non-negative integer `<= 1073741824`.
      */
     constructor(initialCapacity?: number) {
         const capacity = resolveInitialCapacity(initialCapacity, "Deque");
         this.#buffer = new Array<T | undefined>(capacity);
+        this.#minCapacity = capacity;
     }
 
     /**
@@ -216,15 +218,15 @@ export class Deque<T> {
     }
 
     /**
-     * Removes all elements and resets the backing buffer to minimum capacity.
+     * Removes all elements and resets the backing buffer to its initial capacity.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(1) without a capacity hint, O(initial capacity) with one.
      *
      * @returns `this` for method chaining.
      */
     clear(): this {
         if (this.#size > 0) {
-            this.#buffer = new Array<T | undefined>(MIN_RING_BUFFER_CAPACITY);
+            this.#buffer = new Array<T | undefined>(this.#minCapacity);
             this.#head = 0;
             this.#size = 0;
             this.#version++;
@@ -283,7 +285,7 @@ export class Deque<T> {
     #maybeShrink(): void {
         const currentCapacity = this.#buffer.length;
         if (
-            currentCapacity > MIN_RING_BUFFER_CAPACITY &&
+            currentCapacity > this.#minCapacity &&
             this.#size <= currentCapacity >>> 2
         ) {
             this.#resize(currentCapacity >>> 1);

@@ -9,7 +9,32 @@ const intervalIndex = new URL(
 ).href;
 
 // Expose private state only in this verification process, never in dist/.
+// Internal, so it has no package export either.
+const slotOrder = new URL("../dist/internal/slot-order.js", import.meta.url)
+    .href;
+
 const targets = new Map([
+    [
+        slotOrder,
+        [
+            "export class SlotOrder {",
+            "export class SlotOrder { get testState(){return {slots:this.#next.length,free:this.#free.length};} ",
+        ],
+    ],
+    [
+        import.meta.resolve("stellar-ds/lru-cache"),
+        [
+            "export class LRUCache {",
+            "export class LRUCache { get testState(){return {order:this.#order,keys:this.#keys,values:this.#values};} ",
+        ],
+    ],
+    [
+        import.meta.resolve("stellar-ds/expiring-lru-cache"),
+        [
+            "export class ExpiringLRUCache {",
+            "export class ExpiringLRUCache { get testState(){return {order:this.#order,keys:this.#keys,values:this.#values};} ",
+        ],
+    ],
     [
         import.meta.resolve("stellar-ds/tree-map"),
         [
@@ -85,6 +110,8 @@ const [
     { Deque },
     { RankedMap },
     { SpatialIndex },
+    { LRUCache },
+    { ExpiringLRUCache },
 ] = await Promise.all([
     import("stellar-ds/tree-map"),
     import(intervalIndex),
@@ -93,6 +120,8 @@ const [
     import("stellar-ds/deque"),
     import("stellar-ds/ranked-map"),
     import("stellar-ds/spatial-index"),
+    import("stellar-ds/lru-cache"),
+    import("stellar-ds/expiring-lru-cache"),
 ]);
 hooks.deregister();
 
@@ -436,6 +465,31 @@ for (const seed of [31, 2026]) {
     }
 }
 
+// A capacity hint is the floor for shrinking and clear().
+{
+    const deque = new Deque(1000);
+    const capacity = () => deque.testState.buffer.length;
+    assert.equal(capacity(), 1024, "Deque: hint not rounded up");
+    deque.pushBack(1);
+    deque.popFront();
+    assert.equal(capacity(), 1024, "Deque: shrank below the hint");
+    for (let i = 0; i < 5000; i++) {
+        deque.pushBack(i);
+    }
+    assert.equal(capacity(), 8192, "Deque: did not grow");
+    while (!deque.isEmpty) {
+        deque.popBack();
+        verifyDeque(deque);
+    }
+    assert.equal(capacity(), 1024, "Deque: did not return to the hint");
+    for (let i = 0; i < 5000; i++) {
+        deque.pushFront(i);
+    }
+    deque.clear();
+    assert.equal(capacity(), 1024, "Deque: clear() dropped the hint");
+    verifyDeque(deque);
+}
+
 // Weight-balanced tree behind RankedMap
 function verifyRankedMap(map) {
     const { root, nodes } = map.testState;
@@ -550,6 +604,41 @@ for (const seed of [41, 2026]) {
     }
 }
 
+// Slot storage behind both LRU caches: reused, bounded and released by clear()
+for (const Cache of [LRUCache, ExpiringLRUCache]) {
+    const capacity = 8;
+    const cache = new Cache(capacity);
+    const storage = () => {
+        const { order, keys, values } = cache.testState;
+        const { slots, free } = order.testState;
+        return { keys: keys.length, values: values.length, slots, free };
+    };
+    const full = { keys: 8, values: 8, slots: 8, free: 0 };
+    const released = { keys: 0, values: 0, slots: 0, free: 0 };
+    for (let i = 0; i < capacity; i++) {
+        cache.set(i, i);
+    }
+    const rng = createRng(53);
+    for (let step = capacity; step < 2000; step++) {
+        if (step % 2) {
+            cache.evict();
+        } else {
+            const keys = [...cache.keys()];
+            cache.delete(keys[randInt(rng, keys.length)]);
+        }
+        cache.set(step, step);
+        assert.deepEqual(storage(), full, `${Cache.name}: slot not reused`);
+    }
+    while (cache.evict()) {}
+    const { keys, values } = cache.testState;
+    const held = [...keys, ...values].filter((item) => item !== undefined);
+    assert.equal(held.length, 0, `${Cache.name}: leaked a freed slot`);
+    cache.clear();
+    assert.deepEqual(storage(), released, `${Cache.name}: kept empty storage`);
+    cache.set("again", 1);
+    assert.equal(cache.get("again"), 1, `${Cache.name}: unusable after clear`);
+}
+
 console.log(
-    "Verified private structural invariants for TreeMap, IntervalTree, SkipList, RadixTree, Deque, RankedMap, and SpatialIndex."
+    "Verified private structural invariants for TreeMap, IntervalTree, SkipList, RadixTree, Deque, RankedMap, SpatialIndex, and both LRU caches."
 );

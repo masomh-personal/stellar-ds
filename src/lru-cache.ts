@@ -1,13 +1,14 @@
 import { assertPositiveInt } from "./internal/validation.js";
 import { normalizeKey } from "./internal/keys.js";
-import { DoublyLinkedList, type ListNode } from "./linked-list.js";
+import { SlotOrder } from "./internal/slot-order.js";
 
 /**
- * Least-Recently-Used (LRU) cache backed by a key index and a linked list.
+ * Least-Recently-Used (LRU) cache backed by a key index and array slots.
  *
  * Expected O(1) lookups with direct access to the eviction candidate.
  * Uses O(capacity) space. Entries are ordered from least-recently-used to
- * most-recently-used.
+ * most-recently-used. Slots freed by `delete` or `evict` are reused, and the
+ * backing arrays keep their length until `clear()`.
  *
  * @typeParam K - Type of cache keys.
  * @typeParam V - Type of cached values.
@@ -24,8 +25,12 @@ import { DoublyLinkedList, type ListNode } from "./linked-list.js";
  * ```
  */
 export class LRUCache<K, V> {
-    readonly #map = new Map<K, ListNode<[K, V]>>();
-    #order = new DoublyLinkedList<[K, V]>();
+    // Each entry has a slot: its key and value live at that index, and
+    // `#order` links the slots from oldest to newest.
+    readonly #map = new Map<K, number>();
+    #order = new SlotOrder();
+    #keys: (K | undefined)[] = [];
+    #values: (V | undefined)[] = [];
     readonly #capacity: number;
     #version = 0;
 
@@ -128,7 +133,11 @@ export class LRUCache<K, V> {
      * @returns Cached value, or `undefined` when absent.
      */
     peek(key: K): V | undefined {
-        return this.#map.get(key)?.value[1];
+        const slot = this.#map.get(key);
+        if (slot === undefined) {
+            return undefined;
+        }
+        return this.#values[slot] as V;
     }
 
     /**
@@ -141,16 +150,15 @@ export class LRUCache<K, V> {
      * @returns Cached value, or `undefined` when absent.
      */
     get(key: K): V | undefined {
-        const node = this.#map.get(key);
-        if (!node) {
+        const slot = this.#map.get(key);
+        if (slot === undefined) {
             return undefined;
         }
-        if (node === this.#order.tail) {
-            return node.value[1];
+        if (slot !== this.#order.tail) {
+            this.#order.moveToBack(slot);
+            this.#version++;
         }
-        this.#order.moveToBack(node);
-        this.#version++;
-        return node.value[1];
+        return this.#values[slot] as V;
     }
 
     /**
@@ -165,21 +173,21 @@ export class LRUCache<K, V> {
      * @returns `this` for method chaining.
      */
     set(key: K, value: V): this {
-        const node = this.#map.get(key);
-        if (node) {
-            node.value[1] = value;
-            if (node === this.#order.tail) {
+        const slot = this.#map.get(key);
+        if (slot !== undefined) {
+            this.#values[slot] = value;
+            if (slot === this.#order.tail) {
                 return this;
             }
-            this.#order.moveToBack(node);
+            this.#order.moveToBack(slot);
         } else {
             if (this.isFull) {
                 this.evict();
             }
-            this.#map.set(
-                key,
-                this.#order.pushBack([normalizeKey(key), value])
-            );
+            const added = this.#order.add();
+            this.#keys[added] = normalizeKey(key);
+            this.#values[added] = value;
+            this.#map.set(key, added);
         }
         this.#version++;
         return this;
@@ -194,13 +202,11 @@ export class LRUCache<K, V> {
      * @returns `true` if the key existed and was removed, `false` otherwise.
      */
     delete(key: K): boolean {
-        const node = this.#map.get(key);
-        if (!node) {
+        const slot = this.#map.get(key);
+        if (slot === undefined) {
             return false;
         }
-        this.#order.remove(node);
-        this.#map.delete(key);
-        this.#version++;
+        this.#remove(key, slot);
         return true;
     }
 
@@ -213,17 +219,19 @@ export class LRUCache<K, V> {
      * @returns The evicted `[key, value]` tuple, or `undefined` when empty.
      */
     evict(): [K, V] | undefined {
-        const oldest = this.#order.popFront();
-        if (!oldest) {
+        const slot = this.#order.head;
+        if (slot === -1) {
             return undefined;
         }
-        this.#map.delete(oldest[0]);
-        this.#version++;
-        return oldest;
+        const key = this.#keys[slot] as K;
+        const value = this.#values[slot] as V;
+        this.#remove(key, slot);
+        return [key, value];
     }
 
     /**
-     * Removes all entries from the cache.
+     * Removes all entries and releases their slots. Iterators on an already
+     * empty cache stay valid.
      *
      * Time complexity: O(n) or better, depending on Map.clear().
      *
@@ -231,10 +239,13 @@ export class LRUCache<K, V> {
      */
     clear(): this {
         if (this.#map.size > 0) {
-            this.#map.clear();
-            this.#order = new DoublyLinkedList();
             this.#version++;
         }
+        // Freed slots remain after the last delete or eviction.
+        this.#map.clear();
+        this.#order = new SlotOrder();
+        this.#keys = [];
+        this.#values = [];
         return this;
     }
 
@@ -284,7 +295,12 @@ export class LRUCache<K, V> {
         if (this.entries !== builtInEntries) {
             return Array.from(this.entries());
         }
-        return this.#order.toArray().map(([key, value]) => [key, value]);
+        const result: [K, V][] = [];
+        let slot = this.#order.head;
+        for (; slot !== -1; slot = this.#order.next(slot)) {
+            result.push([this.#keys[slot] as K, this.#values[slot] as V]);
+        }
+        return result;
     }
 
     /**
@@ -299,12 +315,22 @@ export class LRUCache<K, V> {
         return this.entries();
     }
 
+    /** Frees the slot and releases its references until it is reused. */
+    #remove(key: K, slot: number): void {
+        this.#order.remove(slot);
+        this.#map.delete(key);
+        this.#keys[slot] = undefined;
+        this.#values[slot] = undefined;
+        this.#version++;
+    }
+
     *#iterateKeys(expectedVersion: number): IterableIterator<K> {
         if (this.#version !== expectedVersion) {
             throw new Error("LRUCache was modified during iteration");
         }
-        for (let node = this.#order.head; node; node = node.next) {
-            yield node.value[0];
+        let slot = this.#order.head;
+        for (; slot !== -1; slot = this.#order.next(slot)) {
+            yield this.#keys[slot] as K;
             if (this.#version !== expectedVersion) {
                 throw new Error("LRUCache was modified during iteration");
             }
@@ -315,8 +341,9 @@ export class LRUCache<K, V> {
         if (this.#version !== expectedVersion) {
             throw new Error("LRUCache was modified during iteration");
         }
-        for (let node = this.#order.head; node; node = node.next) {
-            yield node.value[1];
+        let slot = this.#order.head;
+        for (; slot !== -1; slot = this.#order.next(slot)) {
+            yield this.#values[slot] as V;
             if (this.#version !== expectedVersion) {
                 throw new Error("LRUCache was modified during iteration");
             }
@@ -327,8 +354,9 @@ export class LRUCache<K, V> {
         if (this.#version !== expectedVersion) {
             throw new Error("LRUCache was modified during iteration");
         }
-        for (let node = this.#order.head; node; node = node.next) {
-            yield [node.value[0], node.value[1]];
+        let slot = this.#order.head;
+        for (; slot !== -1; slot = this.#order.next(slot)) {
+            yield [this.#keys[slot] as K, this.#values[slot] as V];
             if (this.#version !== expectedVersion) {
                 throw new Error("LRUCache was modified during iteration");
             }

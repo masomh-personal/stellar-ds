@@ -5,7 +5,24 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.4.0] - 2026-12-31
+
+### Changed
+
+- **`aStar` behavior change:** it no longer throws on an inconsistent heuristic. An admissible one (never above the real remaining cost) still gives a shortest path, and an overestimate can now return a longer path instead of throwing. An inconsistent heuristic can take exponential time and O(V^2) extra space in the worst case. O((V + E) log V) time and O(V) space apply to consistent ones.
+- `aStar` checks the goal's estimate before searching, so an invalid one still throws when the goal is unreachable. It computes the others only when the search reaches their vertex, and validates only traversed weights. Invalid weights and other estimates that the search never reaches no longer throw. A heuristic that modifies the graph now throws.
+- `LRUCache` stores entries in array slots instead of linked-list nodes. Its API and behavior are unchanged. Freed slots are reused and the arrays keep their length until `clear()`.
+
+### Fixed
+
+- `aStar` no longer rejects valid heuristics over fractional costs because of floating-point rounding.
+- `Deque` and `Queue` never shrink below a capacity hint, and `clear()` reallocates at that capacity.
+- `ExpiringLRUCache.clear()` releases slot storage even when the cache is already empty.
+
+### Documentation
+
+- Corrected Big O claims for interval overlap queries, `Deque` and `Queue` construction and `clear()`, `ExpiringLRUCache.evict`, and `clear()` on `Graph`, `DisjointSet` and `IndexedBinaryHeap`.
+- Explained how to use iterator helpers with `Iterator.from()`.
 
 ### Maintenance
 

@@ -26,6 +26,10 @@ Prioritized backlog of candidate data structures and graph algorithms for future
 - IntervalTree with AVL balancing, subtree maximum ends and O(n) worst-case overlap searches.
 - Connected components, strong components, cycle detection, A* and Kruskal minimum spanning trees.
 
+## Next Major Version
+
+- [ ] Return `IteratorObject` instead of `IterableIterator`, so iterator helpers work without `Iterator.from()`.
+
 ## Demand-Driven Candidates
 
 Specialized structures to evaluate and build only when concrete user demand or recurring use cases appear:

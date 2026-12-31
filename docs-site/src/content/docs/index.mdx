@@ -113,7 +113,7 @@ import { Graph, dijkstra } from "stellar-ds/graph";
 import { LRUCache } from "stellar-ds/lru-cache";
 import { TreeMap } from "stellar-ds/tree-map";
 
-// Bounded cache with direct eviction via a linked list
+// Bounded cache with direct eviction of the oldest entry
 const cache = new LRUCache<string, number>(500);
 cache.set("req:42", 200);
 
@@ -237,7 +237,7 @@ dijkstra(net, "edge").get("db")?.distance; // 12
         title="LRUCache<K, V>"
         subpath="stellar-ds/lru-cache"
         badge="Expected O(1) LRU"
-        description="Linked-list recency tracking with a key index and direct eviction."
+        description="Recency-ordered array slots with a key index and direct eviction."
         href="/api/classes/lrucache/"
         accent="emerald"
     />

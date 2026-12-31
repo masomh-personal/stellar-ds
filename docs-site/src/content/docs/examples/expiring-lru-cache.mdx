@@ -27,4 +27,4 @@ undefined
 - **Lifetime (`ttl`):** An entry expires after its lifetime and is removed when it is next read. There are no timers, so call `purgeExpired()` if expired entries should free memory sooner.
 - **One cleanup hook (`onEvict`):** It fires whenever a value leaves the cache, with a reason: `capacity`, `weight`, `expiry`, `replace` or `delete`.
 - **Weight limit (`maxWeight`, `weigh`):** Bounds the total weight, such as characters of cached HTML, as well as the entry count.
-- **When not to use it:** Without these options, [LRUCache](/examples/lru-cache/) has faster reads.
+- **When not to use it:** If you need none of these options, use [LRUCache](/examples/lru-cache/).

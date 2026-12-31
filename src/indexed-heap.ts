@@ -311,7 +311,7 @@ export class IndexedBinaryHeap<K, V> {
     /**
      * Removes all entries from the heap.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(n) or better, depending on Map.clear().
      *
      * @returns `this` for method chaining.
      */

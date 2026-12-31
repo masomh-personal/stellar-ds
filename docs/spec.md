@@ -116,7 +116,7 @@ All iterable extensions have the shared surface in §2.3 and fail fast on member
 | `MultiSet<T>`          | `new MultiSet()`, `from(items)`, `add(x)`, `count(x)`, `has(x)`, `delete(x)`, `deleteAll(x)`, `distinctSize`, `counts()`, `mostCommon(k)`                                      | Repeats occurrences grouped by first insertion. Expected O(1) operations. `counts()` yields distinct values with counts in first-insertion order and fails fast. `mostCommon(k)` returns the highest counts first, ties in first-insertion order, in O(d log d); `k` is a non-negative integer. |
 | `SortedArray<T>`       | `new SortedArray(compare)`, `from(items,compare)`, `add(x)`, `delete(x)`, `has(x)`, `at(i)`, `lowerBound(x)`, `upperBound(x)`, `range(low,high)`                               | Stable sorted duplicates. O(log n) bounds, O(n) updates, O(1) indexed reads, O(log n + k) inclusive range.                                                                                                                                                                                      |
 | `SkipList<T>`          | `new SkipList(compare, random?)`, `from(items,compare)`, `add(x)`, `has(x)`, `delete(x)`, `range(low,high)`                                                                    | Unique sorted items. Expected O(log n) search/update plus output, O(n) worst case.                                                                                                                                                                                                              |
-| `IntervalTree<T>`      | `new IntervalTree(options?)`, `from(entries)`, `set(start,end,value)`, `get(start,end)`, `delete(start,end)`, `overlaps(start,end)`, `hasOverlap(start,end)`, `atPoint(point)` | Finite intervals keyed by endpoint pair, sorted by start then end. A second value at the same bounds replaces the first. Augmented AVL, O(log n) updates and `hasOverlap`, up to O(n) overlap traversal. See §3.23.                                                                             |
+| `IntervalTree<T>`      | `new IntervalTree(options?)`, `from(entries)`, `set(start,end,value)`, `get(start,end)`, `delete(start,end)`, `overlaps(start,end)`, `hasOverlap(start,end)`, `atPoint(point)` | Finite intervals keyed by endpoint pair, sorted by start then end. A second value at the same bounds replaces the first. Augmented AVL, O(log n) updates and `hasOverlap`, O(min(n, (k + 1) log n)) overlap traversal for k matches. See §3.23.                                                 |
 | `RadixTree<V>`         | `new RadixTree()`, `from(entries)`, `set(key,value)`, `get(key)`, `has(key)`, `delete(key)`, `prefixEntries(prefix)`, `longestPrefixOf(text)`                                  | Compressed UTF-16 paths, depth-first child insertion order. O(m) character comparisons for lookup plus subtree traversal for enumeration.                                                                                                                                                       |
 | `CountMinSketch`       | `new CountMinSketch(width,depth)`, `add(key)`, `estimate(key)`, `width`, `depth`                                                                                               | Non-iterable like BloomFilter. Counts string events, estimates can overcount. O(depth × (1 + key length)) time, O(width × depth) storage. Positive integer dimensions, depth <= 64 and product <= 2^30, invalid values throw `RangeError`.                                                      |
 
@@ -201,11 +201,12 @@ export class Deque<T> {
     - Minimum capacity is `16` (always a power of 2).
     - If `initialCapacity` is provided, it must be a finite non-negative integer `<= 2^30` (`1_073_741_824`); otherwise throws `RangeError`. Non-zero values are rounded up to the next power of 2 (at least `16`).
     - Doubles capacity when full.
-    - Shrinks capacity by half when `size <= capacity / 4` and `capacity > 16` (hysteresis prevents resize thrashing at power-of-2 boundaries).
+    - Shrinks capacity by half when `size <= capacity / 4` and capacity is above the initial capacity (16 without a hint). Hysteresis prevents resize thrashing at power-of-2 boundaries.
+    - `clear()` reallocates at the initial capacity.
     - Cleared/popped slots are set to `undefined` so unreachable object references can be garbage-collected immediately.
 - **`at(index)`:** Supports non-negative indices (`0` = front) and negative indices (`-1` = back), matching `Array.prototype.at()`. Returns `undefined` if out of bounds or non-integer.
 - **Iteration & `toArray()`:** Front-to-back order.
-- **Complexity:** `pushFront`, `pushBack`, `popFront`, `popBack` O(1) amortized; `peekFront`, `peekBack`, `at`, `size`, `isEmpty` O(1); `clear` O(n) (or O(1) reallocating empty buffer); `toArray`, `[Symbol.iterator]` O(n).
+- **Complexity:** `pushFront`, `pushBack`, `popFront`, `popBack` O(1) amortized; `peekFront`, `peekBack`, `at`, `size`, `isEmpty` O(1); `constructor` and `clear` O(1) without a capacity, O(initial capacity) with one; `toArray`, `[Symbol.iterator]` O(n).
 
 ---
 
@@ -234,7 +235,7 @@ export class Queue<T> {
 
 - Delegates storage and capacity validation to an internal `Deque<T>` (same `RangeError` rules for `initialCapacity`).
 - **Iteration & `toArray()`:** Front-to-back (FIFO dequeue order).
-- **Complexity:** `enqueue`, `dequeue` O(1) amortized; `peek`, `size`, `isEmpty` O(1); `toArray`, `[Symbol.iterator]` O(n).
+- **Complexity:** `enqueue`, `dequeue` O(1) amortized; `peek`, `size`, `isEmpty` O(1); `constructor` and `clear` O(1) without a capacity, O(initial capacity) with one; `toArray`, `[Symbol.iterator]` O(n).
 
 ---
 
@@ -350,7 +351,7 @@ export class BinaryHeap<T> {
 
 ### 3.7 `stellar-ds/lru-cache`
 
-Least-Recently-Used (LRU) cache backed by a map from keys to doubly linked nodes.
+Least-Recently-Used (LRU) cache backed by a map from keys to array slots, linked from oldest to newest.
 
 ```ts
 export class LRUCache<K, V> {
@@ -385,6 +386,7 @@ export class LRUCache<K, V> {
 - **Capacity:** Must be a finite positive integer `<= 1073741824`; otherwise throws `RangeError`.
 - **Order:** Entries are ordered from least-recently-used to most-recently-used (`keys()`, `values()`, `entries()`, `[Symbol.iterator]()`, `toArray()`).
 - **Recency:** `get(key)` and `set(key, value)` promote `key` to most-recently-used; `peek(key)` and `has(key)` do not mutate recency.
+- **Storage:** slots freed by `delete` or `evict` are reused, and the backing arrays keep their length until `clear()`, which releases them even when the cache is already empty.
 - **Complexity:** `get`, `peek`, `has`, `set`, `delete`, `evict`, `size`, `capacity`, `isEmpty`, `isFull` expected O(1); `clear` O(n) or better; `toArray`, iterators O(n).
 
 ---
@@ -419,7 +421,7 @@ export class DisjointSet<T> {
 
 - **Auto-add on `union`:** `union(a, b)` automatically adds missing elements before merging and returns `true` only if two distinct components were merged.
 - **Read safety:** `find(x)` returns `undefined`, `connected(a, b)` returns `false`, and `componentSize(x)` returns `0` for absent elements.
-- **Complexity:** `add`, `has`, `size`, `isEmpty`, `componentCount`, `clear` O(1); `find`, `union`, `connected`, `componentSize` O(α(n)) amortized; `components` O(n α(n)); `toArray`, `[Symbol.iterator]` O(n).
+- **Complexity:** `add`, `has`, `size`, `isEmpty`, `componentCount` O(1); `clear` O(n) or better; `find`, `union`, `connected`, `componentSize` O(α(n)) amortized; `components` O(n α(n)); `toArray`, `[Symbol.iterator]` O(n).
 
 ---
 
@@ -507,15 +509,20 @@ Prefix tree (`TrieMap<V>`) mapping string keys to arbitrary values with automati
 Indexed binary heap (`IndexedBinaryHeap<K, V>`) combining a binary heap with a key→index map for O(log n) in-place reprioritization and deletion.
 
 - **Key operations:** `min`, `max`, `from`, `set` (insert or update priority), `delete`, `pop`, `peek`, `has`, `get`, `toSortedArray`, `drain`, `toArray`, `[Symbol.iterator]`.
-- **Complexity:** `set`, `delete`, `pop` O(log n); `peek`, `has`, `get` O(1); build O(n).
+- **Complexity:** `set`, `delete`, `pop` O(log n); `peek`, `has`, `get` O(1); `clear` O(n) or better; build O(n).
 
 ---
 
 ### 3.13 `stellar-ds/graph`
 
-Storage is O(V + E). Traversal frames use O(V) auxiliary space. Stop Dijkstra path reconstruction at the source, since `undefined` can be a vertex. Overflow yields an infinite distance, whereas unreachable vertices have no entry.
+Storage is O(V + E). Traversal frames use O(V) auxiliary space. `clear()` is O(n) or better. Stop Dijkstra path reconstruction at the source, since `undefined` can be a vertex. Overflow yields an infinite distance, whereas unreachable vertices have no entry.
 
-- `aStar(graph, start, goal, heuristic)` returns `{ distance, path }` or `undefined` for missing or unreachable endpoints. Requires finite nonnegative numeric costs and consistent nonnegative finite estimates, zero at the goal. Rounding can change the ordering of close priorities. Use safe integer weights, estimates and sums for exact comparisons. O((V + E) log V) time and O(V) extra space.
+- `aStar(graph, start, goal, heuristic)` returns `{ distance, path }` or `undefined` for missing or unreachable endpoints. Requires finite nonnegative numeric costs and finite nonnegative estimates, zero at the goal.
+    - **Admissibility:** an estimate must never exceed the real remaining cost. If it does, `aStar` can return a longer path instead of throwing.
+    - **Lazy checks:** each estimate is computed once. The goal's is checked before the search, so an invalid one throws even if the goal is unreachable. The others are computed when their vertex is first reached. Negative or invalid weights and other estimates that the search never reaches do not throw.
+    - **Mutation:** a heuristic that structurally modifies the graph makes `aStar` throw `Error("Graph was modified during iteration")`.
+    - **Complexity:** O((V + E) log V) time and O(V) extra space for consistent heuristics (h(u) never exceeds weight + h(v)). An inconsistent one can take exponential time in the worst case, and extra space can reach O(V^2) because each arrival keeps its path records.
+    - Rounding can change the ordering of close priorities. Use safe integer weights, estimates and sums for exact comparisons.
 - `minimumSpanningTree(graph)` returns Kruskal edges or `undefined` if disconnected. Undirected finite numeric weights, including negative values. O(V + E log(E + 1)) time and O(V + E) extra space. Both algorithms throw `TypeError` for wrong types and `RangeError` for invalid values, orientation or A* overflow.
 
 Directed or undirected weighted adjacency-map graph (`Graph<V, E>`) with standalone tree-shakeable algorithms: `bfs`, `dfs`, `topologicalSort` (Kahn's algorithm), and `dijkstra` (backed by `IndexedBinaryHeap`).
@@ -698,7 +705,7 @@ export class IntervalMultiMap<T> {
 - **`IntervalTree.from`:** takes entries only, as in 2.1.0, so it keeps working as an array callback. For `"[)"` bounds, construct the tree and call `set`.
 - **Values:** `IntervalMultiMap` keeps every value, including identical ones (unlike `MultiMap`, which stores distinct pairs). `get` returns a fresh array. `has` and `delete` use `SameValueZero`, and `delete` removes the earliest match.
 - **Order:** start, then end, then insertion.
-- **Complexity:** `add` and `deleteInterval` O(log n) for n distinct intervals, `has` and `delete` O(log n + b) for b values at those bounds, `get` O(log n + b), `hasOverlap` O(log n), overlap traversal up to O(n + k).
+- **Complexity:** `add` and `deleteInterval` O(log n) for n distinct intervals, `has` and `delete` O(log n + b) for b values at those bounds, `get` O(log n + b), `hasOverlap` O(log n), `overlaps` and `atPoint` O(min(n, (k + 1) log n)) for k matching intervals plus the matching values yielded.
 
 ### 3.24 Graph helpers and ordered neighbors
 
@@ -722,7 +729,7 @@ shortestPath<V, E>(
 
 ### 3.25 `stellar-ds/expiring-lru-cache`
 
-An LRU cache with expiry, a weight limit and an eviction hook. It is a separate class so that `LRUCache` reads pay nothing for these checks. Order, recency and complexity match `LRUCache`.
+An LRU cache with expiry, a weight limit and an eviction hook. It is a separate class. Use `LRUCache` when none of these options are needed. Order and recency match `LRUCache`, and so does complexity except where noted below.
 
 ```ts
 export class ExpiringLRUCache<K, V> {
@@ -760,7 +767,7 @@ export class ExpiringLRUCache<K, V> {
 - **Capacity:** Must be a finite positive integer `<= 1073741824`; otherwise throws `RangeError`.
 - **Order:** Entries are ordered from least-recently-used to most-recently-used (`keys()`, `values()`, `entries()`, `[Symbol.iterator]()`, `toArray()`).
 - **Recency:** `get(key)` and `set(key, value)` promote `key` to most-recently-used; `peek(key)` and `has(key)` do not mutate recency.
-- **Complexity:** `get`, `peek`, `has`, `set`, `delete`, `evict`, `size`, `capacity`, `isEmpty`, `isFull` expected O(1); `clear` O(n) or better; `toArray`, iterators O(n). Weight eviction is O(1) per evicted entry, so one `set` can cost O(n). `evict` also costs O(1) per expired entry it discards.
+- **Complexity:** `get`, `peek`, `has`, `set`, `delete`, `size`, `capacity`, `isEmpty`, `isFull` expected O(1), and `evict` amortized expected O(1), worst case O(n), since it also removes expired entries; `clear` O(n) or better; `toArray`, iterators O(n). Weight eviction is O(1) per evicted entry, so one `set` can cost O(n).
 
 #### Options
 

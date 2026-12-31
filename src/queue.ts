@@ -26,9 +26,9 @@ export class Queue<T> {
     /**
      * Creates a new empty `Queue`.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(1) without a capacity, O(capacity) with one.
      *
-     * @param initialCapacity - Optional initial capacity hint (rounded up to a power of 2, minimum 16).
+     * @param initialCapacity - Optional capacity hint (rounded up to a power of 2, minimum 16). The queue never shrinks below it.
      * @throws {TypeError} If `initialCapacity` is defined and not a number.
      * @throws {RangeError} If `initialCapacity` is not a finite non-negative integer `<= 1073741824`.
      */
@@ -119,7 +119,7 @@ export class Queue<T> {
     /**
      * Removes all elements from the queue.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(1) without a capacity hint, O(initial capacity) with one.
      *
      * @returns `this` for method chaining.
      */

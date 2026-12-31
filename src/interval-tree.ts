@@ -134,7 +134,7 @@ export class IntervalTree<T> {
      * Iterates over intervals that intersect the query range. With closed
      * bounds, touching endpoints count.
      *
-     * Time complexity: O(visited nodes), O(n) worst case.
+     * Time complexity: O(min(n, (k + 1) log n)) for k matching intervals.
      *
      * @param start - Lower bound.
      * @param end - Upper bound, excluded in `"[)"` mode.
@@ -178,7 +178,7 @@ export class IntervalTree<T> {
     /**
      * Iterates over intervals that contain `point`.
      *
-     * Time complexity: O(n) worst case.
+     * Time complexity: O(min(n, (k + 1) log n)) for k matching intervals.
      *
      * @param point - Position to check.
      * @returns A sorted iterator of matching triples.

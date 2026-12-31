@@ -42,7 +42,7 @@ export const linearDecisions = [
 export const cacheDecisions = [
     {
         need: "Bounded expected O(1) in-memory cache with LRU eviction",
-        detail: "A map points to linked-list nodes for direct promotion and eviction.",
+        detail: "A map points to array slots for direct promotion and eviction.",
         targets: [{ label: "LRUCache<K, V>", href: "/api/classes/lrucache/" }],
     },
     {
@@ -280,7 +280,7 @@ export const complexityGroups = [
                 href: "/api/classes/intervaltree/",
                 insert: [{ bigO: "O(log n)", tier: "log" }],
                 remove: [{ bigO: "O(log n)", tier: "log" }],
-                query: [{ bigO: "O(n)", tier: "param" }],
+                query: [{ bigO: "O((k + 1) log n)", tier: "param" }],
                 build: [{ bigO: "O(n log n)", tier: "param" }],
             },
             {
@@ -288,7 +288,7 @@ export const complexityGroups = [
                 href: "/api/classes/intervalmultimap/",
                 insert: [{ bigO: "O(log n)", tier: "log" }],
                 remove: [{ bigO: "O(log n + b)", tier: "log" }],
-                query: [{ bigO: "O(n + k)", tier: "param" }],
+                query: [{ bigO: "O((k + 1) log n)", tier: "param" }],
                 build: [{ bigO: "O(m log n)", tier: "param" }],
             },
             {
@@ -420,7 +420,12 @@ export const complexityGroups = [
                 href: "/api/classes/expiringlrucache/",
                 insert: [{ bigO: "O(1)", methods: "set", tier: "fast" }],
                 remove: [
-                    { bigO: "O(1)", methods: "delete / evict", tier: "fast" },
+                    { bigO: "O(1)", methods: "delete", tier: "fast" },
+                    {
+                        bigO: "O(1)",
+                        methods: "evict: amortized expected, worst O(n)",
+                        tier: "fast",
+                    },
                 ],
                 query: [{ bigO: "O(1)", methods: "get / peek", tier: "fast" }],
                 build: [{ bigO: "O(n)", tier: "linear" }],
@@ -694,7 +699,7 @@ Match your workload to the right structure below. Each chip opens its full API r
 
 Costs count comparisons, hash operations and combines. Multiply by the cost of your callback or key operation. Native map and set costs are expected. Skip list bounds are expected with independent random heights and can degrade to O(n) per operation.
 
-Here n counts items, d distinct keys, b values copied from one bucket, m input length, W allocated 32-bit words, and k outputs or Bloom probes. For compressed paths, c counts copied label characters per edit, L total input characters and C total copied characters. The sketch has w columns and r rows. Its build column measures allocation, as does the Bloom filter column (m bits). Interval queries show worst-case overlap search. `hasOverlap` alone takes O(log n). For IntervalMultiMap, m counts values across n intervals. Sorted array queries show binary search. For TupleMap, m counts key parts. SpatialIndex costs are typical, not guaranteed: a search can visit every item when boxes overlap heavily.
+Here n counts items, d distinct keys, b values copied from one bucket, m input length, W allocated 32-bit words, and k outputs or Bloom probes. For compressed paths, c counts copied label characters per edit, L total input characters and C total copied characters. The sketch has w columns and r rows. Its build column measures allocation, as does the Bloom filter column (m bits). Interval queries show overlap search for k matching intervals, which never exceeds O(n). `hasOverlap` alone takes O(log n). For IntervalMultiMap, m counts values across n intervals, and a query also yields every matching value. Sorted array queries show binary search. For TupleMap, m counts key parts. SpatialIndex costs are typical, not guaranteed: a search can visit every item when boxes overlap heavily.
 
 <ComplexityTable groups={complexityGroups} />
 
@@ -702,30 +707,30 @@ Here n counts items, d distinct keys, b values copied from one bucket, m input l
 
 Space excludes payloads. A snapshot adds O(k) slots for k results. Clearing can release a root immediately, detach individual nodes, or reset every allocated slot. Garbage collection may reclaim storage later.
 
-| Collection                        | Retained space                | Additional work and temporary space                                                                                                                         |
-| --------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stack, Queue, Deque               | O(capacity)                   | O(n) scan, O(1) iterator state. Growing or shrinking a circular buffer can copy O(n) entries.                                                               |
-| RingBuffer                        | O(capacity)                   | O(n) scan, O(1) iterator state. Overwrites never resize.                                                                                                    |
-| DoublyLinkedList                  | O(n)                          | O(n) traversal or detachment on clear, O(1) working space.                                                                                                  |
-| SinglyLinkedList                  | O(n)                          | O(n) traversal and in-place reversal with O(1) working space. Clear is O(1).                                                                                |
-| BinaryHeap, IndexedBinaryHeap     | O(n)                          | Priority snapshots take O(n log n) time and O(n) extra space. Storage-order iteration uses O(1) state.                                                      |
-| PriorityQueue                     | O(n)                          | Iteration and `toArray()` follow dequeue order, taking O(n log n) time and O(n) extra space.                                                                |
-| LRU, expiring LRU and LFU caches  | O(capacity)                   | O(n) scan with O(1) state. Linked nodes trade extra storage for direct eviction.                                                                            |
-| BiMap, MultiMap, MultiSet         | O(n), O(n), O(d) respectively | O(n) traversal in O(1) iterator space. A copied bucket takes O(b) space. `MultiSet.mostCommon()` sorts d distinct values in O(d log d) time and O(d) space. |
-| TreeMap, TreeSet, OrderedMultiMap | O(n)                          | Inclusive ranges take O(log n + k) time and at most O(log n) iterator space.                                                                                |
-| SortedArray                       | O(n)                          | O(1) positional reads. Bulk sort uses O(n) temporary space. Ranges take O(log n + k) time and O(1) state.                                                   |
-| SkipList                          | O(n)                          | Expected O(log n + k) range time. Updates record at most 32 predecessors.                                                                                   |
-| IntervalTree, IntervalMultiMap    | O(n), O(n + m)                | Exact reads take O(log n). Overlaps visit up to n nodes with an O(log n) stack. `get` copies one bucket.                                                    |
-| TupleMap                          | O(n \* m) at most             | Keys that share leading parts share storage. Nearly unique first parts cost one `Map` per entry, more memory than a joined string key.                      |
-| RankedMap                         | O(n)                          | `slice` takes O(log n + k). Iteration uses O(1) state.                                                                                                      |
-| SpatialIndex                      | O(n)                          | `search` returns a new array of k items. Boxes are copied.                                                                                                  |
-| TrieMap, TrieSet, RadixTree       | O(L + n)                      | Prefix scans cost O(m + matching characters) for the trie or O(m + k) for the radix tree. Traversal can retain a frontier up to the size of the index.      |
-| DisjointSet                       | O(n)                          | Iterative path compression uses O(1) temporary space. Union and find are amortized.                                                                         |
-| BitSet                            | O(W)                          | O(W + k) iteration with O(1) state. Growth and set algebra can allocate O(W). Use Set for sparse high indices.                                              |
-| BloomFilter                       | O(W)                          | O(1) temporary space. Probes visit distinct bits until wraparound. Small filters and correlated hashes can exceed the target false-positive rate.           |
-| CountMinSketch                    | O(wr)                         | O(1) temporary space. Clearing zeroes all counters in O(wr).                                                                                                |
-| FenwickTree, SegmentTree          | O(n)                          | O(1) query workspace. Clear resets n slots in place. Iterators see later updates.                                                                           |
-| Graph                             | O(V + E)                      | Neighbor scans take O(outdegree). Removing a directed vertex may scan all vertices. See algorithm costs below.                                              |
+| Collection                        | Retained space                | Additional work and temporary space                                                                                                                                          |
+| --------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack, Queue, Deque               | O(capacity)                   | O(n) scan, O(1) iterator state. Growing or shrinking a circular buffer can copy O(n) entries. A capacity hint costs O(capacity) to construct and clear, and is never shrunk. |
+| RingBuffer                        | O(capacity)                   | O(n) scan, O(1) iterator state. Overwrites never resize.                                                                                                                     |
+| DoublyLinkedList                  | O(n)                          | O(n) traversal or detachment on clear, O(1) working space.                                                                                                                   |
+| SinglyLinkedList                  | O(n)                          | O(n) traversal and in-place reversal with O(1) working space. Clear is O(1).                                                                                                 |
+| BinaryHeap, IndexedBinaryHeap     | O(n)                          | Priority snapshots take O(n log n) time and O(n) extra space. Storage-order iteration uses O(1) state.                                                                       |
+| PriorityQueue                     | O(n)                          | Iteration and `toArray()` follow dequeue order, taking O(n log n) time and O(n) extra space.                                                                                 |
+| LRU, expiring LRU and LFU caches  | O(capacity)                   | O(n) scan with O(1) state. Recency links trade extra storage for direct eviction. `LRUCache` and `ExpiringLRUCache` keep freed slots until `clear()`.                        |
+| BiMap, MultiMap, MultiSet         | O(n), O(n), O(d) respectively | O(n) traversal in O(1) iterator space. A copied bucket takes O(b) space. `MultiSet.mostCommon()` sorts d distinct values in O(d log d) time and O(d) space.                  |
+| TreeMap, TreeSet, OrderedMultiMap | O(n)                          | Inclusive ranges take O(log n + k) time and at most O(log n) iterator space.                                                                                                 |
+| SortedArray                       | O(n)                          | O(1) positional reads. Bulk sort uses O(n) temporary space. Ranges take O(log n + k) time and O(1) state.                                                                    |
+| SkipList                          | O(n)                          | Expected O(log n + k) range time. Updates record at most 32 predecessors.                                                                                                    |
+| IntervalTree, IntervalMultiMap    | O(n), O(n + m)                | Exact reads take O(log n). Overlap search takes O(min(n, (k + 1) log n)) for k matching intervals with an O(log n) stack. `get` copies one bucket.                           |
+| TupleMap                          | O(n \* m) at most             | Keys that share leading parts share storage. Nearly unique first parts cost one `Map` per entry, more memory than a joined string key.                                       |
+| RankedMap                         | O(n)                          | `slice` takes O(log n + k). Iteration uses O(1) state.                                                                                                                       |
+| SpatialIndex                      | O(n)                          | `search` returns a new array of k items. Boxes are copied.                                                                                                                   |
+| TrieMap, TrieSet, RadixTree       | O(L + n)                      | Prefix scans cost O(m + matching characters) for the trie or O(m + k) for the radix tree. Traversal can retain a frontier up to the size of the index.                       |
+| DisjointSet                       | O(n)                          | Iterative path compression uses O(1) temporary space. Union and find are amortized.                                                                                          |
+| BitSet                            | O(W)                          | O(W + k) iteration with O(1) state. Growth and set algebra can allocate O(W). Use Set for sparse high indices.                                                               |
+| BloomFilter                       | O(W)                          | O(1) temporary space. Probes visit distinct bits until wraparound. Small filters and correlated hashes can exceed the target false-positive rate.                            |
+| CountMinSketch                    | O(wr)                         | O(1) temporary space. Clearing zeroes all counters in O(wr).                                                                                                                 |
+| FenwickTree, SegmentTree          | O(n)                          | O(1) query workspace. Clear resets n slots in place. Iterators see later updates.                                                                                            |
+| Graph                             | O(V + E)                      | Neighbor scans take O(outdegree). Removing a directed vertex may scan all vertices. See algorithm costs below.                                                               |
 
 On V8, `RingBuffer` and `Deque` switch to much slower array storage above 2^25 (33,554,432) slots.
 
@@ -733,15 +738,15 @@ Fenwick sums use compensation to reduce rounding error. Nonfinite intermediate s
 
 ## Graph algorithms
 
-| Algorithm             | Time                                                  | Extra space | Input                                                                                              |
-| --------------------- | ----------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
-| BFS, DFS              | O(V + E)                                              | O(V)        | Either orientation                                                                                 |
-| Topological sort      | O(V + E)                                              | O(V)        | Directed. Returns undefined on cycles.                                                             |
-| Topological layers    | O(V + E)                                              | O(V)        | Directed. Batches that can run in parallel.                                                        |
-| Find cycle            | O(V + E)                                              | O(V)        | Either orientation. Returns the first cycle found.                                                 |
-| Connected components  | O(V + E)                                              | O(V)        | Undirected, including isolated vertices                                                            |
-| Strong components     | O(V + E)                                              | O(V + E)    | Directed. Uses a reversed adjacency index.                                                         |
-| Cycle detection       | O(V + E) directed, O(V + E α(V)) amortized undirected | O(V)        | Self-loops count.                                                                                  |
-| Shortest path         | O((V + E) log V)                                      | O(V)        | Nonnegative finite costs. Stops at the goal and returns distance and path.                         |
-| Dijkstra, A\*         | O((V + E) log V)                                      | O(V)        | Nonnegative finite costs. A\* validates a consistent heuristic on the full graph before searching. |
-| Minimum spanning tree | O(V + E log(E + 1))                                   | O(V + E)    | Undirected finite weights. Returns undefined if disconnected.                                      |
+| Algorithm             | Time                                                  | Extra space | Input                                                                                                                                                                                          |
+| --------------------- | ----------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BFS, DFS              | O(V + E)                                              | O(V)        | Either orientation                                                                                                                                                                             |
+| Topological sort      | O(V + E)                                              | O(V)        | Directed. Returns undefined on cycles.                                                                                                                                                         |
+| Topological layers    | O(V + E)                                              | O(V)        | Directed. Batches that can run in parallel.                                                                                                                                                    |
+| Find cycle            | O(V + E)                                              | O(V)        | Either orientation. Returns the first cycle found.                                                                                                                                             |
+| Connected components  | O(V + E)                                              | O(V)        | Undirected, including isolated vertices                                                                                                                                                        |
+| Strong components     | O(V + E)                                              | O(V + E)    | Directed. Uses a reversed adjacency index.                                                                                                                                                     |
+| Cycle detection       | O(V + E) directed, O(V + E α(V)) amortized undirected | O(V)        | Self-loops count.                                                                                                                                                                              |
+| Shortest path         | O((V + E) log V)                                      | O(V)        | Nonnegative finite costs. Stops at the goal and returns distance and path.                                                                                                                     |
+| Dijkstra, A\*         | O((V + E) log V)                                      | O(V)        | Nonnegative finite costs. A\* needs estimates that never exceed the real remaining cost. Bounds assume a consistent heuristic. An inconsistent one can take exponential time and O(V^2) space. |
+| Minimum spanning tree | O(V + E log(E + 1))                                   | O(V + E)    | Undirected finite weights. Returns undefined if disconnected.                                                                                                                                  |

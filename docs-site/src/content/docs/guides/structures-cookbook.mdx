@@ -349,7 +349,7 @@ console.log(steps.reverse().toArray().join(", "));
     </Fragment>
     <Fragment slot="summary">
 
-Expected O(1) cache operations using one linked-list node per key and a map for direct access. For expiry, weight limits or an eviction hook, use ExpiringLRUCache.
+Expected O(1) cache operations using one array slot per key and a map for direct access. For expiry, weight limits or an eviction hook, use ExpiringLRUCache.
 
     </Fragment>
 
@@ -906,6 +906,36 @@ const links = Graph.undirected<number>()
 connectedComponents(links); // [[0, 1, 2]]
 minimumSpanningTree(links)?.map((edge) => edge.weight); // [1, 3]
 ```
+
+`aStar` finds a shortest path when the estimate is admissible, meaning it never exceeds the real remaining cost. On a grid that only allows straight moves, the Manhattan distance is admissible. An overestimate does not throw: the search can settle for a longer path.
+
+```ts title="grid.ts"
+import { Graph, aStar } from "stellar-ds/graph";
+
+// Cells 0.1 apart. The direct diagonal link is a long detour.
+const points = [
+    [0, 0],
+    [0.1, 0],
+    [0.1, 0.1],
+] as const;
+const grid = Graph.undirected<number>()
+    .addEdge(0, 1, 0.1)
+    .addEdge(1, 2, 0.1)
+    .addEdge(0, 2, 0.5);
+
+const manhattan = (cell: number, goal: number): number => {
+    const [x, y] = points[cell] ?? [0, 0];
+    const [goalX, goalY] = points[goal] ?? [0, 0];
+    return Math.abs(goalX - x) + Math.abs(goalY - y);
+};
+aStar(grid, 0, 2, manhattan)?.path; // [0, 1, 2]
+
+// Claiming cell 1 is far from the goal hides the cheaper route.
+const overestimate = (cell: number): number => (cell === 1 ? 9 : 0);
+aStar(grid, 0, 2, overestimate)?.path; // [0, 2]
+```
+
+The goal's estimate is checked first, so an invalid one throws even if the goal is unreachable. The others are computed only when the search reaches their vertex, so a short search on a large graph stays short. A consistent heuristic (`h(u)` never exceeds the edge weight plus `h(v)`) takes O((V + E) log V) time and O(V) space. An inconsistent one can take exponential time and O(V^2) space in the worst case.
 
 ## Indexes and Counting
 

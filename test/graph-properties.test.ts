@@ -96,7 +96,7 @@ describe("Graph Algorithm Properties", () => {
         });
     });
     describe("Edge Cases", () => {
-        test("validates weights, orientation and heuristic consistency before early exit", () => {
+        test("validates weights, orientation and estimates it reaches", () => {
             const g = Graph.directed<number>().addEdge(1, 2, 1);
             expect(() => minimumSpanningTree(g)).toThrow(RangeError);
             expect(() =>
@@ -105,22 +105,17 @@ describe("Graph Algorithm Properties", () => {
                 )
             ).toThrow(RangeError);
             expect(() => aStar(g, 1, 2, null as never)).toThrow(TypeError);
-            for (const estimate of [NaN, -1, 2])
+            for (const estimate of [NaN, -1])
                 expect(() =>
                     aStar(g, 1, 2, (v) => (v === 1 ? estimate : 0))
                 ).toThrow(RangeError);
+            expect(aStar(g, 1, 2, (v) => (v === 1 ? 2 : 0))?.distance).toBe(1);
             expect(() => aStar(g, 1, 2, () => 1)).toThrow(RangeError);
-            expect(() => aStar(g.addEdge(2, 3, -1), 1, 2, () => 0)).toThrow(
-                RangeError
-            );
-            expect(() =>
-                aStar(
-                    g.addEdge(2, 3, 1e308).addEdge(3, 4, 1e308),
-                    1,
-                    4,
-                    () => 0
-                )
-            ).toThrow(RangeError);
+            g.addEdge(2, 3, -1);
+            expect(aStar(g, 1, 2, () => 0)?.distance).toBe(1);
+            expect(() => aStar(g, 1, 3, () => 0)).toThrow(RangeError);
+            g.addEdge(2, 3, 1e308).addEdge(3, 4, 1e308);
+            expect(() => aStar(g, 1, 4, () => 0)).toThrow(RangeError);
         });
         test("rejects invalid orientations and supports undefined vertices and infinite distances", () => {
             expect(() => connectedComponents(new Graph())).toThrow(RangeError);
