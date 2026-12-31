@@ -46,6 +46,25 @@ describe("Deque", () => {
     });
 
     describe("Edge Cases", () => {
+        test("at() is undefined at and beyond size and capacity", () => {
+            const deque = Deque.from([1, 2, 3]);
+            const expected = [undefined, undefined, undefined, undefined];
+            const result = [
+                deque.at(3),
+                deque.at(16),
+                deque.at(19),
+                deque.at(-4),
+            ];
+            expect(result).toEqual(expected);
+        });
+
+        test("at(capacity) on a full deque does not wrap to the front", () => {
+            const items = Array.from({ length: 16 }, (_, i) => i);
+            const deque = Deque.from(items);
+            const result = deque.at(16);
+            expect(result).toBeUndefined();
+        });
+
         test("empty deque returns undefined on reads and pops", () => {
             const deque = new Deque<number>();
 
