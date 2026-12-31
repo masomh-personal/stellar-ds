@@ -5,7 +5,7 @@ All notable changes to `stellar-ds` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.4.0] - 2026-12-31
 
 ### Changed
 
@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `aStar` no longer rejects valid heuristics over fractional costs because of floating-point rounding.
 - `Deque` and `Queue` never shrink below a capacity hint, and `clear()` reallocates at that capacity.
+- `ExpiringLRUCache.clear()` releases slot storage even when the cache is already empty.
 
 ### Documentation
 
