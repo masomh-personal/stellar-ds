@@ -211,7 +211,8 @@ export class IntervalMultiMap<T> {
     /**
      * Iterates over every value whose interval intersects the query range.
      *
-     * Time complexity: O(visited intervals + values), up to O(n + m).
+     * Time complexity: O(min(n, (k + 1) log n)) for k matching intervals, plus
+     * the matching values yielded.
      *
      * @param start - Lower bound.
      * @param end - Upper bound, excluded in `"[)"` mode.
@@ -230,7 +231,8 @@ export class IntervalMultiMap<T> {
     /**
      * Iterates over every value whose interval contains `point`.
      *
-     * Time complexity: up to O(n + m).
+     * Time complexity: O(min(n, (k + 1) log n)) for k matching intervals, plus
+     * the matching values yielded.
      *
      * @param point - Position to check.
      * @returns A sorted iterator of triples.

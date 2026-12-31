@@ -28,7 +28,7 @@ Stats: hits=1, misses=4, cached=[sku-mon, sku-ms]
 ## Walkthrough & Tradeoffs
 
 - **Recency promotion on hit (`get`):** Reading `sku-kb` promotes it to most-recently-used in expected O(1) time, so when `sku-mon` arrives at capacity 2, `sku-ms` is evicted instead of `sku-kb`.
-- **Eviction:** A map points to one doubly linked node per entry. Removing the first node avoids scanning deleted map slots, at the cost of extra memory per key.
+- **Eviction:** A map points to one array slot per entry, and the slots are linked from oldest to newest. Removing the oldest avoids scanning deleted map slots, at the cost of extra memory per key. Freed slots are reused and the arrays keep their length until `clear()`.
 - **Non-mutating inspection (`peek`, `has`):** Monitoring or debug endpoints can call `peek(key)` without distorting eviction order.
 
 <Aside type="tip" title="Scan-Burst Pollution">

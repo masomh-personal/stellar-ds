@@ -117,6 +117,18 @@ Every iterable collection implements the same core interface:
 
 For most structures a full scan takes O(n). `PriorityQueue` sorts an O(n) snapshot first, so its scan takes O(n log n). Bit sets scan allocated words plus set bits. Trie scans include matching characters. See [space and traversal costs](/guides/choosing-a-structure/#space-and-traversal-costs).
 
+## Iterator Helpers
+
+Iterators are typed as `IterableIterator`, so wrap one in `Iterator.from()` to chain `map`, `filter`, `take` and the other helpers. This needs Node.js 22 or newer (or another runtime with iterator helpers). TypeScript types `Iterator.from` when `lib` includes `ESNext` (TypeScript 5.6 or newer) or `ES2025` (TypeScript 6 or newer). The reference line below does the same for one file.
+
+```ts title="iterator-helpers.ts"
+/// <reference lib="esnext" />
+import { TreeSet } from "stellar-ds/tree-set";
+
+const tree = TreeSet.from([5, 3, 1, 4, 2]);
+Iterator.from(tree.range(1, 5)).take(3).toArray(); // [1, 2, 3]
+```
+
 ## Comparators
 
 Ordered structures (heaps and Red-Black trees) accept a pure, non-throwing [`Comparator<T>`](/api/type-aliases/comparator/) returning a negative number, zero, or a positive number. Static factories such as `min()`, `max()`, and `from()` supply built-in defaults via [`defaultCompare`](/api/functions/defaultcompare/):

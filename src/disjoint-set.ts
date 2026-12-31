@@ -231,7 +231,7 @@ export class DisjointSet<T> {
     /**
      * Removes all elements and components from the disjoint set.
      *
-     * Time complexity: O(1).
+     * Time complexity: O(n) or better, depending on Map.clear().
      *
      * @returns `this` for method chaining.
      */
