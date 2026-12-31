@@ -98,7 +98,7 @@ function assertTtl(ttl: number): void {
  *
  * Options add expiry (checked lazily, with no timers), a total weight limit and
  * an eviction hook. See {@link ExpiringLRUCacheOptions}. If you need none of
- * them, `LRUCache` has faster reads.
+ * them, use `LRUCache`.
  *
  * @typeParam K - Type of cache keys.
  * @typeParam V - Type of cached values.
@@ -596,7 +596,7 @@ export class ExpiringLRUCache<K, V> {
      * or `undefined` if there is none. Expired entries met on the way are
      * removed too.
      *
-     * Time complexity: expected O(1).
+     * Time complexity: amortized expected O(1), worst case O(n).
      *
      * @returns The evicted `[key, value]` tuple, or `undefined` when empty.
      */
@@ -620,38 +620,41 @@ export class ExpiringLRUCache<K, V> {
     }
 
     /**
-     * Removes all entries from the cache.
+     * Removes all entries and releases their slots. Iterators on an already
+     * empty cache stay valid.
      *
      * Time complexity: O(n) or better, depending on Map.clear().
      *
      * @returns `this` for method chaining.
      */
     clear(): this {
-        if (this.#map.size > 0) {
-            const events = this.#collector();
-            if (events !== undefined) {
-                const now = this.#expires ? this.#readClock() : -Infinity;
-                let slot = this.#order.head;
-                for (; slot !== -1; slot = this.#order.next(slot)) {
-                    events.push([
-                        this.#keys[slot] as K,
-                        this.#values[slot] as V,
-                        (this.#deadlines[slot] as number) <= now
-                            ? "expiry"
-                            : "delete",
-                    ]);
-                }
+        const occupied = this.#map.size > 0;
+        const events = occupied ? this.#collector() : undefined;
+        if (events !== undefined) {
+            const now = this.#expires ? this.#readClock() : -Infinity;
+            let slot = this.#order.head;
+            for (; slot !== -1; slot = this.#order.next(slot)) {
+                events.push([
+                    this.#keys[slot] as K,
+                    this.#values[slot] as V,
+                    (this.#deadlines[slot] as number) <= now
+                        ? "expiry"
+                        : "delete",
+                ]);
             }
-            this.#map.clear();
-            this.#order = new SlotOrder();
-            this.#keys = [];
-            this.#values = [];
-            this.#deadlines = [];
-            this.#weights = [];
-            this.#totalWeight = 0;
-            this.#version++;
-            this.#emit(events);
         }
+        if (occupied) {
+            this.#version++;
+        }
+        // Freed slots remain after the last delete or eviction.
+        this.#map.clear();
+        this.#order = new SlotOrder();
+        this.#keys = [];
+        this.#values = [];
+        this.#deadlines = [];
+        this.#weights = [];
+        this.#totalWeight = 0;
+        this.#emit(events);
         return this;
     }
 

@@ -111,6 +111,51 @@ describe("LRUCache", () => {
     });
 
     describe("Edge Cases", () => {
+        test("a slot freed by delete is reused in recency order", () => {
+            const cache = new LRUCache<string, number>(3)
+                .set("a", 1)
+                .set("b", 2)
+                .set("c", 3);
+            cache.delete("b");
+            cache.set("d", 4);
+            const expected: [string, number][] = [
+                ["a", 1],
+                ["c", 3],
+                ["d", 4],
+            ];
+            const result = cache.toArray();
+            expect(result).toEqual(expected);
+            expect([...cache]).toEqual(expected);
+        });
+
+        test("a slot freed by evict is reused without touching the tuple", () => {
+            const cache = new LRUCache<string, number>(2)
+                .set("a", 1)
+                .set("b", 2);
+            const evicted = cache.evict();
+            cache.set("c", 3).set("d", 4);
+            const expected: [string, number][] = [
+                ["c", 3],
+                ["d", 4],
+            ];
+            const result = cache.toArray();
+            expect(result).toEqual(expected);
+            expect(evicted).toEqual(["a", 1]);
+        });
+
+        test("clear() on an empty cache keeps its iterators valid", () => {
+            const cache = new LRUCache<string, number>(2).set("a", 1);
+            cache.evict();
+            const iterator = cache.keys();
+            cache.clear();
+            const expected: IteratorResult<string> = {
+                done: true,
+                value: undefined,
+            };
+            const result = iterator.next();
+            expect(result).toEqual(expected);
+        });
+
         test("entry snapshots never expose internal list nodes or mutable tuples", () => {
             const cache = new LRUCache<number, string>(2)
                 .set(-0, "zero")
